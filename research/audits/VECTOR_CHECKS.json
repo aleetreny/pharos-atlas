@@ -418,5 +418,25 @@
         "missing": 0
       }
     }
+  },
+  "separate/flan/views.pmtiles": {
+    "sha256": "711b1d79ce4f3125a5d6f47bdbb57014d2a754349052877e4833b600294dc74a",
+    "zooms": {
+      "8": {
+        "rows": 1178,
+        "ids": 770,
+        "missing": 0
+      },
+      "9": {
+        "rows": 1694,
+        "ids": 770,
+        "missing": 0
+      },
+      "10": {
+        "rows": 2983,
+        "ids": 770,
+        "missing": 0
+      }
+    }
   }
 }

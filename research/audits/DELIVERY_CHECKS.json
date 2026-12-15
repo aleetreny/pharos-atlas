@@ -1,17 +1,17 @@
 {
   "summary": {
-    "tests": 359,
+    "tests": 392,
     "skipped": 1,
-    "modules": 32,
-    "manifest_sha256": "355d3a3555e0a0f634d638f78cc079d5eda4ed9e9308b4f90e220dd72c076e6e",
-    "archives": 21,
-    "contract": "24ceb2eb3d6174e8a9fcccf12687ac795b0c7d3890bf845f25aa4b08af6f8e15",
-    "blind_evaluation": "b307212a751745266de0c00c53950d3166a30b48ab218440e39bf0060d774695",
+    "modules": 37,
+    "manifest_sha256": "20da3f6e0cc3ba620e0ef1dfa197d1283f8c6a1669b04a1a9fe28ad26cb5bd5d",
+    "archives": 22,
+    "contract": "fa494b7dba4bc3db63fb54ebd735dc879ad0d59439df48ea609ff01481be2d5f",
+    "blind_evaluation": "f83b6459a9b5acfea8cfd153bb3205ea6d8fc84f088217241d9fae756bdd155e",
     "budget": {
-      "jobs": 84,
-      "micro_usd": 11906140,
-      "available": 23093860,
-      "ledger": "0bfdf81dd26dd7186ee875173f25eae652e693fc4d6e7483f6728933d553ee25"
+      "jobs": 87,
+      "micro_usd": 12025619,
+      "available": 22974381,
+      "ledger": "4dc4f9eec7ec04f76ccaf4ee64122a3171647497251ddbe527b650b2a034cf0f"
     },
     "cuda": {
       "receipt": "8978e868840eebb49c94aca20dd7930fcf22fbe2cc46c67058efa881ff34a20a",
@@ -60,6 +60,10 @@
       "tests": 15,
       "skipped": []
     },
+    "pipeline/fr_optics/test_build.py": {
+      "tests": 5,
+      "skipped": []
+    },
     "pipeline/holdout_aids/test_holdout_aids.py": {
       "tests": 12,
       "skipped": []
@@ -102,6 +106,14 @@
       "tests": 5,
       "skipped": []
     },
+    "pipeline/test_canadian_signals.py": {
+      "tests": 5,
+      "skipped": []
+    },
+    "pipeline/test_census_optics.py": {
+      "tests": 10,
+      "skipped": []
+    },
     "pipeline/test_daymarks.py": {
       "tests": 7,
       "skipped": []
@@ -111,11 +123,11 @@
       "skipped": []
     },
     "pipeline/test_delivery.py": {
-      "tests": 24,
+      "tests": 26,
       "skipped": []
     },
     "pipeline/test_episodes.py": {
-      "tests": 12,
+      "tests": 14,
       "skipped": []
     },
     "pipeline/test_estonia.py": {
@@ -126,12 +138,20 @@
       "tests": 19,
       "skipped": []
     },
+    "pipeline/test_fog.py": {
+      "tests": 6,
+      "skipped": []
+    },
     "pipeline/test_ingestion.py": {
       "tests": 7,
       "skipped": []
     },
     "pipeline/test_judgments.py": {
       "tests": 11,
+      "skipped": []
+    },
+    "pipeline/test_recovery.py": {
+      "tests": 3,
       "skipped": []
     },
     "pipeline/test_roles.py": {
@@ -164,19 +184,20 @@
         3,
         1,
         2,
-        13,
+        18,
         10,
         25,
         1,
-        16,
-        17
+        43,
+        17,
+        158
       ],
       "side_queries.sql": [
         27,
         857,
         10,
         12,
-        13,
+        15,
         25,
         8,
         12,
@@ -184,22 +205,25 @@
         10,
         24,
         4,
-        6
+        6,
+        15,
+        8,
+        314
       ]
     },
     "query_sha256": {
-      "queries.sql": "5e250f41d8c61ab698aba33d6667c01a36a981bf8e510fc71aa3415c0fec68c2",
-      "side_queries.sql": "4c2eb730a4921346de3d442723c5bcaeb1abf8fe5f011f93ad8826606782a8b4"
+      "queries.sql": "4b74a81bddfcacdca5def4a563307e1f50b62578289c7f66e76e90f054bd603d",
+      "side_queries.sql": "0c290e66d96f72130868d23790195f3337501159775e6b696589fba513255929"
     },
     "coverage": {
       "positioned": 14744,
-      "with_photo": 2472,
+      "with_photo": 2515,
       "three_scenarios_and_program": 8201,
-      "also_photo": 1214,
-      "also_dated": 70,
-      "also_listed_constrained": 106
+      "also_photo": 1256,
+      "also_dated": 78,
+      "also_listed_constrained": 108
     }
   },
-  "vectors": "e158b491304baa8088e0eca86bff99e27dc7a9ad358526b01d419adc742967fb",
+  "vectors": "d7f17fdf6165177c04c9ba6192cc2fb2daf71e7c7ffc9b4afd3a1eeb8911c181",
   "release_ready": false
 }

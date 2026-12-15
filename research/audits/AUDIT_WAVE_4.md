@@ -147,3 +147,7 @@ El [código de contraste](../../pipeline/dea.py) y sus [pruebas](../../pipeline/
 ### Contraste incremental de los episodios franceses de 0.5.6
 
 Se cambiaron solo las 32 fechas documentadas en las [listas impresas](../fr_optics.md) con respecto a 0.5.5. En la partición de SHOM se pasa de 125 a 179 pares de estación, episodio y pérdida, de 38 a 54 pérdidas únicas. Los pares vinculados a encendidos pasan de 118 a 165 y los de reconversión de 7 a 14. En 15 NM y ±20 años, excluyendo el año del cambio, los 34 pares del primer encendido pasan a 37, con 15 previos y 22 posteriores. Permanecen cinco estaciones con ambas ventanas en la misma fuente, tres al retirar los cinco años previos y cero al exigir además varada y precisión espacial. Ningún par de reconversión entra en esa ventana. Los 808 enlaces de la partición marítima permisiva se mantienen. Son pruebas de disponibilidad, sin estimación de efectos. El día registrado del siniestro no coincide con un día UTC de observación en los enlaces fechados de ninguna de las dos particiones.
+
+### Solapamiento de líneas de visión en las listas de 1837 a 1872
+
+El [diagnóstico por pérdida](../census_optics.md) queda bajo licencia de SHOM. De 376 pares próximos, 24 superan los controles geométricos y temporales en siete siniestros. Tres de los cuatro siniestros con al menos una sombra tienen además una dirección despejada hacia otra posición. El control impide interpretar una sola sombra como ausencia de iluminación. No se estima un efecto causal.

@@ -51,3 +51,7 @@ En el corte 0.5.2, 8.394 de las 14.744 estaciones representativas georreferencia
 ## Control de sectores y alcance en Estonia
 
 El [contraste con el registro nacional](../estonia.md) verifica el cambio de 180° entre demora observada y azimut desde el faro. De 16 luces con sectores direccionales, 14 tienen límites interpretables en las dos fuentes. Coinciden 13 completas y una discrepa en 2°. Sin la rotación no coincide ninguna. Se comparan límites publicados, antes de la oclusión por terreno. La inversión de Allard a diez millas de visibilidad da un error absoluto mediano de 0,181 millas en 97 sectores de torres con intensidad requerida en el XML. El percentil 90 llega a 3,158 millas. El contraste no acredita intensidad medida en servicio.
+
+## Relieve de las listas francesas en 0.5.6
+
+La [verificación de F-LAN](../census_optics.md) cubre 703 observaciones en 387 mallas distintas. Sus 770 geometrías conservan identificadores propios y se excluyen del denominador mundial. Las pruebas de igualdad GeoParquet y FlatGeobuf, de área por celdas y de lectura de PMTiles se aplican por separado. La geometría combina alturas y alcances de inventario con relieve actual. Carece de validación de exposición histórica.

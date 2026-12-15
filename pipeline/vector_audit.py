@@ -43,6 +43,26 @@ def verify(root=DEST):
                 sha256=info["sha256"], zooms=result
             )
             print(layer, name, [v["missing"] for v in result.values()], flush=True)
+    folder = root / "separate/flan"
+    expected = set(
+        pd.read_parquet(folder / "views.parquet", columns=["fid_opt"]).fid_opt
+    )
+    path = folder / "views.pmtiles"
+    zooms = {}
+    for z in (8, 9, 10):
+        t = gpd.read_file(path, layer="optics", zoom_level=z)
+        actual = set(t.fid_opt)
+        if (
+            actual - expected
+            or not actual
+            or not t.is_valid.all()
+            or t.is_empty.any()
+            or z == 10
+            and actual != expected
+        ):
+            raise ValueError(("F-LAN", z, len(actual), len(expected)))
+        zooms[z] = dict(rows=len(t), ids=len(actual), missing=len(expected - actual))
+    checked[str(path.relative_to(root))] = dict(sha256=sha(path), zooms=zooms)
     write(OUT / "vector_audit.json", checked)
 
 

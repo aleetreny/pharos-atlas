@@ -45,7 +45,7 @@ async function check() {
     query_sha256[file] = require("node:crypto").createHash("sha256").update(sql).digest("hex")
     const sources = new Set([...sql.matchAll(/read_parquet\('([^']+)'\)/g)].map(x=>x[1]))
     for (const src of sources) {
-      assert(src.startsWith("separate/") && !src.includes(".."))
+      assert((src.startsWith("separate/") || src === "hybrid/triage.parquet") && !src.includes(".."))
       db.registerFileBuffer(src,new Uint8Array(fs.readFileSync(path.join(folder,src))))
     }
     queries[file] = sql.split(";").filter(q=>q.trim()).map(q=>{

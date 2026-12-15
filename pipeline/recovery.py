@@ -24,10 +24,6 @@ ROUNDS = {
         614,
         "first remaining P373 file at every unserved non-conflicting mapped station with a dated light, dated tower or three playable scenarios in 0.5.5",
     ),
-    "recovery_057": (
-        548,
-        "complement of recovery_056 at the same 0.5.5 cut, one remaining P373 file per unserved non-conflicting mapped site without dated or playable light or dated tower",
-    ),
 }
 DATE_FRAME = Path("research/validation/dated_stations_055.csv")
 
@@ -92,10 +88,16 @@ def replay_selection(eligible, members, sites, assets, hero, encoded):
     fixed["playable"] = fixed.example_light_id.notna()
     targets = {
         name: pd.read_csv(paths(name)[0], keep_default_na=False, na_values=[""])
-        for name in ROUNDS
+        for name in (*ROUNDS, "recovery_057")
     }
-    future = set().union(*(set(d.sha1) for d in targets.values()))
-    if not future <= encoded or len(future) != sum(len(d) for d in targets.values()):
+    # The complementary frame was frozen but cancelled before encoding.
+    held_out = set(targets["recovery_057"].sha1)
+    if len(held_out) != 548 or held_out & encoded:
+        raise ValueError("Unreleased images in the 0.5.6 gallery")
+    future = set().union(*(set(targets[name].sha1) for name in ROUNDS))
+    if not future <= encoded or len(future) != sum(
+        len(targets[name]) for name in ROUNDS
+    ):
         raise ValueError("Missing or repeated submissions")
     category = eligible[eligible.is_category].merge(q, on="qid", validate="m:1")
     counts = {}

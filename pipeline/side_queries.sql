@@ -106,3 +106,21 @@ FROM read_parquet('separate/dea/sites.parquet') d
 JOIN read_parquet('separate/coast/coast.parquet') c USING(site_id)
 WHERE c.country = 'AU' AND c.series_ok
 GROUP BY d.radius_m, d.status ORDER BY d.radius_m, d.status;
+
+-- Geometrías condicionales por luz censada, sin multiplicar torres por año
+SELECT c.census_id, c.name, c.year, c.optic, c.lamp_m, c.night_km,
+       c.grid_id, c.open_km2, c.shadow_km2, c.shared_coordinates
+FROM read_parquet('separate/flan/observations.parquet') c
+WHERE c.status='computed' AND c.census_id IN ('1863_39','1863_40','1863_131','1863_158')
+ORDER BY c.census_id, c.year;
+
+-- Sensibilidad espacial y temporal, derivado CC BY-SA de SHOM
+SELECT diagnostic, count(*) AS light_loss_pairs, count(DISTINCT reference_id) AS losses
+FROM read_parquet('separate/shom/census_brackets.parquet')
+WHERE NOT treatment_eligible GROUP BY diagnostic ORDER BY diagnostic;
+
+-- Imágenes P18 opcionales, sin veto y sin principal estricta
+SELECT station_id, qid, sha1, title, thumburl, descriptionurl, Artist,
+       Credit, Attribution, LicenseShortName, LicenseUrl, UsageTerms
+FROM read_parquet('hybrid/triage.parquet')
+WHERE fallback_p18 ORDER BY station_id;

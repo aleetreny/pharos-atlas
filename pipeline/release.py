@@ -497,8 +497,15 @@ def database(root):
             """SELECT count(*) FROM event_claims WHERE evidence_sha256 IS NULL
             OR raw_sha256 IS NULL OR NOT regexp_full_match(raw_sha256, '[a-f0-9]{64}')
             OR NOT regexp_full_match(evidence_sha256,'[a-f0-9]{64}')
+            OR event_precision IS NULL OR event_precision NOT IN ('year','month','day')
+            OR (event_precision='day') <> (exhibition_date IS NOT NULL)
+            OR (event_precision='month') <> (exhibition_month IS NOT NULL)
+            OR (event_precision <> 'year' AND event_type NOT IN ('first_lit','fresnel_conversion'))
             OR (exhibition_date IS NOT NULL AND
-                (event_type <> 'first_lit' OR year(CAST(exhibition_date AS DATE)) <> event_year))""",
+                year(CAST(exhibition_date AS DATE)) IS DISTINCT FROM event_year)
+            OR (exhibition_month IS NOT NULL AND
+                (NOT regexp_full_match(exhibition_month, '[0-9]{4}-(0[1-9]|1[0-2])')
+                OR CAST(left(exhibition_month, 4) AS INTEGER) IS DISTINCT FROM event_year))""",
             0,
         ),
         (
@@ -843,6 +850,41 @@ def inventory(root):
     return meta
 
 
+def stage_triage(root):
+    """Expose credited records and optional P18 alternatives without changing hero selection."""
+    from .triage import inventory, license_ok, pool
+
+    src = OUT / "hybrid/triage.parquet"
+    coverage = json.loads((root / "hybrid/media_coverage.json").read_bytes())
+    if sha(src) != coverage["input_hashes"][str(src)]:
+        raise ValueError("Stale Commons review")
+    ranked = pd.read_parquet(src)
+    eligible = ranked[ranked.license_complete & ranked.sha1.isin(pool().sha1)].copy()
+    originals = inventory()
+    grouped = originals[originals.sha1.isin(eligible.sha1)].groupby("sha1")
+    if (
+        len(eligible) != coverage["eligible_encoded"]
+        or not eligible.sha1.is_unique
+        or not license_ok(eligible).all()
+        or grouped[["qid", "Artist", "LicenseShortName", "LicenseUrl"]]
+        .nunique(dropna=False).gt(1).any().any()
+    ):
+        raise ValueError("Inconsistent Commons metadata")
+    primary = pd.read_parquet(root / "hybrid/hero_candidates.parquet")
+    optional = eligible[
+        ~eligible.station_id.isin(primary.station_id)
+        & eligible.origin.eq("P18")
+        & ~eligible.reviewed
+        & eligible.gallery_decision.eq("not_screened")
+        & eligible.chromatic
+        & eligible.top.eq(0)
+    ].sort_values(["joint_score", "sha1"], ascending=[False, True])
+    eligible["fallback_p18"] = eligible.sha1.isin(optional.drop_duplicates("station_id").sha1)
+    eligible.drop(columns=["row_id", "scores"]).to_parquet(
+        root / "hybrid/triage.parquet", compression="zstd", index=False
+    )
+
+
 def pack(root):
     from .projection import build as reconcile, ROOT as reviewed
 
@@ -869,6 +911,7 @@ def pack(root):
             copy(root, "reviewed/" + src, src)
         else:
             copy(root, src)
+    stage_triage(root)
     copy(root, "reviewed/global/jcg.parquet", "separate/history/jcg.parquet")
     for group, paths in SIDE.items():
         for path in paths:
@@ -985,6 +1028,9 @@ def pack(root):
 
     build_support(root)
     stage_observations(root)
+    from .census_losses import stage as stage_census
+
+    stage_census(root)
     records = pd.read_parquet(process / "losses.parquet")
     assoc = pd.read_parquet(process / "station_losses.parquet")
     ctx = pd.read_parquet(process / "optical_context.parquet")
@@ -1041,11 +1087,15 @@ def pack(root):
     ).write_text("""PharosAtlas — experimental research snapshot. Not for navigation.
 Local evaluation only until source, station status and rights review is complete.
 Preserve attribution and verify source-specific terms in docs/FRONTEND_DATA_CONTRACT.md.
-No binary photographs included. Individual file terms in hybrid/hero_candidates.parquet.
+No binary photographs included. Individual file terms in hybrid/hero_candidates.parquet
+and hybrid/triage.parquet. Optional P18 images are uncurated. Preserve individual credits.
 The separate/odbl directory is © OpenStreetMap contributors, ODbL 1.0.
 https://www.openstreetmap.org/copyright
 potential/ is unrestricted terrain line-of-sight at a reported focal height with no sector evidence.
 No optical layer attests current operation or historical exposure.
+separate/flan combines F-LAN census heights and night ranges with contemporary Copernicus
+terrain. Historical positions, vertical datum, sector limits and incident weather remain uncertain.
+separate/shom/census_* are isolated CC BY-SA 4.0 sensitivity comparisons only.
 Use counted_stations for aggregate station counts. Do not add potential or additional candidates to them.
 The additional overlay mixes secondary signals and unconfirmed fixed towers. Filter by stratum.
 Conflicts are unresolved. count_id is a counting convention only. Do not join facts by count_id.

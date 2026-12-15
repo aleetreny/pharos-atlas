@@ -256,7 +256,7 @@ def build():
         earlier.update(targets.sha1)
         files.extend((target_file, vote_file))
         trial = targets.merge(votes, on="sha1", validate="one_to_one")
-        if name in {"recovery_056", "recovery_057"}:
+        if name == "recovery_056":
             trials.append(trial.assign(stratum=name))
         info[name] = dated_alternatives(
             trial, hashes, eligible, alignment, selected, sampling=sampling

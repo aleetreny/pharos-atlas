@@ -1,0 +1,21 @@
+# Francia · Alturas y alcances nocturnos de cuatro inventarios
+
+La [base F-LAN de Litvine y Dunn](https://doi.org/10.5281/zenodo.4597013) y su [documentación metodológica](https://pmc.ncbi.nlm.nih.gov/articles/PMC8076693/) permiten distinguir alturas de foco respecto a la pleamar y alcances nocturnos de varias fechas. La licencia del conjunto es CC BY 4.0. Las 275 entradas geolocalizadas del inventario de 1863 forman una cohorte fija de ayudas de varios tipos. La selección condiciona los resultados a esa lista. Una casilla vacía en otro inventario se conserva como desconocida. Queda fuera el plan de 1825.
+
+## Geometría ya calculada
+
+El [motor](../pipeline/census_optics.py) evaluó 1.100 combinaciones de entrada y año. Se conservan 95 en 1837, 131 en 1846, 243 en 1863 y 234 en 1872. Son 703 observaciones de 243 claves en 235 posiciones. Faltan 317 observaciones, se excluyen 11 flotantes y una sin parámetros y se apartan 68 casos en que la altura publicada no supera la superficie contemporánea en el origen. La malla se comparte únicamente si coinciden método, coordenadas, altura y alcance. De 425 configuraciones candidatas se calcularon 387 distintas. La del registro `1863_158` cambia de 3 a 12 m y de 11,112 a 18,52 km entre 1846 y 1863.
+
+Se usó la ruta CPU de `radial.cu`, con 720 azimuts, 926 pasos de 30 m, curvatura, refracción 0,13 y observador a 5 m. El recorte usa centros de celdas hasta el menor entre el alcance documentado y 15 millas náuticas. Se modela agua con cota cero en GLO-30. Los 45 COG y ambos índices coinciden por SHA-256 con los de la capa mundial. El datum de pleamar, la posición original de la señal, los cambios de puerto y costa, las construcciones actuales y el error vertical limitan la comparación. No se infieren sectores históricos, intensidad ni meteorología a partir del alcance.
+
+Hay 770 geometrías y 1.664.905 vértices. GeoParquet y FlatGeobuf coinciden por clave y vértices. La discrepancia de área geodésica respecto a las celdas debe ser inferior o igual al 0,2 %. El archivo PMTiles permite la consulta a zoom 8, 9 y 10. Solo las capas sin cuantizar sirven para medir. Las huellas del CSV, el diccionario y el terreno, los créditos y los estados constan en `separate/flan/`.
+
+## Control de coincidencia espacial y temporal
+
+El [cruce con SHOM](../pipeline/census_losses.py) permanece íntegramente en `separate/shom/`, con atribución a SHOM, Épaves et obstructions, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). De 77 pérdidas fechadas sin procedencia UKHO identificada, 63 tienen alguna entrada de la cohorte en 15 millas. Los 376 pares producen 1.504 combinaciones con inventarios, 1.033 calculables. El centro queda despejado en 456 y en sombra en 228. Los demás quedan en tierra, fuera del alcance o más allá del horizonte.
+
+Se comprueban ocho puntos a intervalos de 45° sobre el radio estimado de incertidumbre de cada siniestro, además del centro. Coinciden los nueve puntos en 416 casos despejados y 191 en sombra. Se recalcula el rumbo exacto al centro en WGS84 con paso máximo de 10 m, sin aumentar la resolución del terreno. Concuerda con la clasificación radial en 1.024 de 1.033 casos. La clase se mantiene en 917 al exigir las nueve posiciones y los tres trazados al centro, incluyendo observador de 2 m sin refracción y de 10 m con coeficiente 0,2. La cifra incluye posiciones fuera de alcance. Las pruebas miden sensibilidad interna, sin datos de observación del haz.
+
+Se excluyen 330 pares fuera de periodo, 10 sin clase comparable, nueve incompletos y tres inestables. Quedan 15 pares concordantes entre los inventarios contiguos y nueve del mismo año del siniestro. Estos últimos pertenecen solo a dos pérdidas de 1872. No se interpola entre años. Hay 24 pares comparables en siete pérdidas y 20 entradas de lista. En tres de las cuatro pérdidas con sombra hay otra luz con rumbo despejado en coordenadas distintas. Para `fr_shom_wrecks:FR 0000002128 00001` la geometría de 1872 oculta las luces de Île Noire, Île Louët y Tour de la Lande, mientras queda despejada en dirección a la luz de Île de Bas.
+
+Una posición de pecio puede diferir del punto de impacto. Los resultados no acreditan que el faro estuviese operativo, que fuese de noche o que la tripulación distinguiera la luz. Las tablas conservan `treatment_eligible=false` y la estimación queda nula.

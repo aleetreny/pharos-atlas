@@ -305,7 +305,8 @@ class BundleTests(unittest.TestCase):
             {
                 k
                 for k in self.info["files"]
-                if "/tiles/" in k and k.endswith(".pmtiles")
+                if ("/tiles/" in k and k.endswith(".pmtiles"))
+                or k == "separate/flan/views.pmtiles"
             },
         )
         for name, r in report.items():
@@ -513,6 +514,25 @@ class BundleTests(unittest.TestCase):
                 )
                 self.assertTrue(x.loss_day.isna().all() and x.loss_month.isna().all())
                 self.assertTrue(x.loss_date_precision.eq("year").all())
+
+    def test_optional_p18_never_replaces_a_hero_or_reinstates_a_veto(self):
+        from .triage import license_ok
+
+        directory = DEST / "hybrid"
+        heroes = pd.read_parquet(directory / "hero_candidates.parquet")
+        rows = pd.read_parquet(directory / "triage.parquet")
+        totals = json.loads((directory / "media_coverage.json").read_bytes())
+        self.assertEqual(len(rows), totals["eligible_encoded"])
+        self.assertEqual(rows.qid.nunique(), totals["covered_qids"])
+        self.assertTrue(license_ok(rows).all() and rows.sha1.is_unique)
+        self.assertTrue(heroes.sha1.isin(rows.sha1).all())
+        optional = rows[rows.fallback_p18]
+        self.assertTrue(len(optional) > 0 and optional.station_id.is_unique)
+        self.assertFalse(optional.station_id.isin(heroes.station_id).any())
+        self.assertFalse(optional[["reviewed", "candidate", "category_only"]].any().any())
+        self.assertTrue(optional.gallery_decision.eq("not_screened").all())
+        self.assertTrue((optional.chromatic & optional.top.eq(0) & optional.origin.eq("P18")).all())
+        self.assertTrue(optional.thumburl.str.startswith("https://").all())
 
     def test_category_sampling_without_outcomes(self):
         from pipeline.recovery import replay_selection
