@@ -1,0 +1,162 @@
+"""Reconcile claims, direct category pages, licensed thumbnail pool and model outputs."""
+
+from collections import defaultdict
+import hashlib
+import json
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
+import pandas as pd
+
+from .commons import names, pairs
+from .sources import RAW, OUT, sha, write
+from .triage import inventory, pool, license_ok
+
+
+def paginated(pages):
+    cursor = ""
+    seen = set()
+    while cursor is not None:
+        if cursor not in pages or cursor in seen:
+            raise ValueError("Gap or loop in Commons continuation")
+        seen.add(cursor)
+        cursor = pages[cursor]
+    if set(pages) != seen:
+        raise ValueError("Unreachable category response")
+
+
+def check_sources(table):
+    wanted = {(q, t) for t, links in names().items() for q, _ in links}
+    direct = table[table.origin.eq("P18")]
+    if set(zip(direct.qid, direct.requested_title)) != wanted:
+        raise ValueError("Incomplete P18 set")
+    claims = defaultdict(set)
+    for q, c in pairs(373):
+        claims["Category:" + c].add(q)
+    pages = defaultdict(dict)
+    links = set()
+    for meta in sorted((RAW / "commons/categories").glob("*.meta.json")):
+        m = json.loads(meta.read_bytes())
+        p = meta.with_name(meta.name.removesuffix(".meta.json"))
+        if sha(p) != m["sha256"]:
+            raise ValueError(p)
+        args = parse_qs(urlsplit(m["url"]).query)
+        c = args["cmtitle"][0]
+        cursor = args.get("cmcontinue", [""])[0]
+        if c not in claims or cursor in pages[c] or args["cmtype"] != ["file"]:
+            raise ValueError("Unknown or repeated category page")
+        page = json.loads(p.read_bytes())
+        pages[c][cursor] = (
+            page["continue"]["cmcontinue"] if "continue" in page else None
+        )
+        for row in page["query"]["categorymembers"]:
+            links.update((q, row["title"]) for q in claims[c])
+    if set(claims) != set(pages):
+        raise ValueError("Missing category")
+    for seq in pages.values():
+        paginated(seq)
+    cat = table[table.origin.eq("P373")]
+    if links != set(zip(cat.qid, cat.requested_title)):
+        raise ValueError("Unresolved file metadata")
+    return dict(
+        categories=len(pages),
+        category_pages=sum(map(len, pages.values())),
+        category_claims=sum(map(len, claims.values())),
+        category_qids=len(set().union(*claims.values())),
+    )
+
+
+def build():
+    a = OUT / "hybrid"
+    t = inventory()
+    info = check_sources(t)
+    eligible = pool()
+    choices = pd.read_parquet(a / "hero_candidates.parquet")
+    alignment = pd.read_parquet(a / "triage.parquet")
+    selected = pd.read_parquet(a / "shortlist.parquet")
+    hashes = {}
+    for p in sorted((RAW / "commons/thumbs").glob("*.img")):
+        digest = sha(p)
+        if digest != json.loads(p.with_suffix(".img.meta.json").read_bytes())["sha256"]:
+            raise ValueError(p)
+        hashes[p.stem] = digest
+    enc = set()
+    for p in sorted((OUT / "vision").glob("enc-*.json")):
+        result = json.loads(p.read_bytes())
+        if result["errors"] or enc.intersection(result["items"]):
+            raise ValueError(p)
+        enc.update(result["items"])
+    if enc != hashes.keys() or not set(alignment.sha1) <= enc:
+        raise ValueError("Pending or unknown thumbnails")
+    ambiguity = set(t.groupby("sha1").qid.nunique().loc[lambda x: x > 1].index)
+    if (
+        not license_ok(selected).all()
+        or selected.sha1.isin(ambiguity).any()
+        or not set(selected.sha1) <= enc
+        or not choices.station_id.is_unique
+        or not selected.groupby("station_id").size().between(1, 3).all()
+        or set(choices.sha1) != set(selected.loc[selected.image_rank.eq(1), "sha1"])
+    ):
+        raise ValueError("Unsafe shortlist")
+    available = eligible[eligible.sha1.isin(enc)]
+    paths = [
+        OUT / "commons.parquet",
+        OUT / "commons_p373.parquet",
+        a / "triage.parquet",
+        Path("pipeline/media_coverage.py"),
+        Path("pipeline/triage.py"),
+        Path("pipeline/encyclopedia.py"),
+    ]
+    info.update(
+        by_origin={
+            k: dict(
+                links=len(g),
+                titles=g.requested_title.nunique(),
+                qids=g.qid.nunique(),
+                files=g.sha1.nunique(),
+                missing=int(g.sha1.isna().sum()),
+            )
+            for k, g in t.groupby("origin")
+        },
+        unique_titles=t.requested_title.nunique(),
+        distinct_files=t.sha1.nunique(),
+        multi_qid_files=len(ambiguity),
+        eligible_files=len(eligible),
+        eligible_qids=eligible.qid.nunique(),
+        eligible_encoded=len(available),
+        covered_qids=available.qid.nunique(),
+        pending_files=len(eligible) - len(available),
+        first_choice_missing=int(
+            (~eligible.sha1.isin(enc) & eligible["rank"].eq(0)).sum()
+        ),
+        encoded=len(enc),
+        aligned=len(alignment),
+        shortlist=len(selected),
+        heroes=len(choices),
+        by_hero_origin=choices.origin.value_counts().to_dict(),
+        image_credits_checked="metadata_only",
+        category_scope="direct_files_only",
+        human_review=False,
+        input_hashes={str(p): sha(p) for p in paths},
+        thumbs_digest=hashlib.sha256(
+            json.dumps(hashes, sort_keys=True).encode()
+        ).hexdigest(),
+        assets={
+            name: sha(a / name)
+            for name in (
+                "hero_candidates.parquet",
+                "knn.parquet",
+                "dinov2.npy",
+                "shortlist.parquet",
+                "details.parquet",
+                "retrieval_audit.json",
+                "calibration.json",
+                "detail_coverage.json",
+            )
+        },
+    )
+    write(a / "media_coverage.json", info)
+    print({k: v for k, v in info.items() if k not in {"assets", "input_hashes"}})
+
+
+if __name__ == "__main__":
+    build()

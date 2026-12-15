@@ -32,6 +32,18 @@ Los contrastes externos exigen vecino a menos de 75 m, segundo vecino más de 10
 
 [Segundo modelo](../../pipeline/support.py). La tipología revisada considera por separado el soporte francés con torre, descarta los soportes ambiguos y exige un único proveedor por ejemplo. Sobre 2.401 ejemplos de 11 proveedores con 664 positivos, la regresión logística con rasgos textuales, alcance, cota y disponibilidad de QID pasa de F1 0,868 en cinco particiones geográficas a **0,612** dejando fuera por turno un proveedor entero. Sin QID da 0,543. Destacan los 323 falsos positivos canadienses y 236 franceses. Vetar marcas explícitas de canal o enfilación tras el diagnóstico lleva a 0,768. Los pesos y predicciones se conservan en `separate/transfer`. No se modifican estaciones con resultados de esta prueba. **No supera el umbral de aceptación mundial.**
 
+### Reserva adicional por país
+
+El [ensayo contextual](../../pipeline/contextual.py) se fijó en `0af1a7c` antes de entrenar. Compara 320 árboles aleatorizados con y sin densidad y diferencias de alcance y elevación frente a las ayudas próximas. La reserva usa seis fuentes de cinco países. Se evalúan sin transferir atributos al modelo las referencias de España (HNGIS y boyas de © IHM), Ecuador (INOCAR), India (DGLL), Turquía (KEGM, solo históricas) y Uruguay (SOHMA). Cada pareja exige distancia inferior a 75 m y margen de más de 100 m respecto al segundo vecino. Ninguna de las 280 ayudas comparte QID con el entrenamiento y la separación mínima es 1.619 m redondeados. Los resultados por fuente son agregados. No se emplea la etiqueta española de luz mayor derivada de altura o alcance.
+
+| Selección | Admisión original | Árboles con rasgos de la ayuda | Con entorno | Con entorno sin QID |
+|---|---:|---:|---:|---:|
+| F1 dejando fuera un proveedor, 2.401 | 0,816 | 0,586 | 0,579 | 0,556 |
+| F1 reserva a 75 m, 280 | 0,981 | 0,907 | 0,937 | 0,960 |
+| F1 reserva a 25 m, 181 | 0,976 | 0,900 | 0,935 | 0,954 |
+
+La admisión original acierta 228 positivos, omite seis y admite tres negativos en la reserva. Hay 234 positivos de 280 y 152 corresponden a HNGIS. Solo Ecuador contiene ambas clases. Allí la admisión original da F1 0,901 y el nuevo clasificador 0,727. La reserva carece de representatividad mundial. La cobertura de negativos y la convención que define una luz mayor varían mucho por país. Se mantienen los modelos adicionales en investigación sin sustituir la admisión.
+
 ## Señales
 
 De 70.021 filas con señal, 1.459 son RACON y 254 carecen de característica óptica. En las 68.308 restantes hay 68.214 reconocidas (99,86 %) y 67.224 con reproducción determinista (98,41 %). Se informan 518 conflictos y 472 casos con tiempos insuficientes, además de 93 expresiones desconocidas y una inválida.

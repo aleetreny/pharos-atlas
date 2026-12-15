@@ -88,6 +88,7 @@ EXTRA = [
     "relief/dem_manifest.json",
     "relief/report.json",
     "hybrid/fine_audit.json",
+    "hybrid/media_coverage.json",
     "hybrid/detail_coverage.json",
     "hybrid/joint_calibration.json",
     "hybrid/retrieval_audit.json",
@@ -109,7 +110,14 @@ SIDE = {
     ],
     "transfer": [
         "research_only/transfer/" + n
-        for n in ("support.parquet", "support.json", "pairs.parquet", "report.json")
+        for n in (
+            "support.parquet",
+            "support.json",
+            "pairs.parquet",
+            "report.json",
+            "contextual.parquet",
+            "contextual.json",
+        )
     ],
     "profiles": ["profiles/outlines.parquet", "profiles/report.json"],
     "experimental": ["hybrid/detail_hypotheses.parquet"],
@@ -596,6 +604,13 @@ def check_extensions(root):
     def data(name):
         return pd.read_parquet(side / (name + ".parquet"))
 
+    context = json.loads((side / "transfer/contextual.json").read_bytes())
+    if (
+        context["gate"] != "research_only"
+        or any(sha(Path(p)) != h for p, h in context["inputs"].items())
+        or sha(side / "transfer/contextual.parquet") != context["sha256"]
+    ):
+        raise ValueError("Stale provider challenge")
     support = json.loads((side / "transfer/support.json").read_bytes())
     if (
         support["gate"] != "research_only"
@@ -896,6 +911,14 @@ Do not merge separate/ into the independent catalog or ship its contents without
     print(points, flush=True)
     counts = database(root)
     check_vision(root)
+    coverage = json.loads((root / "hybrid/media_coverage.json").read_bytes())
+    if (
+        any(sha(Path(src)) != h for src, h in coverage["input_hashes"].items())
+        or any(sha(root / "hybrid" / src) != h for src, h in coverage["assets"].items())
+        or counts["heroes"] != coverage["heroes"]
+        or counts["shortlist"] != coverage["shortlist"]
+    ):
+        raise ValueError("Stale Commons coverage")
     check_extensions(root)
     env = {**os.environ, "NODE_PATH": str(Path("_local/wasm/node_modules").resolve())}
     wasm = subprocess.run(

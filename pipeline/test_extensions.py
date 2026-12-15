@@ -12,6 +12,30 @@ from .escarpments import find_edge, bearing_estimate
 
 
 class Tests(unittest.TestCase):
+    def test_neighbourhood(self):
+        from .contextual import neighbourhood
+
+        d = pd.DataFrame(
+            dict(
+                lat=[0, 0, None, 0],
+                lon=[179.999, -179.999, 0, 179.999],
+                focal_m=[20, 10, 5, 30],
+                range_nm=[15, 7, 2, 18],
+            ),
+            index=[35, 40, 42, 49],
+        )
+        nearby = neighbourhood(d)
+        self.assertEqual(nearby.neighbors_750.tolist(), [2, 2, -9, 2])
+        self.assertAlmostEqual(nearby.loc[49, "focal_m_delta_750"], np.log(31 / 21))
+
+    def test_commons_pagination(self):
+        from .media_coverage import paginated
+
+        paginated({"": "a", "a": "b", "b": None})
+        for page in ({}, {"": "a"}, {"": "a", "a": "a"}, {"": None, "b": None}):
+            with self.assertRaises(ValueError):
+                paginated(page)
+
     def test_solar_regimes(self):
         from datetime import date
         from .incident_context import regimes
