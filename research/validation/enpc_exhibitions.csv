@@ -1,0 +1,21 @@
+volume_year,pdf_page,end_page,label,exhibition,station_id,census_id,assessment
+1830,3,3,Granville,1828-11-01,wd:Q3378231,1863_98,corroborates
+1836,10,10,Pointe de Berck,1836-01-01,wd:Q2886510,1863_22,first_lit
+1836,25,25,Sept-Iles,1835-05-01,wd:Q2085033,1863_117,first_lit
+1836,28,28,Belle-Ile Goulfar,1836-01-01,wd:Q1364573,1863_165,first_lit
+1836,39,39,Fort Brescou,1836-05-01,wd:Q125700673,1863_231,position_conflict
+1836,39,39,Mont Agde Saint-Loup,1836-05-01,wd:Q22976839,1863_232,first_lit
+1840,26,26,Cap Carteret,1839-07-01,wd:Q3378199,1863_92,first_lit
+1840,30,31,Ile de Sein,1839-05-15,wd:Q1542909,1863_137,first_lit
+1840,31,31,Bec du Raz de Sein,1839-05-15,flan_fr:FLAN_1863_138,1863_138,first_lit
+1840,33,33,Groix Pen-Men,1839-04-01,wd:Q1262928,1863_151,first_lit
+1845,11,11,Gravelines,1843-05-01,wd:Q3378238,1863_7,corroborates
+1845,33,33,Ile Vierge,1845-08-15,wd:Q15696501,1863_123,old_tower
+1845,40,40,Teignouse,1845-01-01,wd:Q1517848,1863_162,first_lit
+1845,52,52,Richard,1845-03-15,,1863_211,ambiguous_tower
+1845,63,63,Punta-Revellata Calvi,1844-12-01,wd:Q3378495,1863_266,first_lit
+1845,63,64,Grande Ile Sanguinaire Ajaccio,1844-11-15,wd:Q2413347,1863_267,first_lit
+1845,64,64,Mont-Pertusato,1844-11-15,wd:Q3378330,1863_271,first_lit
+1845,64,65,Porto-Vecchio Chiappa,1845-01-01,wd:Q3378470,1863_272,first_lit
+1845,65,65,Capo Testa,1845-03-13,wd:Q3739765,,outside_flan
+1845,65,65,Isola Razzoli,1845-03-09,wd:Q28376065,,outside_flan

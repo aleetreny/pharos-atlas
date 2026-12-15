@@ -266,7 +266,10 @@ def build():
     s.loc[s.station_id.eq("wd:Q2508238"), "date_source"] = (
         "https://www.nps.gov/caha/planyourvisit/chls.htm + " + nps["url"]
     )
+    from .episodes import assemble
+
     dates_report = dated_events(s)
+    events = assemble(s, r, dates_report)
     coverage = (
         s[s.count_default]
         .groupby(["continent", "country"], dropna=False)
@@ -283,6 +286,7 @@ def build():
     files = {}
     for k, table in [
         ("stations", s),
+        ("event_claims", events),
         ("PharosGlobal", e),
         ("national_links", n),
         ("registers", r),

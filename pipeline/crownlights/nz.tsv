@@ -1,0 +1,40 @@
+label	year	stations	mnz_slug	decision	assessment
+Cape Maria van Diemen	1879	wd:Q54911631,nga:111-3792	-	conflicting_ids	Motuopao y ayuda posterior comparten K3686 en dos estaciones. No propagar al cabo ni a Cape Reinga.
+Cape Brett	1910	wd:Q1034283	-	accept	DOC fecha el primer encendido del faro histórico. La sustitución de 1978 es posterior.
+Mokohinou	1883	wd:Q1943173	mokohinau_islands	accept	Mokohinou es la grafía del registro. Coinciden el grupo de islas, la posición y la narración de la primera luz.
+Chicken Island (Marotiri)	1913	nga:111-3976	-	site_uncertain	El grupo coincide, pero la entrada de la estación especifica el extremo oriental de la isla este. Falta situar allí el aparato de 1913.
+Tiritiri	1865	wd:Q2436198	tiritiri_matangi	accept	El encendido de enero sigue a la terminación en diciembre de 1864. Coinciden isla y posición.
+Channel Island	1915	nga:111-4272	-	accept	La narración de Hauraki Gulf confirma la isla y el día de la tabla. La avería posterior no altera el primer encendido.
+Ponui Passage	1871	-	-	no_station	No hay una estación inequívoca para esta luz de paso en el corte consultado.
+Cuvier Island	1889	wd:Q1146635	cuvierrepanga_island	accept	Se identifica la isla Cuvier o Repanga y la primera luz anterior a la electrificación.
+East Cape	1900	wd:Q1118047	east_cape	relocation	El encendido ocurrió en East Island. La posición del catálogo corresponde a tierra firme tras el traslado de 1922.
+Portland Island	1878	nga:111-4488	-	accept	La estación insular consta en tres retornos. El índice de Maritime NZ documenta el traslado de la torre a Wairoa, que queda fuera del enlace.
+Castle Point	1913	wd:Q1049465	castle_pointrangiwhakaoma	accept	La cronología de Castle Point distingue el suministro de la óptica del inicio de la luz.
+Cape Palliser	1897	wd:Q1034464	cape_pallisermatakitaki_a_kupe	accept	El primer encendido en el cabo consta por separado de la lente original de ese mismo año.
+Pencarrow Head	1859	wd:Q2068609,wd:Q28375327,wd:Q28910554	-	earlier_light	Constan una luz provisional anterior en la casa y varias identidades para Pencarrow. La fecha del faro permanente no resuelve la primera luz del lugar.
+Cape Egmont	1881	wd:Q1034389	cape_egmont	accept	La torre vino de Mana Island. El relato identifica expresamente la primera luz en Cape Egmont en 1881.
+Manukau Head	1874	wd:Q107209959	-	site_uncertain	No se ha demostrado que el punto de Manukau Heads en el catálogo represente el emplazamiento histórico de 1874.
+Kaipara Head	1884	wd:Q28874413	-	accept	El índice de Maritime NZ precisa Pouto Point en la cabeza norte. El informe de 1885 confirma el primer encendido en diciembre.
+Brothers	1877	wd:Q990815,nga:111-5176	brothers_islandsngawhatu_kai_ponu	conflicting_ids	Dos estaciones con K4246. La fecha insular no resuelve cuál debe recibir el evento.
+Cape Campbell	1870	wd:Q5034632	cape_campbellte_karaka	accept	Primera luz de la estación con torre de madera, anterior a la sustitución por hierro.
+Godley Head	1865	wd:Q112241058	-	accept	Estación única con este nombre en Nueva Zelanda. Concuerdan cuatro tablas. El catálogo no tiene coordenadas para esta identidad.
+Akaroa Head	1880	nga:111-5284	-	accept	Se usa la estación del cabo. Maritime NZ distingue explícitamente el traslado de la torre al pueblo de Akaroa.
+Jack's Point	1904	wd:Q18809445	tuawaiki_point	accept	El relato enlaza Jacks con Tūawaiki, variante de Tuhawaiki. El traslado desde Somes Island en 1903 precede al encendido local.
+Moeraki	1878	wd:Q6377602	katiki_point	accept	La ficha ubica Kātiki en el extremo de la península de Moeraki y describe el primer encendido tras una tormenta.
+Taiaroa Head	1865	wd:Q28375020	-	accept	Nombre único del cabo y mismo año en cuatro tablas de primera luz. No se infiere la posición de la torre de 1865.
+Cape Saunders	1880	wd:Q28376002,nga:111-5404	-	conflicting_ids	Una entrada histórica sin posición y una ayuda NGA. Las tablas no distinguen cuál representa la estación de 1880.
+Nugget Point	1870	wd:Q1768822	nugget_pointtokata	accept	La ficha del cabo y el campo de primera luz de los retornos concuerdan antes del cambio a LED.
+Waipapapa Point	1884	wd:Q7960265	waipapa_point	accept	La grafía Waipapa está también en 1914. Misma fecha y posición compatible con la ficha moderna.
+Dog Island	1865	wd:Q1234612	dog_islandmotu_piu	accept	Primera luz rotatoria de la estación, separada del cambio a lámpara única en 1925.
+Centre Island	1878	wd:Q15108691	centre_islandraratoka	accept	El texto identifica Raratoka en Foveaux Strait y el encendido de 1878. La longitud publicada 176°51′ E es incompatible y no se emplea para situar la estación.
+Puysegur Point	1879	wd:Q2119426	puysegur_pointtawhitiwhiti_roro	accept	La estación original se iluminó en marzo. Se descarta la reanudación del servicio en 1987.
+Cape Foulwind	1876	wd:Q1034422	cape_foulwindomau	accept	El informe de 1877 explicita la primera exhibición de septiembre de 1876. Las cuatro tablas también. Se descartan 1874 en la prosa y la latitud errónea de la ficha.
+Kahurangi Point	1903	wd:Q15822438	kahurangi_point	accept	La primera luz de queroseno consta antes del cambio a gas y de la reposición tras daños.
+Farewell Spit	1870	wd:Q1396564	farewell_spitonetahua	accept	Estación de la barra arenosa. Se distingue la luz inicial de la torre de acero posterior de 1897.
+Nelson	1862	wd:Q28375926	-	accept	El índice identifica Nelson Boulder Bank y Te Ara documenta el mismo día en el dique natural. Se descarta la construcción de 1861.
+French Pass	1884	wd:Q1257831	french_passte_aumiti	accept	La narración identifica el faro en tierra frente a la baliza. Se usa Channel Point K4238, excluyendo French Pass Reef K4240.
+Stephens Island	1894	wd:Q2345214,nga:111-5044	stephens_islandtakapourewa	conflicting_ids	Dos estaciones con K4236. No se decide entre ellas por proximidad a una coordenada redondeada.
+Karori Rock	1915	wd:Q28873388	-	accept	El informe de 1916 precisa Karori Rock en Cook Strait y la tabla de 1917 confirma el año y el día.
+Okuri Point	1916	nga:111-5024	-	accept	El informe financiero de 1917 precisa el cabo cercano a French Pass. La fecha coincide con la tabla de Marine Department.
+Baring Head	1935	wd:Q808198	baring_headorua_pouanui	accept	Primer encendido de junio en este cabo. El faro anterior de Pencarrow está en otro emplazamiento.
+Cape Reinga	1941	wd:Q1034473	cape_reingate_rerenga_wairua	accept	La ficha fecha la luz de Cape Rēinga. La estación sustituida en Motuopao es geográficamente distinta.

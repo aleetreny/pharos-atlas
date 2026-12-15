@@ -1,0 +1,146 @@
+{
+  "ajhr-1909.txt": {
+    "url": "https://paperspast.natlib.govt.nz/imageserver/parliamentary/P29pZD1BSkhSMTkwOS1JSS4xLjM2NTEmZ2V0cGRmPXRydWU%3D#page=1",
+    "bytes": 3214,
+    "sha256": "84b5545f3515b7400ce07c08f2ca1f40b3571c439fcd8e4fc94fe0d492d516fc",
+    "raw_scope": "indexed_excerpt"
+  },
+  "ajhr-1914.txt": {
+    "url": "https://paperspast.natlib.govt.nz/imageserver-parliamentary/AJHR1914-I.2.3.2.23.pdf#page=29",
+    "bytes": 3566,
+    "sha256": "2e8485769f063168eb5cdab78f2e4e804a68bde808ee2b21e3fed5a6ccb75c4c",
+    "raw_scope": "indexed_excerpt"
+  },
+  "ajhr-1915-channel.txt": {
+    "url": "https://paperspast.natlib.govt.nz/imageserver-parliamentary/AJHR1915-I.2.3.2.17.pdf#page=5",
+    "bytes": 485,
+    "sha256": "93b873ff491555245598a941627a32790f5ea3099e274a005de07827045c581d",
+    "raw_scope": "indexed_excerpt"
+  },
+  "ajhr-1915.txt": {
+    "url": "https://paperspast.natlib.govt.nz/imageserver-parliamentary/AJHR1915-I.2.3.2.17.pdf#page=32",
+    "bytes": 3595,
+    "sha256": "ba3912dbade91bb31294e675231060ed78682a2ad6fe37706b2d79c6c4fd8f22",
+    "raw_scope": "indexed_excerpt"
+  },
+  "ajhr-1917.txt": {
+    "url": "https://paperspast.natlib.govt.nz/imageserver/parliamentary/P29pZD1BSkhSMTkxNy1JLjIuMi40LjIwJmdldHBkZj10cnVl#page=31",
+    "bytes": 6646,
+    "sha256": "89d5ea6bb576dd2a5979eb7fe86608d171311bb54a0d5235303368ff90bcdc97",
+    "raw_scope": "indexed_excerpt"
+  },
+  "ca-1874.txt": {
+    "url": "https://publications.gc.ca/collections/collection_2021/parl/x12-3/X12-3-3-1874-eng.pdf",
+    "bytes": 2243,
+    "sha256": "bad5e7452e9d536d835d29a7ed4ea48f4d5c9fe5adbf772d08b9fc90e23dfe07",
+    "raw_scope": "indexed_excerpt"
+  },
+  "ca-babaian.pdf": {
+    "url": "https://publications.gc.ca/collections/collection_2018/mstc-cstm/NM33-1-2006-eng.pdf",
+    "bytes": 2914983,
+    "sha256": "0aa6fa1ba357e301845bdf86b37001ae234f8d9c4900c17f48d22b4f3434252a",
+    "raw_scope": "full_response"
+  },
+  "ca-bush.pdf": {
+    "url": "https://publications.gc.ca/collections/collection_2018/pc/R61-2-1-9-eng.pdf",
+    "bytes": 88623821,
+    "sha256": "881633c5582f9c492579a769b36c5f608a8a3922f4ff32588aebb1c75086431b",
+    "raw_scope": "full_response"
+  },
+  "ca-fisgard.html": {
+    "url": "https://parks.canada.ca/lhn-nhs/bc/fortroddhill/culture/fisgard-lighthouse",
+    "bytes": 36734,
+    "sha256": "0fc893dbfe9615c9d93477ad32ad81e8b9b65c86f1b2f83556139a115a78a143",
+    "raw_scope": "full_response"
+  },
+  "ca-fr.csv": {
+    "url": "https://open.canada.ca/data/dataset/49d5ba7d-d860-40d9-9183-892979e4acbe/resource/7c2ec7b9-2b70-402d-91f0-e1cac3fd4e50/download/ensemble-des-donnees-des-designations-patrimoniales-federales-au-31-mars-2026.csv",
+    "bytes": 15284966,
+    "sha256": "943c439d26227e23c74981b34a57f2496179c8effc8ebf105ca27be798910331",
+    "raw_scope": "full_response"
+  },
+  "ca-heritage.html": {
+    "url": "https://parks.canada.ca/culture/designation/phare-lighthouse",
+    "bytes": 152823,
+    "sha256": "f5f41a13374f76ab983d257ccb4c443f4f7b6829bbcf79d04f99b425f49a2635",
+    "raw_scope": "full_response"
+  },
+  "ca-louisbourg.html": {
+    "url": "https://parks.canada.ca/lhn-nhs/ns/louisbourg/decouvrir-discover/phare-lighthouse",
+    "bytes": 29481,
+    "sha256": "f4ee881b809d7b23f9744223a3b24f214ad008b3cf5c2f8facae69954354e262",
+    "raw_scope": "full_response"
+  },
+  "ca-nl.html": {
+    "url": "https://www.releases.gov.nl.ca/releases/2006/tcr/0519n06.htm",
+    "bytes": 13482,
+    "sha256": "dd46d47a52c3a0222fed91bf63a419787511f7d850ab4d2c4398d014e37ecb06",
+    "raw_scope": "full_response"
+  },
+  "ca-sambro.html": {
+    "url": "https://sencanada.ca/en/content/sen/chamber/412/debates/023db_2013-12-05-e",
+    "bytes": 243704,
+    "sha256": "4dd2d00e85bf30849fcafdf519ef6f9b8ad6e3e13c2210617880e229eb22136a",
+    "raw_scope": "full_response"
+  },
+  "ca-spear.html": {
+    "url": "https://parks.canada.ca/lhn-nhs/nl/spear/cult/pha-lig",
+    "bytes": 27795,
+    "sha256": "fd8b4d766894aeddcaf120f7a3ef84cb1672c8d9b671b2cde5478c41c51296bb",
+    "raw_scope": "full_response"
+  },
+  "ca-verte.pdf": {
+    "url": "https://www.ourcommons.ca/Content/House/391/debates/129/han129-e.pdf",
+    "bytes": 590109,
+    "sha256": "063f3b5a8e75d837dfc9e2738e10f8783549062ca2992bca876f94f3bc0e26d9",
+    "raw_scope": "full_response"
+  },
+  "nz-akaroa.txt": {
+    "url": "https://ccc.govt.nz/assets/Documents/Culture-Community/Heritage/Banks-Peninsula-Contextual-Historical-Overview-and-thematic-Framework.PDF#page=229",
+    "bytes": 109,
+    "sha256": "86774ff9a0cb850d899e19f9887aad9ecbfd69c54884fdd2baa591dd59ebc31b",
+    "raw_scope": "indexed_excerpt"
+  },
+  "nz-brett.html": {
+    "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/northland/places/cape-brett-and-whangamumu-area/heritage-sites/cape-brett-lighthouse/",
+    "bytes": 84118,
+    "sha256": "d823296f9194d98ea591b0fbcde022edfd31e26cc287f6878be4bd3b7c1e7555",
+    "raw_scope": "full_response"
+  },
+  "nz-foulwind.txt": {
+    "url": "https://paperspast.natlib.govt.nz/parliamentary/AJHR1877-I.2.2.3.33/1",
+    "bytes": 98,
+    "sha256": "af9fce8613edca66b674819db2fb2ce06e40c03e03248dc3a057b598cbfad79c",
+    "raw_scope": "indexed_excerpt"
+  },
+  "nz-kaipara.txt": {
+    "url": "https://paperspast.natlib.govt.nz/parliamentary/AJHR1885-I.2.3.2.14",
+    "bytes": 152,
+    "sha256": "de06705174950b059146140d5d585c492e3b89674f536b866fabca9566c7ac38",
+    "raw_scope": "indexed_excerpt"
+  },
+  "nz-karori.txt": {
+    "url": "https://paperspast.natlib.govt.nz/parliamentary/AJHR1916-I.2.2.5.17/4",
+    "bytes": 134,
+    "sha256": "6377a057ae7bffdd6ac060ffc196a2c54f35cf44bc3edb894195e560bb1fbbb6",
+    "raw_scope": "indexed_excerpt"
+  },
+  "nz-nelson.txt": {
+    "url": "https://teara.govt.nz/en/photograph/28828/nelson-lighthouse",
+    "bytes": 273,
+    "sha256": "b0b4783b09603682c3d214e2732a5ff1ecacdad20250e869d5d7aa7e29bf7ab8",
+    "raw_scope": "indexed_excerpt"
+  },
+  "nz-okuri.txt": {
+    "url": "https://paperspast.natlib.govt.nz/imageserver/parliamentary/P29pZD1BSkhSMTkxNy1JLjIuMS4zLjQmZ2V0cGRmPXRydWU%3D#page=17",
+    "bytes": 128,
+    "sha256": "bfb33354e6362dd3065d1101a2b1ebe64c6ed0ef65c0221090089af779647811",
+    "raw_scope": "indexed_excerpt"
+  },
+  "nz-pencarrow.txt": {
+    "url": "https://nzhistory.govt.nz/page/slow-beginnings",
+    "bytes": 162,
+    "sha256": "542d8aaa914dc03001a256aebc9ffc4edfc4d1fb94a763e6f6766e63b7613c46",
+    "raw_scope": "indexed_excerpt"
+  }
+}

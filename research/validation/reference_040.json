@@ -1,0 +1,13 @@
+{
+  "manifest_sha256": "5a1300b7d62bf800d16653e98caa637c9d2366433612ddc432239f63b26f8ce2",
+  "sha256": {
+    "stations": "461e1731613a40abb8dff1cdace2aa6afff2c6fafb1cdfbe2ec0720a128f0e83",
+    "membership": "b20f26fbe8b7741f5ee473e50d1a51af9b31b7bc66f60414283a867069fbb010",
+    "PharosGlobal": "80b8f4b0d8b007a73bc36834d67fd1205ef30084b2ef406a8bc1468e4f015990",
+    "event_claims": "2899645a16113acac552934d3149f62083f3cc8fdefc5de07583cb3103e71bf4",
+    "registers": "27c8b9bae49c488334fc72176f45d065a7b982be901ae697dfdce921f4e274fa",
+    "national_links": "5cf91cc31e4e2f4f622d81b2dc0f86103b0dad35ed2edd54e385187f9453d00d",
+    "identity_conflicts": "02b85309209474ed33224c328ae653e0eb147b4c5e49802b1b9179aab1d7309b",
+    "lights": "58d96c494f76fd90c6b7a8c10c19874ad6fb5c8cf4032a1d90cd67205745bc46"
+  }
+}
