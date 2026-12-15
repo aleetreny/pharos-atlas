@@ -150,6 +150,16 @@ def export(batch):
             return (str(batch), type(exc).__name__, str(exc)[:220])
         (folder / "NOTICE.txt").write_text(
             "Experimental. Not for navigation.\n"
+            + (
+                "© OpenStreetMap contributors. ODbL-1.0. https://www.openstreetmap.org/copyright\n"
+                if batch.parent.name.startswith("odbl-")
+                else ""
+            )
+            + (
+                "SHOM Balisage 2026, Licence Ouverte 2.0. Väylävirasto 2026, CC BY 4.0. Derived data.\n"
+                if batch.parent.name.startswith("hydro-")
+                else ""
+            )
             + NOTICE
             + "\nhttps://doi.org/10.5270/ESA-c5d3d65\n"
         )
@@ -173,9 +183,17 @@ if __name__ == "__main__":
         "--follow",
         help="Consume completed batches from this streaming job through its final receipt",
     )
+    parser.add_argument("--hydro", action="store_true")
+    parser.add_argument("--odbl", action="store_true")
     parser.add_argument("--potential", action="store_true")
     args = parser.parse_args()
     root = ROOT.with_name("potential") if args.potential else ROOT
+    if sum((args.odbl, args.potential, args.hydro)) > 1:
+        raise ValueError("Incompatible layers")
+    if args.hydro:
+        from .hydro import ROOT as root
+    if args.odbl:
+        from .odbl_optics import ROOT as root
     import time
 
     seen = set()

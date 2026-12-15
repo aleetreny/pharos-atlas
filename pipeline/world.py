@@ -207,11 +207,24 @@ def world(payload):
                 )
 
 
-def launch(job, limit, timeout, potential=False, pilot=False):
+def launch(job, limit, timeout, potential=False, pilot=False, odbl=False, hydro=False):
     root = OUT / "potential" if potential else ROOT
     if potential != job.startswith("potential-"):
         raise ValueError("Check target")
-    rows = potentials() if potential else plan()
+    if odbl != job.startswith("odbl-") or odbl and potential:
+        raise ValueError("Check ODbL isolation")
+    if hydro != job.startswith("hydro-") or hydro and (odbl or potential):
+        raise ValueError("Check national selection")
+    if hydro:
+        from .hydro import ROOT as root, select
+
+        rows = select()
+    elif odbl:
+        from .odbl_optics import ROOT as root, select
+
+        rows = select()
+    else:
+        rows = potentials() if potential else plan()
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for f in ["__init__.py", "dem.py", "engine.py", "radial.cu", "photometry.py"]:
@@ -271,10 +284,20 @@ if __name__ == "__main__":
     parser.add_argument("job")
     parser.add_argument("--limit", type=int, default=30000)
     parser.add_argument("--timeout", type=int, default=6800)
+    parser.add_argument("--hydro", action="store_true")
+    parser.add_argument("--odbl", action="store_true")
     parser.add_argument("--potential", action="store_true")
     parser.add_argument("--pilot", action="store_true")
     args = parser.parse_args()
     if args.job == "plan":
         plan()
     else:
-        launch(args.job, args.limit, args.timeout, args.potential, args.pilot)
+        launch(
+            args.job,
+            args.limit,
+            args.timeout,
+            args.potential,
+            args.pilot,
+            args.odbl,
+            args.hydro,
+        )

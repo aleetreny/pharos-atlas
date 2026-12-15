@@ -83,15 +83,31 @@ def arcs_for(lights):
     return pd.DataFrame(arcs), status
 
 
-def build(complete, potential=False):
+def build(complete, potential=False, odbl=False, hydro=False):
     root = ROOT.with_name("potential") if potential else ROOT
     prefix = "potential" if potential else "radial"
+    if hydro:
+        if potential or odbl:
+            raise ValueError("Incompatible layers")
+        from .hydro import ROOT as root
+
+        prefix = "hydro"
+    if odbl:
+        if potential:
+            raise ValueError("Incompatible input")
+        from .odbl_optics import ROOT as root
+
+        prefix = "odbl"
     base = OUT / "global"
     members = pd.read_parquet(base / "membership.parquet")
     sel = pd.read_parquet(root / "selection.parquet")
     q = json.loads((root / "requests.json").read_bytes())
     request = {i["light_id"]: i for i in q}
-    if potential:
+    if odbl or hydro:
+        eligible = sel[sel.reason.eq("eligible")]
+        m = sel.rename(columns={"status":"source_status"}).copy()
+        a, _ = arcs_for(eligible)
+    elif potential:
         eligible = sel
         m = sel.merge(
             members[["entity_id", "station_id"]],
@@ -257,6 +273,8 @@ def build(complete, potential=False):
                 )
     if complete and set(request) != seen:
         raise ValueError(f"Still missing {len(set(request) - seen)} lights")
+    if not layers or not stats:
+        raise ValueError("No nonempty vector shard yet")
     final = m.merge(pd.DataFrame(stats), on="light_id", how="left", validate="1:1")
     final["status"] = final.status.fillna(final.reason.replace("eligible", "pending"))
     f = pd.concat(layers, ignore_index=True)
@@ -317,6 +335,8 @@ def build(complete, potential=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--partial", action="store_true")
+    parser.add_argument("--hydro", action="store_true")
+    parser.add_argument("--odbl", action="store_true")
     parser.add_argument("--potential", action="store_true")
     args = parser.parse_args()
-    build(not args.partial, args.potential)
+    build(not args.partial, args.potential, args.odbl, args.hydro)
