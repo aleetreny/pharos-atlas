@@ -55,7 +55,7 @@ Para contrastar la carencia de tráfico y visibilidad se localizaron [CLIWOC 2.1
 
 La [revisión de Japón](../japan.md) incorpora la [guía nacional de ayudas a la navegación](https://www.kaiho.mlit.go.jp/soshiki/koutsuu/kikaku/kourohyousikipanfu.pdf#page=10), otro folleto de contraste y fichas de distrito de la Japan Coast Guard. Se verificaron los 16 documentos del [inventario](../validation/jcg_sources.csv), incluidas las condiciones de uso. Se separaron las fechas de encendido de una torre y las del primer servicio. Este material histórico deja pendiente el acceso a la lista hidrográfica japonesa completa.
 
-El último intento de lectura del servicio NGA sigue devolviendo HTTP 503 en `data/raw/nga/bulletins/availability_050.json`. La consulta no cambió el inventario de vigencias ni el presupuesto de Modal.
+Los intentos de lectura de la API de NGA a las 06:06 y las 07:39 UTC dieron HTTP 503. Se conservan las respuestas en `data/raw/nga/bulletins/availability_050.json` y `availability_053.json`. La consulta no cambió el inventario de vigencias ni el presupuesto de Modal.
 
 ## Ampliación del corte 0.5.3
 

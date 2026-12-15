@@ -59,3 +59,41 @@ JOIN event_claims e ON e.event_id = s.year_first_lit_claim_id
 WHERE j.decision = 'first_service' AND e.source = 'jp_jcg'
   AND e.evidence_sha256 = j.evidence_sha256
 ORDER BY e.exhibition_date;
+
+-- Matriz de errores por proveedor excluido del ajuste y resultado de admisión vigente
+SELECT source, count(*) AS n,
+       count(*) FILTER (WHERE crossfit_positive AND admitted) AS admission_tp,
+       count(*) FILTER (WHERE NOT crossfit_positive AND admitted) AS admission_fp,
+       count(*) FILTER (WHERE crossfit_positive AND NOT admitted) AS admission_fn,
+       count(*) FILTER (WHERE crossfit_positive AND role) AS model_tp,
+       count(*) FILTER (WHERE NOT crossfit_positive AND role) AS model_fp,
+       count(*) FILTER (WHERE crossfit_positive AND NOT role) AS model_fn
+FROM read_parquet('separate/transfer/roles.parquet')
+WHERE held_out_provider
+GROUP BY source ORDER BY source;
+
+-- Fragmentos seleccionados dentro de cada expediente, sin interpretación causal
+SELECT s.job, s.pilot, s.field, count(*) AS searched,
+       count(*) FILTER (WHERE s.status = 'literal') AS selected_literal,
+       count(*) FILTER (WHERE s.status = 'unknown') AS abstentions
+FROM read_parquet('separate/judgments/reports.parquet') r
+JOIN read_parquet('separate/judgments/spans.parquet') s USING (record_uid)
+WHERE NOT r.causal_eligible AND NOT s.causal_eligible
+GROUP BY s.job, s.pilot, s.field ORDER BY s.job, s.field;
+
+-- Mantener los extremos del intervalo solar separados de la luz descrita
+SELECT scope, light, visibility, solar_60min, solar_90min, count(*) AS strandings
+FROM read_parquet('separate/judgments/anchors.parquet')
+WHERE NOT position_observed AND historical_exposure IS NULL AND NOT causal_eligible
+GROUP BY ALL ORDER BY scope, light, visibility, solar_60min, solar_90min;
+
+-- Las coincidencias documentales no se cuentan como nuevas pérdidas
+SELECT a.series, o.difference_days = 0 AS same_day, count(*) AS pairs,
+       count(DISTINCT o.reference_id) AS registry_entries,
+       count(a.stranding_clock) AS clocks
+FROM read_parquet('separate/canada/references.parquet') a
+JOIN read_parquet('separate/canada/overlap.parquet') o USING (record_uid)
+JOIN read_parquet('separate/maritime/losses.parquet') m USING (reference_id)
+WHERE NOT a.duplicate AND NOT a.hearing_precedes_loss AND NOT o.identity_confirmed
+  AND NOT a.causal_eligible AND NOT o.causal_eligible AND NOT m.causal_eligible
+GROUP BY ALL ORDER BY 1,2;

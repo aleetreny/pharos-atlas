@@ -496,14 +496,61 @@ class BundleTests(unittest.TestCase):
             ),
         )
 
-    def test_category_recovery(self):
-        from pipeline.recovery import TARGETS, VOTES
+    def test_real_calendar(self):
+        for group in ("maritime", "shom"):
+            t = pd.read_parquet(DEST / "separate" / group / "losses.parquet")
+            d = t[["loss_year", "loss_month", "loss_day"]].dropna().astype(int)
+            self.assertTrue(
+                pd.to_datetime(d.set_axis(["year", "month", "day"], axis=1))
+                .notna()
+                .all()
+            )
+            if group == "maritime":
+                self.assertEqual(len(d), 5278)
+                x = t[t.invalid_calendar_date]
+                self.assertEqual(
+                    set(x.reference_id), {"au_wa_museum:29", "au_wa_museum:1160"}
+                )
+                self.assertTrue(x.loss_day.isna().all() and x.loss_month.isna().all())
+                self.assertTrue(x.loss_date_precision.eq("year").all())
 
-        trial = pd.read_csv(TARGETS)
-        votes = pd.read_csv(VOTES)
+    def test_category_sampling_without_outcomes(self):
+        from pipeline.recovery import replay_selection
+        from pipeline.triage import pool
+        from pipeline.sources import RAW
+
+        def read(path):
+            return pd.read_parquet(DEST / path)
+
+        summary = replay_selection(
+            pool(),
+            read("global/membership.parquet"),
+            read("global/stations.parquet"),
+            read("global/station_assets.parquet"),
+            read("hybrid/hero_candidates.parquet"),
+            {p.stem for p in (RAW / "commons/thumbs").glob("*.img")},
+        )
+        self.assertEqual(summary["recovery_053"]["priority"], 133)
+        self.assertEqual(summary["recovery_054"], dict(available=1218, priority=103))
+
+    def test_category_recovery(self):
+        from pipeline.recovery import ROUNDS, paths
+
+        earlier = set()
+        for name, (size, _) in ROUNDS.items():
+            with self.subTest(name=name):
+                trial, votes = (
+                    pd.read_csv(p, keep_default_na=False, na_values=[""])
+                    for p in paths(name)
+                )
+                self.assertFalse(earlier.intersection(trial.sha1))
+                earlier.update(trial.sha1)
+                self.check_recovery(name, trial, votes, size)
+
+    def check_recovery(self, name, trial, votes, size):
         self.assertTrue(trial.sha1.equals(votes.sha1))
         self.assertTrue(trial.station_id.is_unique)
-        self.assertEqual(len(trial), 133)
+        self.assertEqual(len(trial), size)
         t = trial.merge(votes, on="sha1", validate="one_to_one")
         st = (
             pd.read_parquet(DEST / "global/stations.parquet")
@@ -518,7 +565,7 @@ class BundleTests(unittest.TestCase):
         )
         self.assertEqual(st.year_tower_built.notna().tolist(), t.tower.tolist())
         photos = pd.read_parquet(DEST / "hybrid/hero_candidates.parquet")
-        selected = photos[photos.station_id.isin(t.station_id)]
+        selected = photos[photos.sha1.isin(t.sha1)]
         joined = selected.merge(
             t, on=["station_id", "qid", "sha1"], validate="one_to_one"
         )
@@ -530,9 +577,7 @@ class BundleTests(unittest.TestCase):
                 & joined.decision.eq("no_obvious_defect")
             ).all()
         )
-        report = json.loads((DEST / "hybrid/media_coverage.json").read_bytes())[
-            "recovery_053"
-        ]
+        report = json.loads((DEST / "hybrid/media_coverage.json").read_bytes())[name]
         self.assertEqual(len(joined), report["accepted"])
         self.assertEqual(
             len(t),

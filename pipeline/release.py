@@ -119,6 +119,9 @@ SIDE = {
             "report.json",
             "contextual.parquet",
             "contextual.json",
+            "holdout.json",
+            "roles.parquet",
+            "roles.json",
         )
     ],
     "profiles": ["profiles/outlines.parquet", "profiles/report.json"],
@@ -191,6 +194,28 @@ SIDE = {
             "manifest.json",
         )
     ],
+    "canada": [
+        "research_only/canada/" + name
+        for name in (
+            "references.parquet",
+            "links.parquet",
+            "overlap.parquet",
+            "report.json",
+        )
+    ],
+    "estonia": ["research_only/estonia/report.json"],
+    "judgments": [
+        "research_only/judgments/" + name
+        for name in (
+            "reports.parquet",
+            "spans.parquet",
+            "readings.parquet",
+            "supplements.parquet",
+            "anchors.parquet",
+            "coincidences.parquet",
+            "report.json",
+        )
+    ],
     "maritime": [
         "research_only/maritime/" + n
         for n in (
@@ -220,6 +245,7 @@ SIDE = {
     ],
     "odbl": [
         "odbl/transfer.json",
+        "odbl/roles.json",
         "odbl/license.json",
         "odbl/admission.json",
         "odbl/sector_agreement.json",
@@ -411,6 +437,10 @@ def database(root):
             0,
         ),
         ("SELECT count(*) FROM station_signals WHERE is_primary", counts["lights"]),
+        (
+            "SELECT count(*) FROM station_signals WHERE kind IS DISTINCT FROM compiled_kind",
+            0,
+        ),
         (
             "SELECT count(*) FROM additional_optics ANTI JOIN components USING(record_id,light_id)",
             0,
@@ -675,6 +705,23 @@ def check_extensions(root):
         or sha(side / "transfer/pairs.parquet") != receipt("transfer")["pairs_sha256"]
     ):
         raise ValueError("Stale classifier comparison")
+    from .role_verify import validate_roles
+
+    validate_roles(side)
+    from .case_index import verify as verify_cases
+
+    verify_cases(side / "judgments")
+    from .canadian_screen import verify as verify_canada
+
+    verify_canada(side / "canada")
+    estonia = receipt("estonia")
+    if (
+        estonia["gate"] != "aggregate_audit_only"
+        or estonia["admission_changed"]
+        or estonia["initial_is_first_light"]
+        or any(sha(Path(p)) != h for p, h in estonia["inputs"].items())
+    ):
+        raise ValueError("Stale Estonian audit")
     for name in ("england", "irish", "usgs"):
         report = receipt(name)
         for src, expected in report["inputs"].items():
@@ -808,7 +855,13 @@ def pack(root):
     copy(root, "reviewed/global/jcg.parquet", "separate/history/jcg.parquet")
     for group, paths in SIDE.items():
         for path in paths:
-            if path == "research_only/nearby/dated_claims.parquet":
+            if path == "research_only/transfer/pairs.parquet":
+                copy(
+                    root,
+                    "research_only/transfer/pairs_public.parquet",
+                    "separate/transfer/pairs.parquet",
+                )
+            elif path == "research_only/nearby/dated_claims.parquet":
                 # Audit hypotheses remain side data. No excerpts or permissive flag from the original resolver.
                 f = pd.read_parquet(OUT / path)
                 f = f.drop(columns=f.filter(regex="^evidence_").columns)
@@ -1016,6 +1069,13 @@ Events are claims. Verify each transcription and licence before further use.
 Ship observations derived from ICOADS Release 3.1.0 (1800–1913), NSF NCAR GDEX,
 https://doi.org/10.5065/D6ZS2TR3 (CC BY 4.0). Aggregation and classification by PharosAtlas.
 No vessel passage counts or reconstructed weather at the incident.
+separate/canada/ references Department of Marine and Fisheries sessional papers on Internet Archive.
+The index contains tentative links to Nova Scotia Marine Heritage Database records via separate/maritime/.
+No scan images, asserted incident identities or causal results. Verify source rights before redistribution.
+separate/estonia/ contains aggregate checks only. No marker data are redistributed.
+separate/judgments/ indexes scans and OCR of maritime inquiries on Internet Archive.
+These are unverified readings and model evidence positions, never counts of additional losses.
+Place references from GeoNames (CC BY 4.0), https://www.geonames.org/. Selected and matched to case evidence.
 Do not merge separate/ into the independent catalog or ship its contents without a rights review.
 """)
     points = catalogue(root)
@@ -1045,7 +1105,7 @@ Do not merge separate/ into the independent catalog or ship its contents without
     write(
         root / "manifest.json",
         dict(
-            schema_version="0.5.2",
+            schema_version="0.5.3",
             release_ready=False,
             points=points,
             table_rows=counts,
