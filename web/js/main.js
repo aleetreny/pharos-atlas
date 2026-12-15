@@ -36,8 +36,9 @@ let packs = new Map(), shards = new Map(), hearing = true, pointer = null, sheet
 // takes it away; the chosen lamp needs none, because its sheet already bears it.
 // The narrow gap beside an open sheet can take a name along its margin.
 const tip = document.body.appendChild(h("p", { class: "tip", "aria-hidden": "true", hidden: true }));
-let tipAt = 0, previewed = null;
+let tipAt = 0, previewed = null, pendingHover = null;
 function hover(l) {
+  pendingHover = null;
   root.classList.toggle("over", !!l);
   if (l && l === chart.selected) l = null;
   if (l === chart.hovered) return;
@@ -247,7 +248,15 @@ async function blow(f, button, s) {
   if (signal) return endSignal();
   const current = signal = { button, s };
   sound.fade(false);
-  const blasts = await sound.fogSignal(f);
+  let blasts;
+  try { blasts = await sound.fogSignal(f); }
+  catch {
+    if (signal === current) {
+      endSignal();
+      button.textContent = "Sound unavailable. Try again";
+    }
+    return;
+  }
   if (signal !== current) { if (!signal) sound.stopFog(); return; }
   const t0 = performance.now(), end = blasts.at(-1)[1] + 700;
   button.classList.add("on");
@@ -319,8 +328,8 @@ function hear(on) {
   sound.fade(true);
 }
 
-function ear() {
-  if (!hearing || signal || !leaf.hidden || sound.state().context !== "running") return null;
+function ear(running) {
+  if (!running || !leaf.hidden) return null;
   return pointer && chart.inside(...pointer) ? pointer : null;
 }
 document.addEventListener("visibilitychange", () => {
@@ -333,26 +342,37 @@ document.addEventListener("visibilitychange", () => {
 const touches = new Map();
 let drag = null, glide = null, pinch = null;
 const spot = (e) => [e.clientX, e.clientY];
+function span() {
+  const [a, b] = touches.values();
+  return {
+    x: (a[0] + b[0]) / 2,
+    y: (a[1] + b[1]) / 2,
+    d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])),
+  };
+}
 
 root.addEventListener("pointerdown", (e) => {
   if (e.button) return;
+  pendingHover = null;
   root.setPointerCapture(e.pointerId);
   touches.set(e.pointerId, spot(e));
   chart.flight = glide = null;
   if (touches.size === 1) drag = { at: spot(e), last: spot(e), moved: 0, v: [0, 0], t: performance.now(), touch: e.pointerType !== "mouse" };
-  else { drag = null; pinch = null; }
+  else { drag = null; pinch = span(); }
 });
 root.addEventListener("pointermove", (e) => {
   const p = spot(e);
   if (e.pointerType === "mouse") pointer = p;
   if (!touches.has(e.pointerId)) {
-    if (e.pointerType !== "touch") hover(chart.nearest(...p, 15));
+    if (e.pointerType !== "touch") pendingHover = p;
     return;
   }
   touches.set(e.pointerId, p);
   if (touches.size > 1) {
-    const [a, b] = [...touches.values()], now = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.hypot(a[0] - b[0], a[1] - b[1]) };
-    if (pinch) { chart.pan(now.x - pinch.x, now.y - pinch.y); chart.zoomAt(now.x, now.y, now.d / Math.max(20, pinch.d)); }
+    // Zoom and translate around the same world coordinate, including the
+    // first movement after a second finger lands.
+    const now = span();
+    if (pinch) chart.zoomAt(now.x, now.y, now.d / pinch.d, pinch.x, pinch.y);
     pinch = now;
     return;
   }
@@ -360,15 +380,26 @@ root.addEventListener("pointermove", (e) => {
   const dx = p[0] - drag.last[0], dy = p[1] - drag.last[1], t = performance.now(), dt = Math.max(1, t - drag.t);
   drag.moved = Math.max(drag.moved, Math.hypot(p[0] - drag.at[0], p[1] - drag.at[1]));
   if (drag.moved < (drag.touch ? 8 : 4)) return;
-  root.classList.add("held");
+  if (!root.classList.contains("held")) { root.classList.add("held"); hover(null); }
   chart.pan(dx, dy);
-  drag.v = [drag.v[0] * 0.6 + (dx / dt) * 0.4, drag.v[1] * 0.6 + (dy / dt) * 0.4];
+  // Time-based smoothing gives the same release on a trackpad and phone.
+  const a = 1 - Math.exp(-dt / 32);
+  drag.v[0] += (dx / dt - drag.v[0]) * a;
+  drag.v[1] += (dy / dt - drag.v[1]) * a;
   drag.last = p;
   drag.t = t;
 });
 let tapped = { t: 0, at: [0, 0] };
 const lift = (e) => {
   if (!touches.delete(e.pointerId)) return;
+  if (touches.size > 1) { pinch = span(); return; }
+  if (pinch && touches.size === 1) {
+    // Continue a pinch as a pan. Lifting the last finger must not open a light.
+    const p = touches.values().next().value;
+    drag = { at: p, last: p, moved: 8, v: [0, 0], t: performance.now(), touch: true };
+    pinch = null;
+    return;
+  }
   pinch = null;
   root.classList.remove("held");
   const d = drag;
@@ -384,7 +415,7 @@ const lift = (e) => {
     tapped = { t: now, at: p };
     return;
   }
-  if (performance.now() - d.t < 60 && !chart.calm) glide = { v: d.v, t: performance.now() };
+  if (performance.now() - d.t < 60 && !chart.calm && Math.hypot(...d.v) > .02) glide = { v: d.v, t: performance.now() };
 };
 root.addEventListener("pointerup", lift);
 root.addEventListener("pointercancel", lift);
@@ -465,23 +496,34 @@ function margin() {
 
 // ---- the watch ------------------------------------------------------------
 
-let spoke = 0;
+let spoke = 0, marginSerial = -1, lastEar, lastSerial, lastLight;
 function tick(now) {
   if (glide) {
-    const dt = Math.min(40, now - glide.t);
-    glide.t = now;
+    const dt = Math.min(40, Math.max(0, now - glide.t));
+    glide.t = Math.max(glide.t, now);
     const f = Math.exp(-dt / 210);
-    chart.pan(glide.v[0] * dt, glide.v[1] * dt);
+    const run = 210 * (1 - f);
+    chart.pan(glide.v[0] * run, glide.v[1] * run);
     glide.v = [glide.v[0] * f, glide.v[1] * f];
     if (Math.hypot(...glide.v) < 0.02) glide = null;
   }
   // the sheet moved under the name: take it away until the hand moves again
   if (chart.hovered && chart.restless > tipAt) hover(null);
-  chart.ear = ear();
-  if (hearing && !signal && sound.state().context === "running" && (pendingStrike || now - spoke > 45)) {
+  if (pendingHover && !chart.flight && !glide) hover(chart.nearest(...pendingHover, 15));
+  const running = hearing && !signal && sound.state().context === "running";
+  chart.ear = ear(running);
+  if (!running) lastSerial = -1;
+  if (running && (pendingStrike || now - spoke > 45)) {
     spoke = now;
     const l = chart.selected;
-    chart.audible = l ? (l.clock ? [{ light: l, clock: l.clock, loud: .82, side: 0 }] : []) : chart.heard();
+    // The audio clock still advances while the cursor is parked. Only the
+    // geometry of the nearest six can be reused, never the note schedule.
+    if (chart.ear !== lastEar || chart.serial !== lastSerial || l !== lastLight) {
+      chart.audible = l ? (l.clock ? [{ light: l, clock: l.clock, loud: .82, side: 0 }] : []) : chart.heard();
+      lastEar = chart.ear;
+      lastSerial = chart.serial;
+      lastLight = l;
+    }
     const paused = chart.still && !chart.calm;
     if (pendingStrike && !paused) sound.strike(pendingStrike);
     // Wait for the hand to settle so passing through a cluster stays quiet.
@@ -498,7 +540,7 @@ function tick(now) {
     const c = chart.selected.clock;
     sheet.turn.at(((now + c.shift) % c.period) / c.period);
   }
-  margin();
+  if (marginSerial !== chart.serial) { marginSerial = chart.serial; margin(); }
   requestAnimationFrame(tick);
 }
 

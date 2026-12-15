@@ -7,7 +7,9 @@ export const WATER = { W: "#f7c325", R: "#c9363c", G: "#3d8f6c", Y: "#f7c325", B
 export const ROMAN = '"Old Standard", "Times New Roman", serif';
 export const FAT = '"Chonburi", "Old Standard", serif';
 
-const canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+const canvas = (w, h) => typeof document === "undefined"
+  ? new OffscreenCanvas(w, h)
+  : Object.assign(document.createElement("canvas"), { width: w, height: h });
 
 function noise(seed, n = 64) {
   const g = new Float32Array(n * n);

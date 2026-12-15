@@ -47,6 +47,12 @@ async function check(engine, phone) {
     await page.goto(site);
     await page.waitForFunction(() => window.pharos?.chart.seen.length);
     assert.equal(await page.evaluate(() => pharos.chart.lights.length), counts.stations);
+    const settled = async () => page.waitForFunction(() => {
+      const c = pharos.chart;
+      return !c.flight && !c.moving && !c.dirty && !c.loading && !c.wanted.size && c.motion.hidden;
+    });
+    await settled();
+    assert(await page.evaluate(() => !!pharos.chart.press.worker), "Expected the worker in modern browsers");
     const point = await page.evaluate(() => {
       const c = pharos.chart;
       const l = c.seen.find(l => l.clock && l.sx > 60 && l.sy > 60 && l.sx < innerWidth - 60
@@ -75,6 +81,9 @@ async function check(engine, phone) {
     await open("Noss Head", "wd:Q17567439");
     await page.waitForFunction(() => pharos.sound.state().context === "running");
     assert.equal(await leaf.locator(".air label").count(), 3);
+    await page.waitForFunction(() => pharos.chart.wash.now && pharos.chart.mask);
+    await settled();
+    assert(await page.evaluate(() => pharos.chart.washes.width === pharos.chart.base.width));
     if (phone) await press(leaf.locator(".unfold"));
     await press(leaf.locator(".tower-print"));
     await page.locator("dialog[open] svg").first().waitFor();
@@ -84,6 +93,9 @@ async function check(engine, phone) {
     await back();
     await press(page.locator("#listen"));
     await page.waitForFunction(() => pharos.sound.state().master < 0.001);
+    await page.waitForFunction(() => pharos.sound.state().context === "suspended");
+    await press(page.locator("#listen"));
+    await page.waitForFunction(() => pharos.sound.state().context === "running" && pharos.sound.state().master > .1);
     await page.reload();
     await page.waitForFunction(() => window.pharos?.chart.seen.length);
     await page.evaluate(() => { location.hash = "light=%ZZ"; });
@@ -91,6 +103,21 @@ async function check(engine, phone) {
     await page.reload();
     await page.waitForFunction(() => window.pharos?.chart.selected?.i === "wd:Q1034294");
     await leaf.locator(".tower-print").waitFor();
+    await settled();
+    if (!process.argv[2]) {
+      // A renderer outage must preserve both the camera and the decoded geography.
+      await page.evaluate(() => pharos.chart.press.worker.dispatchEvent(new ErrorEvent("error")));
+      await settled();
+      assert(await page.evaluate(() => !pharos.chart.press.worker && pharos.chart.coast[0][0].line instanceof Path2D));
+      await back();
+      await page.evaluate(() => {
+        const c = pharos.chart;
+        c.moveTo(179.98, 16, 205);
+        c.pan(-30, 0);
+      });
+      await settled();
+      assert(await page.evaluate(() => pharos.chart.view.x < -179));
+    }
     assert.deepEqual(failed, []);
     console.log(engine, phone ? "touch" : "desktop", site, "OK");
   } finally {

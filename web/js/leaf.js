@@ -84,7 +84,10 @@ export function strip(steps, colours, { steady = false, base = false, alternatin
     return li;
   }));
   const el = h("div", { class: "strip" }, art, steady ? null : cursor, ticks);
-  return { el, at: (f) => { cursor.style.left = `${f * 100}%`; }, total };
+  const at = CSS.supports("width", "1cqw")
+    ? f => { cursor.style.transform = `translateX(${f * 100}cqw)`; }
+    : f => { cursor.style.left = `${f * 100}%`; };
+  return { el, at, total };
 }
 
 const FROM = {

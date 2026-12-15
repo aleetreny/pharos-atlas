@@ -51,6 +51,20 @@ La última orden solo requiere Python estándar. Comprueba las claves, todos los
 
 Para comprobar los recorridos de usuario, ejecutar `node web/tools/check_browser.mjs` con `playwright-core`, Chromium y WebKit disponibles. La prueba local intercepta las peticiones sin levantar un servidor. Para probar la publicación, usar `node web/tools/check_browser.mjs https://aleetreny.github.io/pharos-atlas/`. Incluye selección con ratón y toque, búsqueda por país y nombres locales, comparación de altura, visibilidad, sonido, recuperación de un enlace mal formado y recarga de una ficha. El teléfono se simula en WebKit.
 
+## Fluidez de la carta
+
+Durante el arrastre, el zoom y los vuelos, la carta reutiliza un trazado ligero de la costa. Al detenerse la vista, un trabajador en segundo plano prepara el grabado a resolución completa. Si el navegador no admite ese proceso o falla, el hilo principal recupera las costas desde los mismos datos. Las luces conservan su reloj durante el movimiento. El audio sigue hasta seis faros a la vez y suspende el contexto al terminar de silenciarse.
+
+Con las mismas dependencias que la prueba de navegación, ejecutar desde la raíz en un entorno de 60 Hz.
+
+```sh
+STRICT=1 node web/tools/benchmark.mjs
+STRICT=1 ENGINE=webkit PHONE=1 node web/tools/benchmark.mjs
+STRICT=1 TARGET=https://aleetreny.github.io/pharos-atlas/ node web/tools/benchmark.mjs
+```
+
+La prueba reproduce seis recorridos con el audio activo y comprueba que la cámara responde. Exige que al menos el 95 % de los intervalos de `requestAnimationFrame` duren 20 ms o menos **en cada recorrido**. El JSON incluye los fps medios, percentiles, retrasos y el máximo de los 24 intervalos posteriores. Para comparar versiones locales, apuntar `WEB_DIR` a otra copia de `web/` y mantener iguales `FRAMES`, `WIDTH`, `HEIGHT` y `DPR`. Ejecutar las pruebas de una en una. Miden la cadencia del navegador con gestos simulados. La latencia física de la pantalla y de los altavoces requiere una prueba en el dispositivo.
+
 ## Despliegue
 
 Con los cambios confirmados en `main`, `python web/tools/pages.py` construye y comprueba un árbol estático con un índice Git temporal. Tras subir `main`, `python web/tools/pages.py --push` lo publica en la raíz de la rama `gh-pages`, conservando su historial. Solo se copian el HTML, JS, estilos, tipografías, datos públicos y `.nojekyll`. Pages debe estar configurado para servir esa raíz. Comprobar el sitio público y una ficha tras cada publicación.

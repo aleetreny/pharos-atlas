@@ -1,3 +1,4 @@
+import { runs } from "./underway.js";
 // Mercator in degrees, y pointing south. A compass bearing is a straight line here,
 // which is what lets the rhumb lines of the chart be true ones.
 const RAD = Math.PI / 180;
@@ -30,12 +31,10 @@ function reader(buffer) {
 }
 
 // Each file holds cells of land: closed rings to fill and open lines to draw.
-export async function loadCoast(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  const next = reader(await response.arrayBuffer());
+export function decodeCoast(bytes) {
+  const next = reader(bytes);
   const scale = next(), count = next(), cells = [];
-  const path = (close) => {
+  const path = (close, trace) => {
     const p = new Path2D();
     let points = 0;
     for (let n = next(); n > 0; n--) {
@@ -44,8 +43,11 @@ export async function loadCoast(url) {
       for (let i = 0; i < many; i++) {
         x += next();
         y += next();
-        p[i ? "lineTo" : "moveTo"](x / scale, my(y / scale));
+        const u = x / scale, v = my(y / scale);
+        p[i ? "lineTo" : "moveTo"](u, v);
+        if (trace) trace.push(u, v);
       }
+      if (trace) trace.push(NaN, NaN);
       points += many;
       if (close) p.closePath();
     }
@@ -53,10 +55,10 @@ export async function loadCoast(url) {
   };
   for (let i = 0; i < count; i++) {
     const [w, s, e, n] = [next(), next(), next(), next()].map((v) => v / 1000);
-    const [fill, a] = path(true), [line, b] = path(false);
+    const trace = [], [fill, a] = path(true), [line, b] = path(false, trace);
     // the square of ten degrees the cell belongs to, named as the tiles are
     const key = `${Math.floor((w + 180) / 10 + 1e-6)}-${Math.floor((s + 90) / 10 + 1e-6)}`;
-    cells.push({ w, s, e, n, key, x0: w, x1: e, y0: my(Math.min(n, 89.9)), y1: my(Math.max(s, -89.9)), fill, line, points: a + b });
+    cells.push({ w, s, e, n, key, x0: w, x1: e, y0: my(Math.min(n, 89.9)), y1: my(Math.max(s, -89.9)), fill, line, runs: runs(trace), points: a + b });
   }
   return cells;
 }
