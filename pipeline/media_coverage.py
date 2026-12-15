@@ -81,6 +81,59 @@ def check_gallery(review, hashes, selected):
     return review.decision.value_counts().to_dict()
 
 
+def dated_alternatives(trial, hashes, eligible, alignment, selected):
+    """Score the frozen visual vetoes before using them to curate the shortlist."""
+    keys = ["sha1", "qid", "station_id"]
+    cohort = trial.merge(
+        eligible.loc[eligible.origin.eq("P373"), ["sha1", "qid", "rank"]],
+        on=["sha1", "qid", "rank"],
+        validate="1:1",
+    ).merge(
+        alignment[keys + ["before_gallery", "development", "reviewed", "chromatic"]],
+        on=keys,
+        validate="1:1",
+    )
+    if (
+        len(cohort) != len(trial)
+        or not cohort.station_id.is_unique
+        or not cohort.sha1.map(hashes).eq(cohort.thumb_sha256).all()
+        or cohort.development.any()
+        or cohort.reviewed.any()
+        or not cohort.decision.isin(
+            [
+                "no_obvious_defect",
+                "reject_scale",
+                "reject_crop",
+                "reject_quality",
+                "reject_subject",
+                "reject_light",
+            ]
+        ).all()
+    ):
+        raise ValueError("Unverified recovery trial")
+    ok = cohort.decision.eq("no_obvious_defect")
+    model = cohort.before_gallery
+    actual = selected[selected.station_id.isin(cohort.station_id)]
+    expected = cohort[model & ok]
+    if (
+        set(zip(actual.station_id, actual.sha1))
+        != set(zip(expected.station_id, expected.sha1))
+        or not expected.chromatic.all()
+    ):
+        raise ValueError("Unreviewed substitution for a dated station")
+    return dict(
+        n=len(cohort),
+        preselected=int(model.sum()),
+        accepted=len(expected),
+        rejected_by_review=int((model & ~ok).sum()),
+        rejected_by_model_only=int((~model & ok).sum()),
+        rejected_by_both=int((~model & ~ok).sum()),
+        vote_counts=cohort.decision.value_counts().to_dict(),
+        human_review=False,
+        sampling="one additional direct P373 file at each uncovered dated mapped station in 0.5.1",
+    )
+
+
 def build():
     a = OUT / "hybrid"
     t = inventory()
@@ -125,7 +178,12 @@ def build():
     info["gallery_decisions"] = check_gallery(
         pd.read_csv(gallery_path), hashes, selected
     )
+    trial_path = gallery_path.with_name("dated_alternatives.csv")
+    info["dated_alternatives"] = dated_alternatives(
+        pd.read_csv(trial_path), hashes, eligible, alignment, selected
+    )
     paths = [
+        trial_path,
         gallery_path,
         OUT / "commons.parquet",
         OUT / "commons_p373.parquet",

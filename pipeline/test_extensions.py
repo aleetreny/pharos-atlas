@@ -29,6 +29,45 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             list(compare("a", "all", x, y.iloc[::-1], x, ids, 11))
 
+    def test_held_out_alternatives(self):
+        from .media_coverage import dated_alternatives
+
+        keys = pd.DataFrame(
+            dict(sha1=list("abcd"), qid=list("efgh"), station_id=list("ijkl"))
+        )
+        trial = keys.assign(
+            rank=1,
+            thumb_sha256=list("mnop"),
+            decision=["no_obvious_defect", "reject_crop"] * 2,
+        )
+        eligible = keys[["qid", "sha1"]].assign(rank=1, origin="P373")
+        scored = keys.assign(
+            development=False,
+            reviewed=False,
+            chromatic=True,
+            before_gallery=[True, True, False, False],
+        )
+        hashes = dict(zip("abcd", "mnop"))
+
+        def check(t=trial, h=hashes, s=scored, keep=keys.iloc[:1]):
+            return dated_alternatives(t, h, eligible, s, keep)
+
+        result = check()
+        self.assertEqual(result["accepted"], 1)
+        self.assertEqual(result["rejected_by_model_only"], 1)
+        self.assertEqual(result["rejected_by_review"], 1)
+        self.assertEqual(result["rejected_by_both"], 1)
+        with self.assertRaises(ValueError):
+            check(t=trial.assign(rank=2))
+        with self.assertRaises(ValueError):
+            check(h=hashes | {"b": "changed"})
+        with self.assertRaises(ValueError):
+            check(s=scored.assign(development=True))
+        with self.assertRaises(ValueError):
+            check(keep=keys.iloc[:2])
+        with self.assertRaises(ValueError):
+            check(s=scored.assign(chromatic=False))
+
     def test_gallery_veto(self):
         from .encyclopedia import screen_gallery
         from .media_coverage import check_gallery

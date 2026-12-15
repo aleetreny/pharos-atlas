@@ -1,8 +1,8 @@
 # Control de las candidatas fotográficas
 
-Un agente de IA inspeccionó las 2.702 miniaturas preseleccionadas, incluidas las alternativas, en 19 hojas de contacto ordenadas por SHA-1. Cada celda tenía hasta 102 × 102 píxeles útiles. Se comprobaron títulos indicativos de réplicas, sellos y otros errores y se ampliaron 30 casos dudosos de sujeto hasta 198 × 198 píxeles. La inspección fue posterior a la evaluación congelada del triaje. Carece de segunda lectura humana. No sirve para medir precisión.
+En la primera ronda un agente de IA inspeccionó las 2.702 miniaturas preseleccionadas, incluidas las alternativas, en 19 hojas de contacto ordenadas por SHA-1. Cada celda tenía hasta 102 × 102 píxeles útiles. Se comprobaron títulos indicativos de réplicas, sellos y otros errores y se ampliaron 30 casos dudosos de sujeto hasta 198 × 198 píxeles. La inspección fue posterior a la evaluación congelada del triaje. Carece de segunda lectura humana. No sirve para medir precisión.
 
-En [gallery.csv](gallery.csv) se guarda una razón principal por archivo. El SHA-1 es el del original en Commons. El SHA-256 se calculó sobre los bytes de la miniatura, antes de orientar la imagen según EXIF.
+Los recuentos de esta primera ronda quedan congelados en el corte 0.5.1. En [gallery.csv](gallery.csv) se guarda una razón principal por archivo. El SHA-1 es el del original en Commons. El SHA-256 se calculó sobre los bytes de la miniatura, antes de orientar la imagen según EXIF.
 
 | Decisión | Casos | Criterio |
 |---|---:|---|
@@ -16,3 +16,11 @@ En [gallery.csv](gallery.csv) se guarda una razón principal por archivo. El SHA
 Se retiraron 108 primeras opciones y una alternativa. En una estación pasó a primera su segunda opción. Las otras 107 estaciones quedan sin foto seleccionada. Se recalcularon los rangos, las filas de la matriz y todos los vecinos. Las posiciones conservan los enlaces y la atribución de Commons. Una miniatura admitida puede seguir siendo una ayuda menor, un edificio distinto, una torre histórica sustituida o una representación no detectada.
 
 [El selector](../../pipeline/encyclopedia.py) congela hasta tres opciones antes de aplicar los vetos. No incorpora una cuarta opción sin revisar. Si cambia el conjunto, exige actualizar la revisión. [El control de medios](../../pipeline/media_coverage.py) comprueba los bytes de cada entrada, incluidas las descartadas, y que las seleccionadas coincidan exactamente con la lista admitida.
+
+## Segunda ronda · Estaciones fechadas sin foto
+
+Se eligió un archivo adicional por estación con `count_default`, posición, primer encendido documentado, ninguna foto principal en el corte 0.5.1 y al menos una alternativa de categoría elegible sin procesar. Se tomó la primera en el orden de [selección](../../pipeline/triage.py), por rango y SHA-1. Quedaron 54 candidatas de seis países. Se descargaron secuencialmente, se comprobaron los metadatos y se verificó cada miniatura por SHA-256.
+
+Las [54 decisiones](dated_alternatives.csv) quedaron fijadas en `b7583ca` antes de puntuar las fotos con los modelos. Inspección por IA con el nombre de la estación, tres hojas de 18 vistas de hasta 200 × 200 píxeles, comprobación de títulos y ampliación de Ar-Men. Se rechazaron 18 por escala, ocho por sujeto, siete por condiciones de luz o falta de color, cinco por recorte u ocultación y una por calidad. Hubo 15 aceptables según este criterio y 11 preseleccionadas por el modelo de triaje. Nueve coincidieron. El modelo omitió seis admisibles y propuso dos rechazadas. La referencia es el criterio editorial de un agente en una muestra dirigida. No equivale a validación humana ni a un nuevo ensayo poblacional.
+
+El inventario combinado consta de **2.713** preseleccionadas, incluidas 2.664 primeras opciones. El control retiró 110 primeras opciones y una alternativa. Se aceptaron dos segundas opciones, incluida la de Boston Light. Las 2.547 principales anteriores conservan la misma estación y la misma imagen. Las nueve incorporaciones son Old Cape Henry, Cape Wickham, Boston Light, Fidra, Cape Foulwind, Sandy Hook, Tasman Island, Big Bay Point y el antiguo faro de Île Vierge. En 105 estaciones anteriores entra una nueva foto en la lista de diez vecinos. El orden de la matriz no debe reutilizarse entre versiones.

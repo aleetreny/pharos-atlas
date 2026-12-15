@@ -458,6 +458,44 @@ class BundleTests(unittest.TestCase):
         self.assertSetEqual(set(points.station_id), set(expected.station_id))
         self.assertTrue(points.station_id.is_unique)
 
+    def test_dated_alternatives(self):
+        trial = pd.read_csv("research/validation/dated_alternatives.csv")
+        self.assertEqual(len(trial), 54)
+        self.assertTrue(trial.station_id.is_unique)
+        s = (
+            pd.read_parquet(DEST / "global/stations.parquet")
+            .set_index("station_id")
+            .loc[trial.station_id]
+        )
+        self.assertTrue(
+            (s.count_default & s.has_coordinates & s.year_first_lit.notna()).all()
+        )
+        h = pd.read_parquet(DEST / "hybrid/hero_candidates.parquet")
+        new = h[h.station_id.isin(trial.station_id)]
+        self.assertTrue(new.category_only.all())
+        self.assertTrue(new.chromatic.all())
+        admitted = trial.loc[trial.decision.eq("no_obvious_defect")]
+        self.assertEqual(
+            len(new),
+            len(new.merge(admitted, on=["sha1", "station_id", "qid"], validate="1:1")),
+        )
+        check = json.loads((DEST / "hybrid/media_coverage.json").read_bytes())[
+            "dated_alternatives"
+        ]
+        self.assertEqual(len(new), check["accepted"])
+        self.assertEqual(
+            len(trial),
+            sum(
+                check[k]
+                for k in (
+                    "accepted",
+                    "rejected_by_review",
+                    "rejected_by_model_only",
+                    "rejected_by_both",
+                )
+            ),
+        )
+
     def test_photo_links(self):
         check_vision(DEST)
         review = pd.read_csv("research/validation/photo_review.csv")

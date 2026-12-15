@@ -6,7 +6,7 @@ Plan en USD para cuencas 4, visión 10, OCR 16, costa 2 y margen 3. Cada piloto 
 
 La reserva sigue descontada hasta conciliar el importe bruto del informe de facturación. Una raya significa pendiente.
 
-Confirmado $11.022623 · reservado $0.000000 · disponible $23.977377
+Confirmado $11.088675 · reservado $0.000000 · disponible $23.911325
 
 | Trabajo | Equipo | s previstos | USD previstos | Máximo reservado | s transcurridos | USD reales | Estado | App |
 |---|---|---:|---:|---:|---:|---:|---|---|
@@ -78,3 +78,6 @@ Confirmado $11.022623 · reservado $0.000000 · disponible $23.977377
 | outline-05 | L4, 2 CPU, 32 GiB | 1450 | 0.440800 | 0.745520 | 92.14 | 0.020025 | success | ap-XpvNGc6H9M2rYd0RsJtVvt |
 | detail-10 | L40S, 2 CPU, 32 GiB | 850 | 0.553350 | 0.920530 | 130.97 | 0.076802 | success | ap-ZXGKmeDtnJGywsEQEtZ4sh |
 | outline-06 | L4, 2 CPU, 32 GiB | 1450 | 0.440800 | 0.745520 | 37.56 | 0.007241 | success | ap-5MiazGFfPAE4o4wnrqoKoR |
+| enc-10 | L4, 2 CPU, 32 GiB | 900 | 0.273600 | 0.578320 | 86.83 | 0.020282 | success | ap-p2Exukg2rmQiobWMawe9w8 |
+| detail-11 | L40S, 2 CPU, 32 GiB | 850 | 0.553350 | 0.920530 | 67.08 | 0.036164 | success | ap-S6AXomilPTuGHbd0fx9VQv |
+| outline-07 | L4, 2 CPU, 32 GiB | 1450 | 0.440800 | 0.745520 | 62.35 | 0.009606 | success | ap-hkyMjuzdwguwSccNsUUuZZ |
