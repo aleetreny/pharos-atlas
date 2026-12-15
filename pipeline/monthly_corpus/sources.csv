@@ -1,0 +1,12 @@
+volume_id,series,metadata_year,target_year,duplicate_of,license_label,item_url,pdf_url
+annualreportope07servgoog,uslss_annual_report,1876,1876,,Public Domain (US Gov),https://archive.org/details/annualreportope07servgoog,https://archive.org/download/annualreportope07servgoog/annualreportope07servgoog.pdf
+lifesavingservic00unitrich,uslss_annual_report,1879.,1879,,Public Domain (US Gov),https://archive.org/details/lifesavingservic00unitrich,https://archive.org/download/lifesavingservic00unitrich/lifesavingservic00unitrich.pdf
+lifesavingservic01unitrich,uslss_annual_report,1880.,1880,,Public Domain (US Gov),https://archive.org/details/lifesavingservic01unitrich,https://archive.org/download/lifesavingservic01unitrich/lifesavingservic01unitrich.pdf
+lifesavingservic03unitrich,uslss_annual_report,1881.,1881,,Public Domain (US Gov),https://archive.org/details/lifesavingservic03unitrich,https://archive.org/download/lifesavingservic03unitrich/lifesavingservic03unitrich.pdf
+annualreportope02servgoog,uslss_annual_report,1883,1882,,Public Domain (US Gov),https://archive.org/details/annualreportope02servgoog,https://archive.org/download/annualreportope02servgoog/annualreportope02servgoog_text.pdf
+lifesavingservic10unitrich,uslss_annual_report,1884.,1884,,Public Domain (US Gov),https://archive.org/details/lifesavingservic10unitrich,https://archive.org/download/lifesavingservic10unitrich/lifesavingservic10unitrich.pdf
+annualreportope04servgoog,uslss_annual_report,1885,1884,lifesavingservic10unitrich,Public Domain (US Gov),https://archive.org/details/annualreportope04servgoog,https://archive.org/download/annualreportope04servgoog/annualreportope04servgoog.pdf
+annualreporto301888unit,uslss_annual_report,1889,1888,,Public Domain (US Gov),https://archive.org/details/annualreporto301888unit,https://archive.org/download/annualreporto301888unit/annualreporto301888unit.pdf
+lifesavingservic08unitrich,uslss_annual_report,1893.,1893,,Public Domain (US Gov),https://archive.org/details/lifesavingservic08unitrich,https://archive.org/download/lifesavingservic08unitrich/lifesavingservic08unitrich.pdf
+annualreportope05servgoog,uslss_annual_report,1897,1896,,Public Domain (US Gov),https://archive.org/details/annualreportope05servgoog,https://archive.org/download/annualreportope05servgoog/annualreportope05servgoog.pdf
+annualreportofun1902unit,uslss_annual_report,1903,1902,,Public Domain (US Gov),https://archive.org/details/annualreportofun1902unit,https://archive.org/download/annualreportofun1902unit/annualreportofun1902unit.pdf

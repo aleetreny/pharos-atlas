@@ -1,0 +1,12 @@
+fiscal_year,source_volume_id,title_page,group,atlantic_gulf,pacific,great_lakes,rivers,at_sea_foreign
+1876,annualreportope07servgoog,7,external,99,107,112,119,126
+1879,lifesavingservic00unitrich,7,external,174,182,188,196,203
+1880,lifesavingservic01unitrich,9,external,200,208,214,222,229
+1881,lifesavingservic03unitrich,7,external,262,270,277,285,293
+1882,annualreportope02servgoog,7,external,312,320,327,335,343
+1884,lifesavingservic10unitrich,7,external,351,358,364,370,376
+1884,annualreportope04servgoog,9,duplicate,353,360,366,372,378
+1888,annualreporto301888unit,7,legacy,401,409,415,422,429
+1893,lifesavingservic08unitrich,5,legacy,291,298,304,311,318
+1896,annualreportope05servgoog,9,legacy,396,404,410,417,424
+1902,annualreportofun1902unit,5,legacy,363,368,373,379,385

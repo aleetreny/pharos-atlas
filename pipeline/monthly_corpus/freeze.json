@@ -1,0 +1,26 @@
+{
+  "frozen_utc": "2026-12-15T02:56:57.544979+00:00",
+  "input_sha256": {
+    "pipeline/monthly_corpus/sample.csv": "9c341e616493a581f37423b8f6cb301659d7f790dccd579d93835ca60e7c8411",
+    "pipeline/monthly_corpus/protocol.md": "fbdec8802279c5a037596fd2bf32a99ad0665385f0f7afefc9a8f18c1feac3c0",
+    "pipeline/monthly_corpus/layout.csv": "90148e1c470fb54f6bf65896059d85d29e4b6f8aa9fed6280ff4dad2c929c9e4",
+    "pipeline/monthly_corpus/reader.py": "2e92727fb980055e62bbce60c11d67fe228bac5ed1eb214c74f707fe10f53325",
+    "pipeline/monthly_corpus/blind.csv": "6148b9ed4dfd0db604e0d9ae239bdf9d64ce9b346b56ef37ab0a93d9aced0bc0",
+    "pipeline/monthly_corpus/body.txt": "ff21f93343d7feff0405a28a01dd25cc465070531d5015108d77cfb9eb1260fe",
+    "pipeline/cells/read.py": "d282a89b38f465544bb3fc01f078a9907e28a2d38579ebf607c07835fa404853",
+    "pipeline/cells/glyphs.txt": "cc458f49ae154b746cb49561167a7bb9b2b743e7c226e95caccac1eaebae8d0e"
+  },
+  "pdf_sha256": {
+    "annualreportope07servgoog": "b7b591c65671c856877812a288eb22b287d5b8493bafce0d981de4a5117c4dc3",
+    "lifesavingservic00unitrich": "fcf1dad368281598d850291a394975fd4f062cf3aa7b7e5d9cc868731d0675df",
+    "lifesavingservic01unitrich": "ad977c0eccd530b4403258a725682de859c2b1d0ce4f0aa9bba4de62e3de29e2",
+    "lifesavingservic03unitrich": "a6cf8234ac6a82ee39f0a4346a780036a1aa5c3b999631496e391e1751c9968e",
+    "annualreportope02servgoog": "6449426fe5aec74bb6f1cb8ccf80610d3b2cd1a4f543ac40871f3b7d424de214",
+    "lifesavingservic10unitrich": "5adbf6a8c6f900ce192769834eeb7c71a79a2efc1435d9b50e071be93c03b440",
+    "annualreportope04servgoog": "98b17ea6f0d895caab9618c7f15401813217cc97b4e3dc3445ba965062962b69",
+    "annualreporto301888unit": "a8d0bbe833abfb5800786a22b6e5b2632e2a796fff10f7851b16c0d8ccf1212e",
+    "lifesavingservic08unitrich": "38b8348a2099d2a212f3dff147fbc52090937ce81f9dca95aa83c515133c73da",
+    "annualreportope05servgoog": "dd722ca651adff08482cf0b9d63347404098bdd9f38e8d2696b86178fa4ec21c",
+    "annualreportofun1902unit": "f7f34ce307e5876edfb6e47dd0448b028396f1077b676c9159e0bf4b69f0408c"
+  }
+}
