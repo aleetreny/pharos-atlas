@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Please cite Pharos Atlas as below. Credit individual photographs and source datasets separately as described in the atlas credits."
+type: software
+title: "Pharos Atlas: An interactive world atlas of lighthouses and coastal lights"
+authors:
+  - family-names: "Treny Ortega"
+    given-names: "Alejandro"
+    orcid: "https://orcid.org/0009-0006-5270-0481"
+version: "2026-12-15"
+date-released: "2026-12-15"
+commit: "5e6c1711dbd63689e9b9ee27241f3bafdc4857ff"
+url: "https://aleetreny.github.io/pharos-atlas/"
+repository-code: "https://github.com/aleetreny/pharos-atlas"
+abstract: >-
+  Pharos Atlas is an interactive chart of 14,612 lighthouses and coastal
+  lights across 173 countries and territories. Visitors can explore flash
+  rhythms, listen to synthesized fog signals, compare tower heights and
+  examine how terrain and atmospheric visibility affect where a light can
+  be seen. The chart is for historical exploration only and is unsuitable
+  for navigation.
+keywords:
+  - lighthouses
+  - maritime history
+  - cartography
+  - coastal geography
+  - data visualization

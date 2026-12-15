@@ -1,18 +1,26 @@
-# PharosAtlas · PharosGlobal · Illuminating the Sea
+# Pharos Atlas
 
-Atlas histórico de faros y grandes luces costeras con cuencas visuales sobre Copernicus GLO-30, señales luminosas y acústicas, fotografías de Wikimedia Commons y fuentes documentales.
+[**Abrir la carta mundial**](https://aleetreny.github.io/pharos-atlas/) · [Explorar Noss Head](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ17567439) · [Fuentes y créditos](https://aleetreny.github.io/pharos-atlas/data/credits.txt) · [Uso y despliegue](web/README.md)
 
-> Si eres un agente entrando a este repositorio, **empieza por [`AGENTS.md`](AGENTS.md)**.
+Un atlas interactivo de **14.612 faros y luces costeras en 173 países y territorios**, por [Alejandro Treny Ortega](https://orcid.org/0009-0006-5270-0481). Escucha los ritmos de las luces, compara 9.559 torres a escala y descubre cómo la niebla y el relieve cambian el alcance de cada señal. Hay 6.120 fichas con imágenes, incluidas fotografías y vistas de archivo.
 
----
+La carta es histórica y **no sirve para navegar**. GitHub Pages aloja la selección del visor. Los archivos originales y el paquete científico permanecen fuera del sitio público.
 
-## Carta mundial
+## Cómo citar
 
-[Abrir Pharos Atlas](https://aleetreny.github.io/pharos-atlas/) · [Visor, fuentes y despliegue](web/README.md)
+**Carta interactiva** · Treny Ortega, A. (2026). *Pharos Atlas: An interactive world atlas of lighthouses and coastal lights* (edición del 15 de diciembre de 2026). [https://aleetreny.github.io/pharos-atlas/](https://aleetreny.github.io/pharos-atlas/)
 
-La carta interactiva permite explorar 14.612 estaciones. La versión de Pages sirve únicamente la selección web y sus créditos. Los archivos de investigación permanecen fuera del sitio público. No apta para navegación.
+**Código en GitHub** · Treny Ortega, A. (2026). *Pharos Atlas: An interactive world atlas of lighthouses and coastal lights* (versión 2026-12-15, [revisión `5e6c171`](https://github.com/aleetreny/pharos-atlas/tree/5e6c1711dbd63689e9b9ee27241f3bafdc4857ff)) [Software]. GitHub. [https://github.com/aleetreny/pharos-atlas](https://github.com/aleetreny/pharos-atlas)
+
+GitHub ofrece las referencias en APA y BibTeX en **Cite this repository** a partir de [`CITATION.cff`](CITATION.cff). La fecha identifica la edición web. El número 0.5.6 corresponde a la base científica.
+
+**Zenodo** · Esta edición aún no tiene un DOI de Zenodo verificado. Hasta que exista un depósito, utiliza la referencia de la carta o del código. Para citar una edición archivada, usa la referencia de su ficha de Zenodo con el DOI específico de esa versión. El DOI de F-LAN en los créditos identifica el catálogo francés de Litvine y Dunn.
+
+Si reproduces una fotografía o reutilizas datos de otra fuente, conserva también la atribución y la licencia indicadas en la ficha y en los [créditos](web/data/credits.txt).
 
 ## Backend 0.5.6
+
+Para contribuir, consulta primero [`AGENTS.md`](AGENTS.md). El visor se puede ejecutar desde un clon de GitHub con los [archivos estáticos](web/README.md#abrir-una-copia-local). Para regenerarlos se necesitan también los [datos locales y complementos](web/README.md).
 
 **`product_backend_ready=true`** · Corte local del 15 de diciembre de 2026. La [entrega verificada](research/audits/FINAL_COMPLETENESS_AUDIT.md) ocupa **4.876.825.833 bytes** en `data/processed/release/`. GitHub contiene el código, las pruebas y la documentación. Para trabajar desde otro clon hace falta una copia íntegra de ese directorio local, con `manifest.json` y `SHA256SUMS`.
 
@@ -48,6 +56,7 @@ Las metas de esta sección describen la propuesta inicial. Los resultados medido
 pharos-atlas/
 ├── AGENTS.md                              # Protocolo científico, trampas críticas y guía para agentes
 ├── README.md                              # Este archivo
+├── CITATION.cff                           # Autor y referencia de la edición web
 ├── docs/
 │   ├── CONTEXTO_Y_VISION.md               # ADN del proyecto, posicionamiento vs mapped.earth y UX museo
 │   ├── AUDITORIA_COMPETITIVA.md           # Ronda 1 + Ronda 2 + Kill-test completo (Hotham oct/nov 2026)
