@@ -40,6 +40,7 @@ TABLES = {
     "lights": "global/lights",
     "national_links": "global/national_links",
     "signal_programs": "signals",
+    "canadian_programs": "canada/programs",
     "towers": "global/tower_observations",
     "lenses": "global/lens_dimensions",
     "structures": "hybrid/structures",
@@ -71,6 +72,7 @@ KEYS = {
     "membership": "entity_id",
     "lights": "light_id",
     "signal_programs": "record_id",
+    "canadian_programs": "source,source_id",
     "lenses": '"order"',
     "structures": "record_id",
     "daymarks": "record_id",
@@ -83,6 +85,7 @@ KEYS = {
     "footprints": "fid_opt",
 }
 EXTRA = [
+    "canada/summary.json",
     "global/counted_coverage.csv",
     "global/projection.json",
     "global/measured.json",
@@ -391,6 +394,7 @@ def database(root):
         ("fabric", "station_id"),
         ("design_claims", "station_id"),
         ("registers", "candidate_station_id"),
+        ("canadian_programs", "station_id"),
         ("membership", "station_id"),
         ("lights", "record_id"),
         ("lights", "entity_id"),
@@ -842,9 +846,11 @@ def inventory(root):
 def pack(root):
     from .projection import build as reconcile, ROOT as reviewed
 
+    from .canadian_signals import build as canadian_signals
     from .daymarks import build as daymarks
 
     reconcile()
+    canadian_signals(reviewed)
     daymarks()
     sources = set(json.loads((reviewed / "projection.json").read_bytes())["hashes"]) | {
         "counted_coverage.csv",
@@ -1120,7 +1126,7 @@ Do not merge separate/ into the independent catalog or ship its contents without
     write(
         root / "manifest.json",
         dict(
-            schema_version="0.5.5",
+            schema_version="0.5.6",
             release_ready=False,
             points=points,
             table_rows=counts,

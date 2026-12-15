@@ -242,43 +242,137 @@ def compile_light(raw):
     return dict(result, period_ms=period, timing=mode, steps=seq)
 
 
+# Fog signals in the two lists use opposite orders ("bl. 2s" and "2s bl").
+# Read the entire bracket. A prefix of a longer pattern is not a cycle.
+_EMITTER = re.compile(
+    r"\b(HORN|DIAPHONE|BELL|SIREN|GONG|WHISTLE|NAUTOPHONE)\s*(?:\((\d+)\))?\s*:",
+    re.IGNORECASE,
+)
+_DURATION = r"(\d+(?:\.\d{1,3})?)\s*s(?:ec(?:ond)?s?)?"
+_SECONDS = _DURATION + r"\b"
+_COUNT = re.compile(
+    r"(?<![.\d])(\d+)\s*(?:bl(?:asts?)?|str(?:okes?)?)\.?\s*ev(?:ery)?\.?\s*"
+    + _SECONDS,
+    re.IGNORECASE,
+)
+_MORSE_PERIOD = re.compile(
+    r"\bMo\.?\s*\(([A-Z])\)\s*(?:ev(?:ery)?\.?\s*)?" + _SECONDS, re.IGNORECASE
+)
+_ACOUSTIC_STEP = re.compile(
+    r"(?:(bl|si|stroke)\.?\s*"
+    + _SECONDS
+    + r"|"
+    + _DURATION
+    + r"\s*-?\s*(bl(?:ast)?|si(?:lence)?)\.?(?![a-z]))",
+    re.IGNORECASE,
+)
+
+
+def _acoustic_steps(pattern, count, period):
+    steps = []
+    cursor = 0
+    for m in _ACOUSTIC_STEP.finditer(pattern):
+        separator = pattern[cursor : m.start()]
+        if (cursor and not separator) or not re.fullmatch(r"[\s,;\-]*", separator):
+            return []
+        on = not (m[1] or m[4]).lower().startswith("si")
+        if on != (len(steps) % 2 == 0):
+            return []
+        steps.append(ms(m[2] or m[3]))
+        cursor = m.end()
+    if not steps or pattern[cursor:].strip() or not count or not period:
+        return []
+    if len(steps) == 1 and count == 1:
+        steps.append(period - steps[0])
+    # Some NGA notices print more than one identical cycle.
+    n = 2 * count
+    cycle = steps[:n]
+    if (
+        len(steps) % n
+        or cycle * (len(steps) // n) != steps
+        or min(cycle) <= 0
+        or sum(cycle) != period
+    ):
+        return []
+    return cycle
+
+
+def _morse_consistent(steps, letter):
+    # Preserve the published starting point. A cycle may start mid-letter.
+    code = MORSE[letter]
+    if len(steps) != 2 * len(code):
+        return False
+    if len(set(code)) == 1:
+        return len(set(steps[::2])) == 1
+    pauses = steps[1::2]
+    if pauses.count(max(pauses)) != 1:
+        return False
+    start = (1 + pauses.index(max(pauses))) % len(code)
+    sounds = steps[::2]
+    sounds = sounds[start:] + sounds[:start]
+    dots = [t for t, mark in zip(sounds, code) if mark == "."]
+    dashes = [t for t, mark in zip(sounds, code) if mark == "-"]
+    return max(dots) < min(dashes)
+
+
 def sound_signal(remarks, sound):
-    m = re.search(
-        r"\b(HORN|DIAPHONE|BELL|SIREN|GONG|WHISTLE|NAUTOPHONE)\s*:\s*([^\n]*)",
-        remarks,
-        re.I,
-    )
-    if not (sound or m):
+    heads = list(_EMITTER.finditer(remarks))
+    if not (sound or heads):
         return None
-    emitter = m[1].lower() if m else sound.lower()
-    body = m[2] if m else ""
-    timing = re.search(
-        r"(\d+)\s*(?:bl(?:asts?)?|str(?:okes?)?)\.?\s*ev(?:ery)?\.?\s*" + DURATION,
-        body,
-        re.I,
-    )
-    pairs = re.findall(r"bl\.\s*" + DURATION + r",\s*si\.\s*" + DURATION, body, re.I)
-    seq = [ms(v) for pair in pairs for v in pair]
-    count = int(timing[1]) if timing else None
-    period = ms(timing[2]) if timing else None
-    single_blast = re.search(DURATION + r"\s*bl", body, re.I)
-    if single_blast and count == 1 and not seq:
-        seq = [ms(single_blast[1]), period - ms(single_blast[1])]
-    valid = (
-        bool(seq) and len(seq) == 2 * count and sum(seq) == period and min(seq) > 0
-        if count
-        else False
-    )
-    return dict(
-        emitter=emitter,
-        period_ms=period,
-        count=count,
-        on_off_ms=seq if valid else [],
-        timing="published" if valid else ("conflict" if seq else "unknown"),
-        waveform="decay" if emitter in ("bell", "gong") else "sawtooth",
-        pitch_hz=None,
-        synthesized=True,
-    )
+    first = heads[0] if heads else None
+    emitter = first[1].lower() if first else sound.lower()
+    body = remarks[first.end() :].strip() if first else ""
+    # Do not transfer a second emitter's schedule to the first, or treat a
+    # number of simultaneous horns as the number of blasts.
+    header = body.splitlines()[0] if body else ""
+    timing = _COUNT.search(header)
+    mo = re.search(r"\bMo\.?\s*\(([A-Z])\)", header, re.IGNORECASE)
+    letter = mo[1].upper() if mo else None
+    if not timing and mo:
+        timing = _MORSE_PERIOD.search(header)
+    count = len(MORSE[letter]) if letter else None
+    period = None
+    steps = []
+    conflict = len(heads) > 1
+    if timing:
+        period = ms(timing[2])
+        if timing[1].isdigit():
+            count = int(timing[1])
+        # In some NGA entries a horn bearing is printed on the next line
+        # between the period and the parenthesized pattern.
+        remainder = body[timing.end() :]
+        block = re.match(
+            r"[. \t]*(?:in unison|\r?\n[ \t]*Horn points [^()\n]+)?[ \t]*\(([^()]*)\)",
+            remainder,
+            re.IGNORECASE,
+        )
+        if block:
+            steps = _acoustic_steps(block[1], count, period)
+            conflict |= not steps or bool(
+                letter and not _morse_consistent(steps, letter)
+            )
+            conflict |= bool(re.match(r"[\s,;]*\(", remainder[block.end() :]))
+        elif re.search(r"\bbl\.\s*\d", header[timing.end() :], re.IGNORECASE):
+            conflict = True
+    elif simple := re.match(
+        _SECONDS + r"\s+blast every\s+" + _SECONDS, header, re.IGNORECASE
+    ):
+        count = 1
+        period = ms(simple[2])
+        steps = [ms(simple[1]), period - ms(simple[1])]
+        conflict |= min(steps) <= 0
+    elif re.search(r"\bbl\.\s*\d", header, re.IGNORECASE):
+        conflict = True
+    return {
+        "emitter": emitter,
+        "period_ms": period,
+        "count": count,
+        "on_off_ms": steps if not conflict else [],
+        "timing": "conflict" if conflict else ("published" if steps else "unknown"),
+        "waveform": "decay" if emitter in ("bell", "gong") else "sawtooth",
+        "pitch_hz": None,
+        "synthesized": True,
+    }
 
 
 def build():

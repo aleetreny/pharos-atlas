@@ -61,3 +61,10 @@ SELECT l.source, d.pattern_rule, d.catalog_pattern, d.display_pattern,
        count(*) AS observations, count(*) FILTER (WHERE d.display_pattern <> s.pattern) AS changes
 FROM lights l JOIN structures s USING(record_id) JOIN daymarks d USING(record_id)
 GROUP BY ALL ORDER BY 1,2,3,4;
+
+-- Ritmos canadienses con concordancia de identidad, separados de la edición NGA
+SELECT p.station_id, r.name, p.source_id, p.nga_light_id, p.signature,
+       p.audio, p.optical_comparison, p.audio_comparison, r.url, r.license
+FROM canadian_programs p JOIN registers r USING (source, source_id, raw_sha256)
+WHERE p.station_id IS NOT NULL AND (p.optical_status='published' OR p.audio_status='published')
+ORDER BY p.station_id, p.source_id;

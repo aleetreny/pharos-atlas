@@ -1,6 +1,6 @@
 # PharosAtlas · Contrato de datos del backend
 
-**Corte experimental 0.5.5.** El paquete local vive en `data/processed/release/`. Su estado de publicación es `release_ready=false`. Las salidas son para evaluación histórica. No sirven para navegación, diagnóstico de seguridad ni predicción de daños a una propiedad. El análisis causal está bloqueado. Antes de publicar hacen falta la revisión de atribuciones y permisos, la validación de identidades y las comprobaciones científicas detalladas en [la auditoría de cierre](../research/audits/FINAL_COMPLETENESS_AUDIT.md).
+**Corte experimental 0.5.6.** El paquete local vive en `data/processed/release/`. Su estado de publicación es `release_ready=false`. Las salidas son para evaluación histórica. No sirven para navegación, diagnóstico de seguridad ni predicción de daños a una propiedad. El análisis causal está bloqueado. Antes de publicar hacen falta la revisión de atribuciones y permisos, la validación de identidades y las comprobaciones científicas detalladas en [la auditoría de cierre](../research/audits/FINAL_COMPLETENESS_AUDIT.md).
 
 ## Carga y verificación
 
@@ -51,7 +51,13 @@ Los cambios `catadioptric_change`, `lens_change`, `predecessor_optic`, `multiple
 | `assumed_period`, `assumed_widths` | Representación ilustrativa. Identificar siempre el supuesto |
 | `insufficient`, `timing_conflict`, nulo o lista vacía | Abstenerse de reproducir |
 
-En audio, reproducir únicamente ciclos con `timing=published`, `period_ms` positivo y suma coincidente en `on_off_ms`, empezando con sonido. `emitter` conserva el emisor y `count` el número de señales. `waveform` y `synthesized` indican síntesis ilustrativa. `pitch_hz` puede faltar. Una indicación RACON pertenece a radio y no genera audio.
+En audio, reproducir únicamente ciclos con `timing=published`, `period_ms` positivo y suma coincidente en `on_off_ms`, empezando con sonido. `emitter` conserva el emisor y `count` el número de señales. `waveform` y `synthesized` indican síntesis ilustrativa. `pitch_hz` puede faltar. Una indicación RACON pertenece a radio y no genera audio. Para NGA y USCG exigir también que la longitud de la lista sea el doble de `count`. Cada par representa un toque y su silencio, en el orden de la fuente. El silencio de un toque único puede ser la diferencia entre periodo y duración. Los ciclos repetidos se reducen solo cuando son copias exactas. No convertir una demora, un canal de radio ni un código Morse sin tiempos en parámetros de reproducción.
+
+### Fases canadienses
+
+`canada/programs.parquet` y la tabla `canadian_programs` contienen las fichas con tabla de destellos o de bocina. Incluyen ayudas menores y boyas. Consultar la procedencia, licencia, tipo y restricciones de servicio en `registers` por `(source, source_id)`. Las huellas `raw_sha256` deben coincidir. Usar `signature` solo con `optical_status=published` y `audio` solo con `audio_status=published`. El periodo acústico se calcula sumando las fases impresas. Un nulo indica abstención. No se ha modelado el calendario operativo.
+
+El enlace a estación y señal NGA es opcional y exige dos cruces concordantes. `optical_comparison` y `audio_comparison` distinguen igualdad, rotación por pares enteros (`cyclic_shift`), discrepancia y falta de comparación. Son contrastes entre ediciones. No sustituir el programa de NGA ni atribuir a la ficha canadiense su cuenca, sectores o vigencia. Las dos fuentes pueden derivar de la misma lista. El resumen está en `canada/summary.json`.
 
 ## Geometría y fotometría
 
