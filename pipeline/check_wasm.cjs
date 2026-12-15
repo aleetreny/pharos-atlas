@@ -37,9 +37,10 @@ async function check() {
   assert.equal(count("SELECT count(*) FROM read_parquet('parquet_probe.parquet') WHERE station_id IS NOT NULL"),stations)
   const visible = count("SELECT count(*) FROM optics WHERE status='visible'")
   assert(visible > 0)
-  const queries = {}
+  const queries = {}, query_sha256 = {}
   for (const file of ["queries.sql", "side_queries.sql"]) {
     const sql = fs.readFileSync(path.join(__dirname,file), "utf8")
+    query_sha256[file] = require("node:crypto").createHash("sha256").update(sql).digest("hex")
     const sources = new Set([...sql.matchAll(/read_parquet\('([^']+)'\)/g)].map(x=>x[1]))
     for (const src of sources) {
       assert(src.startsWith("separate/") && !src.includes(".."))
@@ -51,7 +52,7 @@ async function check() {
       return rows
     })
   }
-  console.log(JSON.stringify({version:db.getVersion(),stations,counted,signals,observations,visible,queries}))
+  console.log(JSON.stringify({version:db.getVersion(),stations,counted,signals,observations,visible,queries,query_sha256}))
   c.close()
   db.reset()
 }

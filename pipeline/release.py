@@ -492,6 +492,41 @@ def database(root):
     return counts
 
 
+def verify_neighbors(vectors, ids, links, k=10):
+    """Check all ranks against a separate float64 search, accepting float32 ties."""
+    ids = pd.Index(ids)
+    n = len(ids)
+    k = min(n - 1, k)
+    if (
+        not ids.is_unique
+        or ids.hasnans
+        or len(links) != n * k
+        or links.duplicated(["qid", "neighbor"]).any()
+        or not links.qid.isin(ids).all()
+        or not links.neighbor.isin(ids).all()
+        or links.qid.eq(links.neighbor).any()
+    ):
+        raise ValueError("Invalid KNN membership")
+    order = links.assign(_row=ids.get_indexer(links.qid)).sort_values(["_row", "rank"])
+    if not np.array_equal(
+        order["_row"], np.repeat(np.arange(n), k)
+    ) or not np.array_equal(order["rank"], np.tile(np.arange(1, k + 1), n)):
+        raise ValueError("Incomplete KNN ranking")
+    other = ids.get_indexer(order.neighbor).reshape(n, k)
+    actual = order.cosine.to_numpy().reshape(n, k)
+    v = vectors.astype(np.float64)
+    for start in range(0, n, 128):
+        part = slice(start, min(start + 128, n))
+        dot = v[part] @ v.T
+        np.fill_diagonal(dot[:, start:], -np.inf)
+        given = np.take_along_axis(dot, other[part], axis=1)
+        best = np.sort(np.partition(dot, n - k, axis=1)[:, -k:], axis=1)[:, ::-1]
+        if not np.allclose(given, actual[part], atol=2e-6, rtol=0) or not np.allclose(
+            given, best, atol=2e-6, rtol=0
+        ):
+            raise ValueError("Incorrect KNN score or rank")
+
+
 def check_vision(root):
     heroes = pd.read_parquet(root / "hybrid/hero_candidates.parquet")
     vectors = np.load(root / "hybrid/dinov2.npy", allow_pickle=False)
@@ -505,11 +540,7 @@ def check_vision(root):
     ix = heroes.set_index("qid").embedding_row
     if sorted(ix) != list(range(len(heroes))):
         raise ValueError("Index vector")
-    for start in range(0, len(knn), 2000):
-        q = knn.iloc[start : start + 2000]
-        dots = np.sum(vectors[ix.loc[q.qid]] * vectors[ix.loc[q.neighbor]], axis=1)
-        if not np.allclose(dots, q.cosine, atol=1e-5):
-            raise ValueError("KNN cosine")
+    verify_neighbors(vectors, ix.sort_values().index, knn)
 
 
 def check_relief(root):

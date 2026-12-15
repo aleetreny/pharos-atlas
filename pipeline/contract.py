@@ -24,7 +24,10 @@ def render(root=DEST):
         ("queries.sql", "Tablas y vistas de la base adjunta"),
         ("side_queries.sql", "Parquet en archivos registrados por su ruta"),
     ]:
-        sql = Path("pipeline", filename).read_text().strip()
+        p = Path("pipeline", filename)
+        if m["wasm"]["query_sha256"][filename] != sha(p):
+            raise ValueError("SQL changed after verification in WASM")
+        sql = p.read_text().strip()
         counts = m["wasm"]["queries"][filename]
         if len([q for q in sql.split(";") if q.strip()]) != len(counts):
             raise ValueError("Unverified query list")

@@ -17,6 +17,25 @@ from .sources import OUT
 
 
 class TransformationTests(unittest.TestCase):
+    def test_neighbors_require_top_scores_not_only_valid_cosines(self):
+        from .release import verify_neighbors
+
+        v = np.array([[1, 0], [0.8, 0.6], [-1, 0]])
+        links = pd.DataFrame(
+            dict(
+                qid=list("abc"),
+                neighbor=list("bab"),
+                rank=[1] * 3,
+                cosine=[0.8, 0.8, -0.8],
+            )
+        )
+        verify_neighbors(v, list("abc"), links.iloc[::-1], 1)
+        for neighbor, score in [("a", 1), ("c", -1), ("b", 0.7), ("x", 0.8)]:
+            bad = links.copy()
+            bad.loc[0, ["neighbor", "cosine"]] = [neighbor, score]
+            with self.assertRaises(ValueError):
+                verify_neighbors(v, list("abc"), bad, 1)
+
     def test_mvt_zigzag(self):
         # (1,-1) and a triangle with a negative delta
         self.assertEqual(
