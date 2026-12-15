@@ -18,6 +18,7 @@ from pmtiles.writer import write as archive
 from .sources import OUT, sha, write
 
 LAYERS = {
+    "additional": OUT / "additional",
     "hydro": OUT / "hydro",
     "world": OUT / "world",
     "potential": OUT / "potential",

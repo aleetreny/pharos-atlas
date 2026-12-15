@@ -41,9 +41,9 @@ def probe(grid, lon, lat, radii):
 
 def classify(pairs, obs):
     stations = pd.read_parquet(OPT)
-    active = stations[stations.samples.notna()][
-        ["light_id", "station_id", "job", "shard"]
-    ]
+    active = stations[
+        stations.samples.notna() & ~stations.status.eq("terrain_only_direction_unknown")
+    ][["light_id", "station_id", "job", "shard"]]
     lookup = obs.set_index("reference_id")
     spect = pd.read_parquet(SPECTRA).set_index(["light_id", "colour"])
     sources = {

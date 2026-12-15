@@ -83,9 +83,15 @@ def arcs_for(lights):
     return pd.DataFrame(arcs), status
 
 
-def build(complete, potential=False, odbl=False, hydro=False):
+def build(complete, potential=False, odbl=False, hydro=False, additional=False):
     root = ROOT.with_name("potential") if potential else ROOT
     prefix = "potential" if potential else "radial"
+    if additional:
+        if potential or odbl or hydro:
+            raise ValueError("Incompatible layers")
+        from .components import ROOT as root
+
+        prefix = "additional"
     if hydro:
         if potential or odbl:
             raise ValueError("Incompatible layers")
@@ -103,9 +109,9 @@ def build(complete, potential=False, odbl=False, hydro=False):
     sel = pd.read_parquet(root / "selection.parquet")
     q = json.loads((root / "requests.json").read_bytes())
     request = {i["light_id"]: i for i in q}
-    if odbl or hydro:
+    if odbl or hydro or additional:
         eligible = sel[sel.reason.eq("eligible")]
-        m = sel.rename(columns={"status":"source_status"}).copy()
+        m = sel.rename(columns={"status": "source_status"}).copy()
         a, _ = arcs_for(eligible)
     elif potential:
         eligible = sel
@@ -257,6 +263,11 @@ def build(complete, potential=False, odbl=False, hydro=False):
                 n_az=state.shape[0],
                 radius_m=state.shape[1] * 30,
             )
+            if report.get("terrain_only"):
+                if report["visible"] or key not in manifest["directional_vetoes"]:
+                    raise ValueError("Direction veto not applied")
+                obs["status"] = "terrain_only_direction_unknown"
+                continue
             for colour, spec in item["photometry"].items():
                 l = spec["luminous_nm"]
                 spectra.append(
@@ -335,8 +346,9 @@ def build(complete, potential=False, odbl=False, hydro=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--partial", action="store_true")
+    parser.add_argument("--additional", action="store_true")
     parser.add_argument("--hydro", action="store_true")
     parser.add_argument("--odbl", action="store_true")
     parser.add_argument("--potential", action="store_true")
     args = parser.parse_args()
-    build(not args.partial, args.potential, args.odbl, args.hydro)
+    build(not args.partial, args.potential, args.odbl, args.hydro, args.additional)

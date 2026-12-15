@@ -12,6 +12,17 @@ from .escarpments import find_edge, bearing_estimate
 
 
 class Tests(unittest.TestCase):
+    def test_directional(self):
+        from .optics.photometry import sectors
+
+        for text in (
+            "Visible on range line only.",
+            "Visible to W. toward range lights.",
+        ):
+            with self.assertRaisesRegex(ValueError, "Unsupported directional"):
+                sectors(text, "F.W.")
+        self.assertEqual(sectors("Operates at night only.", "F.W.")[1], ["assume_360"])
+
     def test_levels(self):
         surface, k, stride, n = line([0, 10, 0, 0, 0, 0, 0, 0, 0, 0])
         levels = [5, 10, 15, 25, 150]

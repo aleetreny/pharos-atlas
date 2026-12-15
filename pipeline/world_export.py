@@ -95,13 +95,35 @@ def decode(item, path):
     return rows
 
 
+def vetoes(batch):
+    from .optics.photometry import sectors
+
+    if not batch.parent.name.startswith("radial-"):
+        return []
+    originals = {
+        r["light_id"]: r for r in json.loads((batch.parent / "input.json").read_bytes())
+    }
+    veto = []
+    for item in json.loads(batch.read_bytes())["rows"]:
+        if "error" in item:
+            continue
+        r = originals[item["light_id"]]
+        try:
+            sectors(r["remarks"] or "", r["characteristic"])
+        except ValueError:
+            veto.append(item["light_id"])
+    return sorted(veto)
+
+
 def export(batch):
     dest = batch.parent.parent / "vectors" / batch.parent.name / batch.stem
+    veto = vetoes(batch)
     if (dest / "manifest.json").exists():
         info = json.loads((dest / "manifest.json").read_bytes())
         if info["batch_sha256"] != sha(batch):
             raise ValueError("Stale output")
-        return None
+        if info.get("directional_vetoes", []) == veto:
+            return None
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         folder = Path(tmp)
@@ -114,6 +136,9 @@ def export(batch):
             grid = batch.parent / item["file"]
             diag = {"sha256": sha(grid)}
             try:
+                if item["light_id"] in veto:
+                    item = dict(item, photometry={})
+                    diag["terrain_only"] = True
                 rows = decode(item, grid)
                 diag["features"] = len(rows)
                 diag["visible"] = any(
@@ -167,12 +192,26 @@ def export(batch):
             folder / "manifest.json",
             dict(
                 batch_sha256=sha(batch),
+                directional_vetoes=veto,
                 ids=ids,
                 report=report,
                 sha256={p.name: sha(p) for p in folder.iterdir() if p.is_file()},
             ),
         )
-        folder.rename(dest)
+        if dest.exists():
+            # Never rewrite a hardlink belonging to the prior bundle.
+            archived = dest.parent / (".previous-" + dest.name)
+            dest.rename(archived)
+            try:
+                folder.rename(dest)
+            except BaseException:
+                archived.rename(dest)
+                raise
+            import shutil
+
+            shutil.rmtree(archived)
+        else:
+            folder.rename(dest)
     return (str(batch), report["features"], sum("error" in d for d in ids.values()))
 
 
@@ -183,13 +222,16 @@ if __name__ == "__main__":
         "--follow",
         help="Consume completed batches from this streaming job through its final receipt",
     )
+    parser.add_argument("--additional", action="store_true")
     parser.add_argument("--hydro", action="store_true")
     parser.add_argument("--odbl", action="store_true")
     parser.add_argument("--potential", action="store_true")
     args = parser.parse_args()
     root = ROOT.with_name("potential") if args.potential else ROOT
-    if sum((args.odbl, args.potential, args.hydro)) > 1:
+    if sum((args.odbl, args.potential, args.hydro, args.additional)) > 1:
         raise ValueError("Incompatible layers")
+    if args.additional:
+        from .components import ROOT as root
     if args.hydro:
         from .hydro import ROOT as root
     if args.odbl:

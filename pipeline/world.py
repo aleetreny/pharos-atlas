@@ -224,6 +224,7 @@ def launch(
     odbl=False,
     hydro=False,
     relief=False,
+    additional=False,
 ):
     root = OUT / "potential" if potential else ROOT
     if potential != job.startswith("potential-"):
@@ -234,7 +235,17 @@ def launch(
         raise ValueError("Check national selection")
     if relief != job.startswith("relief-") or relief and (odbl or hydro or potential):
         raise ValueError("Check terrain selection")
-    if relief:
+    if (
+        additional != job.startswith("additional-")
+        or additional
+        and (relief or odbl or hydro or potential)
+    ):
+        raise ValueError("Check supplemental signals")
+    if additional:
+        from .components import ROOT as root, select
+
+        rows = select()
+    elif relief:
         from .relief import ROOT as root, select
 
         rows = select()
@@ -314,6 +325,7 @@ if __name__ == "__main__":
     parser.add_argument("job")
     parser.add_argument("--limit", type=int, default=30000)
     parser.add_argument("--timeout", type=int, default=6800)
+    parser.add_argument("--additional", action="store_true")
     parser.add_argument("--relief", action="store_true")
     parser.add_argument("--hydro", action="store_true")
     parser.add_argument("--odbl", action="store_true")
@@ -332,4 +344,5 @@ if __name__ == "__main__":
             args.odbl,
             args.hydro,
             args.relief,
+            args.additional,
         )

@@ -404,16 +404,21 @@ def inventory(snapshot, a):
     if (DATA / "world/footprints.parquet").exists():
         grids = snapshot.read("world/optics")
         footprints = snapshot.read("world/footprints")
-        solved = grids[grids.status.isin(["visible", "no_visible_footprint"])]
+        terrain = grids.status.eq("terrain_only_direction_unknown")
+        solved = grids[terrain | grids.status.isin(["visible", "no_visible_footprint"])]
         shadows = footprints.loc[footprints.kind.eq("shadow"), "light_id"]
         if (
             solved.light_id.duplicated().any()
             or not shadows.isin(solved.light_id).all()
+            or footprints.loc[footprints.kind.ne("shadow"), "light_id"]
+            .isin(grids.loc[terrain, "light_id"])
+            .any()
         ):
             raise ValueError("Ambiguous modern optical IDs")
         sites = solved.loc[solved.light_id.isin(shadows), "station_id"]
         optical.update(
             grids=len(solved),
+            terrain_only=int(terrain.sum()),
             shadow_light_ids=int(shadows.nunique()),
             shadow_stations=int(sites.nunique()),
             shadow_stations_with_fresnel_date=int(

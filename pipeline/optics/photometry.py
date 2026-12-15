@@ -119,7 +119,7 @@ def sectors(remarks, characteristic):
         x = angle(match[2])
         arcs.append(Arc(x, 360, "-") if match[1] == "GREATER" else Arc(0, x, "-"))
     if not arcs:
-        if re.search(r"°|\bSECTOR|\bOBSCUR|VISIBLE (?:FROM|ONLY)|INTENSIFIED", text) or re.search(
+        if re.search(r"°|\bSECTOR|\bOBSCUR|VISIBLE (?:FROM|ONLY|TO |ON (?:THE )?RANGE)|RANGE LINE ONLY|INTENSIFIED", text) or re.search(
             r"\bDIR\b", characteristic.upper()
         ):
             raise ValueError("Unsupported directional remark")

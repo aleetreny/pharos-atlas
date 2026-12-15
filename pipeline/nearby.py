@@ -198,7 +198,9 @@ def coverage(links, ref, chron):
     # Re-read radial classification at current station position, preserving
     # each light, each range and epoch. No historical exposure is assigned.
     optics = pd.read_parquet(OUT / "world/optics.parquet")
-    optics = optics[optics.samples.notna()]
+    optics = optics[
+        optics.samples.notna() & ~optics.status.eq("terrain_only_direction_unknown")
+    ]
     byid = {
         r["light_id"]: p.parent / r["file"]
         for p in (OUT / "world").glob("radial-*/batch-*.json")
