@@ -62,7 +62,7 @@ def audit_source():
     )
 
 
-def coordinate_sample(q, fetch):
+def coordinate_sample(q, fetch, raw=RAW):
     titles = sorted(set(q.title))
     results = {}
     for start in range(0, len(titles), 25):
@@ -77,7 +77,7 @@ def coordinate_sample(q, fetch):
         }
         url = API + urlencode(args)
         path = (
-            RAW / "coordinates" / (hashlib.sha256(url.encode()).hexdigest() + ".json")
+            raw / "coordinates" / (hashlib.sha256(url.encode()).hexdigest() + ".json")
         )
         if not fetch and not path.exists():
             raise FileNotFoundError(path)
