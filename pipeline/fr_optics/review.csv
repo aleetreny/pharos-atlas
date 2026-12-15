@@ -1,0 +1,39 @@
+station_id,label,census,geo1929,volume,pages,when,optic,prior,support,decision,co_interventions,station_name
+wd:Q1638606,Saint-Mathieu,131,,1836,26-27,1835-06-15,2nd,Argand_parabolic_reflectors_1825_rotating_100s_1830,1825:50 1830:14 1836:6-7,replacement,new_tower|height_51_to_54m|period_100_to_30s,Saint-Mathieu lighthouse
+wd:Q3378205,Cayeux,25,,1836,10,1835-12-01,3rd,flat_wicks_1829_fixed_light_1830,1829:5 1830:5 1830:9 1836:6-7 1845:16,replacement,height_9_to_28m|fixed_to_flashes_4min|range_change,Cayeux-sur-Mer lighthouse
+wd:Q954613,Chassiron,195,,1837,35,1836-12-01,1st,reflectors_1829_fixed_light_1836,1829:11 1829:28 1830:17 1836:34 1837:7-8,replacement,new_tower|relocation_100m|height_31_to_50m|range_change,Chassiron lighthouse
+wd:Q3378477,La Hève,39+40,,1846,19,1845-08,1st,explicit_reflector_replacement_both_towers,1829:5-6 1838:16 1845:8-9 1845:19-20 1846:8-9,replacement,two_towers_63m_apart|redistribution_of_light|reported_elevation_136_to_121m,Phare de la Hève
+wd:Q28374585,Port-Haliguen,158,390,1861,76,1856-08-01,4th,fixed_non_lenticular_1843_reflective_in_FLAN_1846,1843:9 1843:36 1846:8-9 1846:40 1861:13,replacement,cylindrical_turret|range_6_to_10nm|pier_label_east_to_north|position_difference_1arcsec,Port Haliguen lighthouse
+flan_fr:FLAN_1863_36,Fécamp Mont de la Vierge,36,,1836,13,1836-06-01,1st,,1836:6-7 1840:16,new_light,distinct_from_tidal_light_on_pier,Phare de Fécamp
+wd:Q3378430,Pointe de Ver,66,,1836,17,1836-08-15,3rd,,1836:6-7,new_light,,Phare de Ver-sur-Mer
+wd:Q33226736,Réville Pointe de Saire,76,,1836,17-18,1836-09-01,4th,,1836:6-7,new_light,three_Hougue_lights,Phare de la Pointe de Saire
+wd:Q3378564,Porquerolles,253,,1837,43,1837-07-15,1st,,1837:7-8 1845:60,new_light,Titan_and_Camarat_same_day,phare de Porquerolles
+wd:Q3378537,Levant Titan,254,,1837,44,1837-07-15,3rd,,1837:7-8 1845:60-61,new_light,Porquerolles_and_Camarat_same_day,Phare du Titan
+wd:Q3378547,Cap Camarat,256,,1837,44,1837-07-15,1st,,1837:7-8 1837:45 1845:61,new_light,Porquerolles_and_Titan_same_day,Phare du cap Camarat
+wd:Q3378473,Antibes La Garoupe,259,,1837,45,1837-07-01,1st,,1837:7-8 1838:50,new_light,distinct_from_harbour_light,La Garoupe lighthouse
+wd:Q3378560,Cap Gris-Nez,14,,1838,9-10,1837-11-01,1st,,1837:9 1838:7-8,new_light,reported_confusion_with_Dungeness,Phare du cap Gris-Nez
+wd:Q3378513,Arcachon Cap Ferret,220,,1841,44,1840-11-01,1st,,1840:44 1841:8,new_light,,Cap-Ferret lighthouse
+wd:Q30044501,Cassis,246,,1841,50-51,1840-11-01,4th,,1840:50 1841:8 1845:59,new_light,left_side_of_port|historical_position_revised,Cassis Lighthouse
+wd:Q28374585,Port-Haliguen,158,390,1843,36,1842-03-01,reflective,,1843:9 1846:40,new_light,east_pier,Port Haliguen lighthouse
+wd:Q3378445,Île Wrac'h,124,288,1845,33-34,1845-08-15,4th,,1845:9,new_light,western_red_range_light|paired_with_Plouguerneau,Phare de l'Île Wrac'h
+wd:Q3378452,Île Noire,118,278,1846,32-33,1845-12-01,4th,,1846:8-9,new_light,three_Morlaix_lights,Île Noire Lighthouse
+wd:Q28374589,Pornic Noëveillard,176,,1846,44,1846-07-01,4th,,1846:8-9,new_light,,Phare de la Noëveillard
+wd:Q63066734,Crac'h rear Kernevest,160,,1861,76,1856-02-01,4th,,1861:13,new_light,paired_range_lights|rear_525m_N11deg30W,Phare de Kernevest
+wd:Q3378484,Île Rousse Pietra,264,770,1861,116,1857-10-01,4th,,1861:13 1861:117,new_light,distinct_from_jetty_1858,Phare de la Pietra
+wd:Q3378444,Île Tristan,136,329,1861,67,1858-02-01,4th,,1861:13,new_light,,phare de l'Île Tristan
+wd:Q45976,Sauzon,163,407,1861,77,1859-08-15,4th,,1861:13,new_light,west_mole,Phare de Sauzon
+wd:Q3378432,Pointe de Walde,10,,1861,23,1859-12-15,3rd,,1861:13,new_light,iron_structure_offshore,Phare de Walde
+wd:Q3378442,Île Louët,120,279,1861,60,1860-04-01,4th,,1861:13,new_light,western_channel_with_La_Lande,phare de l'Île Louët
+wd:Q140431677,Nantouar,112,270,1861,58-59,1860-08-01,reflective,,1861:13,new_light,Perros_four_lights,Nantouar lighthouse
+wd:Q33205806,Kerjean,113,271,1861,58-59,1860-08-01,reflective,,1861:13,new_light,Perros_four_lights,Feu de Kerjean
+wd:Q33226314,Colombier,114,272,1861,58-59,1860-08-01,reflective,,1861:13,new_light,Perros_four_lights,Phare du Colombier
+wd:Q3378277,Kerprigent,115,273,1861,58-59,1860-08-01,reflective,,1861:13,new_light,Perros_four_lights,phare de Kerprigent
+wd:Q3378425,Saint-Georges,204,,1861,93,1860-08-15,3rd,,1861:13 1861:94,new_light,red_range_light_with_Suzac,Phare de Saint-Georges-de-Didonne
+flan_fr:FLAN_1929_579,Suzac,205,579,1861,93-94,1860-08-15,3rd,,1861:13,new_light,red_range_light_with_Saint_Georges,Phare de Suzac
+flan_fr:FLAN_1929_602,Patiras north,213,602,1861,98,1860-08-15,reflective,,1861:13,new_light,north_tip_wood_frame|Trompeloup_same_day,Phare de Patiras
+wd:Q964781,Barfleur Gatteville,79,,1836,20,1835-04-01,1st,old_fixed_reflectors,1829:7 1829:28 1830:12 1836:6-7,split_between_station_ids,new_tower|fixed_to_rotating,new Gatteville Lighthouse
+wd:Q3378221,Fécamp north jetty,37,,1838,16,1837-03-01,4th,old_fixed_tide_light,1836:13 1837:14 1838:7-8 1840:16,contradicted_by_1837_edition,position_80_to_53m|fixed_to_flashes,phare de Fécamp
+wd:Q2085022,Héaux de Bréhat,109,,1840,28,1840-02-01,1st,temporary_lenticular_1836,1836:6-7 1836:22,already_lenticular,new_tower|relocation,Héaux de Bréhat lighthouse
+wd:Q2085046,Plateau du Four,168,,1846,41-42,1846-05-01,4th,earlier_rotating_light,1830:14 1846:8-9,temporary_only,tower_raising|red_temporary_light,Phare du Plateau du Four
+wd:Q3378476,Cap de la Hague,89,,1838,25,1837-11-01,1st,,1838:7-8,prior_identity_review_unresolved,,La Hague lighthouse
+wd:Q2084981,Ploumanach,116,,1861,59,1860-08-01,4th,,1861:13,split_between_station_ids,,Ploumanac'h lighthouse

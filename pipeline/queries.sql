@@ -53,7 +53,8 @@ FROM station_assets WHERE count_default AND has_coordinates;
 SELECT e.station_id, s.name, e.exhibition_date, e.source_url, e.census_id,
        e.evidence_sha256, e.treatment_eligible
 FROM event_claims e JOIN counted_stations s USING (station_id)
-WHERE e.source='fr_enpc' AND e.exhibition_date IS NOT NULL
+WHERE e.source IN ('fr_enpc','fr_enpc_optics','fr_imprimerie_1861')
+  AND e.event_type='first_lit' AND e.exhibition_date IS NOT NULL
 ORDER BY e.exhibition_date, e.station_id;
 
 -- Separar motivos del fuste, convenciones de la lista y exclusiones de paneles

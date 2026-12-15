@@ -112,3 +112,7 @@ Al volver al universo de 2.738 referencias de la [reserva geográfica](../roles.
 ### Extensión acústica y contraste canadiense del corte 0.5.6
 
 El [control de fases](../ccg_signals.md) sustituye el recuento acústico anterior. La fila nueva solo tiene sonido. Se mantienen las 68.308 características ópticas en un total de 70.022 señales. Hay 757 ciclos de audio verificables (+218), 89 conflictos y 960 sin tiempos. De las 39 bocinas con duración comparable en la lista canadiense, 39 coinciden y 30 proceden de esta ampliación. El suplemento canadiense aporta 1.344 programas ópticos y 86 acústicos conservados por fuente. No se suma al denominador de NGA y USCG. Las anchuras supuestas discrepan en las siete luces con el mismo ritmo y periodo comparables en Canadá. Se mantiene la obligación de señalar duraciones ilustrativas.
+
+### Ampliación francesa de 0.5.6
+
+Se verificaron las 38 propuestas contra la [referencia de 0.5.5](../validation/reference_055.json). Se incorporaron [32 hechos](../fr_optics.md), con 27 encendidos diarios y cinco cambios de óptica, cuatro con día y uno con mes. Seis conflictos o instalaciones temporales permanecen excluidos. Las fechas de torre no cambian. Se comprobó que una lectura sin cotejo del aparato anterior no habilita la proyección de la reforma cuando falta el primer encendido. La segunda lectura dirigida por IA de las cinco reformas no es una validación humana. El dato de 1861 tiene crédito, URL y advertencia de licencia histórica de la copia. Los PDF y el texto de trabajo quedan fuera del producto.

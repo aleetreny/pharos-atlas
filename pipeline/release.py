@@ -1072,7 +1072,9 @@ linked Japanese names with Wikidata and reviewed first service separately. Links
 海上保安庁の資料をもとにPharosAtlasが加工して作成。
 US chronology includes the US Light-House Board annual reports, US Coast Guard (including CG-232)
 and National Park Service records. Excluded third-party credits are retained only in research.
-For first exhibitions credit Ponts et Chaussées (ENPC), Ministère de la Culture (Mérimée),
+For first exhibitions and lens changes credit Ponts et Chaussées (ENPC),
+Imprimerie impériale (1861, National Library of Scotland via Internet Archive, facts only),
+Ministère de la Culture (Mérimée),
 DIRM Nord Atlantique-Manche Ouest (Licence Ouverte 2.0, factual dates only),
 and Taiwan Maritime and Port Bureau. Individual links and licences follow each event.
 © Crown copyright. Data supplied by National Records of Scotland. OGL v3.

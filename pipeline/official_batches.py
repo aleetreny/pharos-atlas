@@ -9,15 +9,62 @@ from .episodes import digest
 from .sources import OUT, sha
 
 
-def reference():
+def reference(version="040"):
     """Prevent feedback between the station pool used for review and a new projection."""
-    lock = Path("research/validation/reference_040.json")
+    lock = Path(f"research/validation/reference_{version}.json")
     meta = json.loads(lock.read_bytes())
-    folder = OUT / "reference_040/global"
+    folder = OUT / f"reference_{version}/global"
     for name, expected in meta["sha256"].items():
         if sha(folder / (name + ".parquet")) != expected:
             raise ValueError("Review reference changed: " + name)
     return sha(lock)
+
+
+def french_lists(report):
+    """Rebuild from the pinned scans and keep the second reading distinct from F-LAN."""
+    from .fr_optics import build as fr
+
+    reading = Path("research/validation/fr_replacements.csv")
+    if (
+        sha(fr.HERE / "review.csv")
+        != "232579989233c07a7a0fc56c9e6348945a951262e794867ed4db155e97c144f2"
+    ):
+        raise ValueError("French lighting records need review")
+    path = fr.TARGET / "events.parquet"
+    frame = fr.build(fr.volumes(), **fr.inputs())
+    pd.testing.assert_frame_equal(frame, pd.read_parquet(path))
+    selected = frame[frame.accepted].copy()
+    if (
+        not selected.facts_only.all()
+        or selected.scan_redistribution.any()
+        or selected.treatment_eligible.any()
+        or not selected.open_redistribution_ok.all()
+    ):
+        raise ValueError("Restricted projection")
+    expected = pd.read_csv(reading).drop(columns="direct_check")
+    changes = selected[selected.event_type.eq("fresnel_conversion")]
+    pd.testing.assert_frame_equal(
+        changes[expected.columns].reset_index(drop=True), expected
+    )
+    if (
+        changes[["co_interventions", "prior_optic_basis", "census_id"]]
+        .isna()
+        .any()
+        .any()
+    ):
+        raise ValueError("Missing evidence of earlier service")
+    selected["census_ids"] = selected.census_states.map(
+        lambda s: "|".join(sorted(json.loads(s)))
+    )
+    report["fr_optics"] = dict(
+        sha256=sha(path),
+        total=len(frame),
+        accepted_open=len(selected),
+        replacement_review_sha256=sha(reading),
+        observations_sha256=sha(fr.HERE / "review.csv"),
+        volumes_sha256=sha(fr.HERE / "volumes.csv"),
+    )
+    return selected, frozenset(expected.evidence_sha256)
 
 
 def crown(frame):

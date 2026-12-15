@@ -255,6 +255,58 @@ class EpisodeBundle(unittest.TestCase):
         )
         self.assertTrue(f.census_id.notna().all())
 
+    def test_station_conversions_are_not_first_light_or_treatment(self):
+        f = self.x[self.x.source.isin(["fr_enpc_optics", "fr_imprimerie_1861"])]
+        self.assertEqual(
+            f.event_type.value_counts().to_dict(),
+            {"first_lit": 27, "fresnel_conversion": 5},
+        )
+        self.assertEqual(f.station_id.nunique(), 31)
+        self.assertEqual(
+            f.event_precision.value_counts().to_dict(), {"day": 31, "month": 1}
+        )
+        self.assertTrue(f.source_attribution.notna().all())
+        self.assertTrue(
+            f.scan_legacy_license.notna().eq(f.source.eq("fr_imprimerie_1861")).all()
+        )
+        self.assertFalse(
+            set(f.columns) & {"raw_path", "supporting_sources", "evidence"}
+        )
+        changes = f[f.event_type.eq("fresnel_conversion")]
+        self.assertTrue(changes.co_intervention_flags.notna().all())
+        self.assertFalse(changes.treatment_eligible.any())
+        sites = self.s.set_index("station_id").loc[changes.station_id]
+        self.assertEqual(
+            sites.year_fresnel_upgrade_claim_id.tolist(), changes.index.tolist()
+        )
+        self.assertEqual(
+            sites.year_first_lit.dropna().to_dict(), {"wd:Q28374585": 1842}
+        )
+        self.assertEqual(sites.at["wd:Q28374585", "year_fresnel_upgrade"], 1856)
+        row = changes.loc[sites.at["wd:Q3378477", "year_fresnel_upgrade_claim_id"]]
+        self.assertEqual(row.exhibition_month, "1845-08")
+        self.assertTrue(pd.isna(row.exhibition_date))
+        self.assertEqual(row.census_ids, "1863_39|1863_40")
+
+    def test_unreviewed_predecessor_does_not_bypass_missing_first_light(self):
+        from pipeline.episodes import extend
+        from pipeline.official_batches import french_lists
+        from pipeline.sources import OUT
+
+        rows, verified = french_lists({})
+        first = rows[rows.station_id.eq("wd:Q3378477")].copy()
+        sites = pd.read_parquet(OUT / "reference_055/global/stations.parquet")
+        prior = pd.read_parquet(OUT / "reference_055/global/event_claims.parquet")
+        extend(sites, prior, first)
+        self.assertTrue(
+            sites.loc[sites.station_id.eq("wd:Q3378477"), "year_fresnel_upgrade"]
+            .isna()
+            .all()
+        )
+        first["observed_period"] = "1845-13"
+        with self.assertRaisesRegex(ValueError, "period"):
+            extend(sites, prior, first, verified_replacements=verified)
+
     def test_support_and_rights(self):
         for group in ("maritime", "shom"):
             folder = DEST / "separate" / group

@@ -164,7 +164,7 @@ def comparison(s):
     )
 
 
-def extend(s, prior, candidates):
+def extend(s, prior, candidates, *, verified_replacements=frozenset()):
     """Preserve conflicting claims outside the canonical fields. Never use P571 for linkage."""
     selected = candidates.loc[
         candidates.accepted.eq(True) & candidates.open_redistribution_ok.eq(True)
@@ -193,6 +193,18 @@ def extend(s, prior, candidates):
     days = pd.to_datetime(selected.exhibition_date, format="%Y-%m-%d", errors="raise")
     if (days.notna() & days.dt.year.ne(selected.event_year)).any():
         raise ValueError("Inconsistent year of exhibition")
+    periods = selected.get(
+        "observed_period", pd.Series(index=selected.index, dtype="string")
+    )
+    partial = periods.notna() & days.isna()
+    months = periods[partial]
+    if (
+        not months.str.fullmatch(r"\d{4}-(0[1-9]|1[0-2])").all()
+        or not months.str[:4].astype(int).eq(selected.loc[partial, "event_year"]).all()
+        or (days.notna() & periods.notna() & periods.ne(selected.exhibition_date)).any()
+    ):
+        raise ValueError("Inconsistent exhibition period")
+    selected["known_month"] = periods.where(partial)
     if (
         selected.groupby(["station_id", "event_type", "event_year"])
         .exhibition_date.nunique()
@@ -246,7 +258,12 @@ def extend(s, prior, candidates):
                 country=station.country,
                 event_type=a.event_type,
                 event_year=a.event_year,
-                event_precision="day" if pd.notna(a.exhibition_date) else "year",
+                event_precision="day"
+                if pd.notna(a.exhibition_date)
+                else "month"
+                if pd.notna(a.known_month)
+                else "year",
+                exhibition_month=a.known_month,
                 optic_order=a.optic_order
                 if pd.notna(a.optic_order) and a.optic_order
                 else None,
@@ -272,6 +289,9 @@ def extend(s, prior, candidates):
                 raw_sha256=a.raw_sha256,
                 evidence_sha256=a.evidence_sha256,
                 census_id=a.census_id,
+                census_ids=getattr(a, "census_ids", None),
+                source_attribution=getattr(a, "attribution", None),
+                scan_legacy_license=getattr(a, "archive_legacy_license", None),
             )
         )
     for kind, target in CANONICAL.items():
@@ -291,6 +311,13 @@ def extend(s, prior, candidates):
                 # Reviewed primary evidence can establish a prior apparatus without dating first service.
                 if pd.isna(first) and not (
                     (a.source == "fr_merimee" and pd.notna(a.census_id))
+                    or (
+                        index.at[key, "country"] == "FR"
+                        and a.source in {"fr_enpc_optics", "fr_imprimerie_1861"}
+                        and a.evidence_sha256 in verified_replacements
+                        and pd.notna(a.prior_optic_basis)
+                        and pd.notna(a.census_id)
+                    )
                     or (
                         index.at[key, "country"] == "US"
                         and pd.notna(a.prior_optic_basis)
@@ -446,14 +473,17 @@ def assemble(s, registers, report):
     nrs_review = VALIDATION / "nrs_exhibitions.csv"
     batches["nrs"] = reviewed(s, pd.read_csv(nrs_review))
     report["nrs_review_sha256"] = sha(nrs_review)
-    from .official_batches import load, reference
+    from .official_batches import french_lists, load, reference
 
     report["reference_040_sha256"] = reference()
+    report["reference_055_sha256"] = reference("055")
+    batches["fr_optics"], verified = french_lists(report)
 
     for group in ["crownlights", "auslights", "usdates"]:
         batches[group] = load(group, report)
     items = pd.concat(batches.values(), ignore_index=True)
-    events = extend(s, prior, items)
+    events = extend(s, prior, items, verified_replacements=verified)
+    events["census_ids"] = events.census_ids.fillna(events.census_id)
     report.update(
         registry_review_sha256=sha(REVIEW),
         enpc_review_sha256=sha(SCANS),

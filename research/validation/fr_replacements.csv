@@ -1,0 +1,6 @@
+station_id,source_id,observed_period,raw_sha256,evidence_sha256,direct_check
+wd:Q1638606,ENPC02_OUV_8_6636_C389_1836:p26-27:131,1835-06-15,4dc06c04a78dd61aa9c06a00d437195d39915d741e07d3c6fe094ea7950b2b1e,72786e55ee7e5cfbe7d34a58e02ee02241a7e53253a5a8e6c0af52ac4202a7ae,"previous tower and 100 second eclipses replaced, new interval 30 seconds"
+wd:Q3378205,ENPC02_OUV_8_6636_C389_1836:p10:25,1835-12-01,4dc06c04a78dd61aa9c06a00d437195d39915d741e07d3c6fe094ea7950b2b1e,b06e42bed062f0571d17509c8c201a4f89aad450e1557cdcefd3a6c22ac36f91,"fixed lantern replaced, five flat wicks in 1829 table p5"
+wd:Q954613,ENPC02_OUV_8_6636_C389_1837:p35:195,1836-12-01,b08789ebeb2dccd27e298e0a26f7f9d8161cd935d18ea3e49b412716240d0a1b,625f05565c918b054f9a3099e7f0431347a5d729ae7c6ecb9f9ce0d72643a4aa,"new tower 100 m from previous tower, retrospective date"
+wd:Q3378477,ENPC02_OUV_8_6636_C389_1846:p19:39+40,1845-08,8c724448647475c47057fe5be3439b95c5ff48e4156c64d5a4b699b9f3b60111,41642db57ab132a04bb4c071f5a964b4ffe57157e2bfa15a66f046b87135a6bf,"both reflector systems replaced by lenses, month only, paired towers"
+wd:Q28374585,descriptionsomma00fran:p76:158,1856-08-01,fce52e88945dfb2b2ce7a2facb82c49bc2951ba2485e55d9f8f95a05b09faf28,8d4fb8e0aa3a7e465b95feea96e06c9331d35e377a0a13421b6f25b4f429f14c,"previous lamp replaced, checked first light in 1843 p36 and replacement in 1861 p76"
