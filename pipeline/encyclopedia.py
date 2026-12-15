@@ -171,7 +171,10 @@ def structures():
         ),
         "guarded": evaluate(hold, test, CORE),
     }
-    results["corroborated_rows"] = int(d.llm_agrees.sum())
+    known = d[list(CORE)].ne("unknown").any(axis=1)
+    results["agreements_including_abstentions"] = int(d.llm_agrees.sum())
+    results["mutual_abstentions"] = int((d.llm_agrees & ~known).sum())
+    results["corroborated_rows"] = int((d.llm_agrees & known).sum())
     vl = read("paired")
     sample = pd.read_csv(REVIEW / "paired.csv").set_index("sha1")
     if set(vl) != set(sample.index):
@@ -380,6 +383,19 @@ if __name__ == "__main__":
         for k in DETAIL:
             out[k] = out[k].where(out[k].eq(out.sha1.map(fine[k])), "unknown")
         out["basis"] = "agreement_only_visible_features"
+        out["has_adjudication"] = out[list(DETAIL)].ne("unknown").any(axis=1)
+        out["basis"] = out.basis.where(out.has_adjudication, "withheld")
+        write(
+            ASSETS / "detail_coverage.json",
+            dict(
+                heroes=len(out),
+                inferred=int(out.scored.sum()),
+                reviewed=int(out.reviewed_fine.sum()),
+                admitted=int(out.has_adjudication.sum()),
+                by_attribute=out[list(DETAIL)].ne("unknown").sum().to_dict(),
+                independent_test_of_final_adjudication=False,
+            ),
+        )
         out.to_parquet(ASSETS / "details.parquet", index=False)
         from .triage_audit import retrieval, evaluate_fine
 

@@ -1,6 +1,7 @@
 """Measurement of projected outlines. Never use apparent width as a survey measurement."""
 
 import json
+from pathlib import Path
 import cv2
 import numpy as np
 import pandas as pd
@@ -110,6 +111,35 @@ def observations():
             )
 
 
+def compare(data, folder=Path("research/validation")):
+    from .classify import measures
+
+    sample = pd.read_csv(folder / "outline_sample.csv")
+    reviews = pd.read_csv(folder / "outline_review.csv")
+    if (
+        len(sample) != 512
+        or not sample.sha1.is_unique
+        or set(sample.sha1) != set(reviews.sha1)
+        or not reviews.verdict.isin(
+            ["complete", "partial", "uncertain", "wrong", "missing"]
+        ).all()
+    ):
+        raise ValueError("Incomplete outline review")
+    # Validate the entire frozen sample even if a later category changes the primary image.
+    d = sample.merge(reviews, on="sha1", validate="1:1").merge(
+        data, on="sha1", validate="1:1"
+    )
+    if len(d) != len(sample) or d.job.eq("outline-01").any():
+        raise ValueError("Missing or reused outline pilot")
+    stats = measures(d.verdict.eq("complete"), d.auto_status.eq("screened"))
+    stats.update(
+        by_verdict=d.verdict.value_counts().to_dict(),
+        by_status=pd.crosstab(d.verdict, d.auto_status).to_dict(),
+        review_sha256=sha(folder / "outline_review.csv"),
+    )
+    return reviews.set_index("sha1").verdict, stats
+
+
 def build():
     refs = pd.read_parquet(OUT / "global/tower_observations.parquet")
     refs = (
@@ -124,6 +154,8 @@ def build():
         how="left",
     )
     data = pd.DataFrame(observations())
+    verdict, stats = compare(data)
+    data["review"] = data.sha1.map(verdict).fillna(data.review)
     t = t.merge(data, on="sha1", validate="1:1", how="left")
     if t.status.isna().any():
         raise ValueError(f"Missing {t.status.isna().sum()} silhouettes")
@@ -163,11 +195,14 @@ def build():
     code = "sha1 station_id qid Artist Credit Attribution LicenseShortName LicenseUrl UsageTerms descriptionurl url title record_id anchor_basis height_anchor_mm physical_width_known orthographic basis_note changes thumb_sha256 mask_sha256 job review status score quality height_px width_px apparent_ratio xy_height_units".split()
     t.to_parquet(ROOT / "diagnostics.parquet", index=False, compression="zstd")
     ok = t[t.status.eq("screened") & t.height_anchor_mm.gt(0)]
-    ok[code].to_parquet(ROOT / "outlines.parquet", index=False, compression="zstd")
+    publish = ok[ok.review.eq("complete")].copy()
+    publish[code].to_parquet(ROOT / "outlines.parquet", index=False, compression="zstd")
     report = dict(
         inputs=len(t),
         counts=t.status.value_counts().to_dict(),
         screened=len(ok),
+        admitted=len(publish),
+        holdout=stats,
         controls=checks,
         models=MODELS,
         prompt=PROMPT,
