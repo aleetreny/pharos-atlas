@@ -62,6 +62,66 @@ def tokens(s):
     return re.findall(r"[a-z0-9]+", re.sub(r"-\s+", "", s.lower()))
 
 
+def review_events(d, path=Path("research/validation/passage_review.csv")):
+    keys = ["volume", "pdf_page", "line", "sha256"]
+    flags = [
+        "scan_readable",
+        "single_stranding_verified",
+        "date_within_fy",
+        "event_time_verified",
+        "event_visibility_verified",
+        "overlap_within_38",
+    ]
+    categories = [
+        "event_light_category",
+        "event_visibility_category",
+        "location_basis",
+        "transcript_issue",
+    ]
+    selected = d.loc[d.review & d.visibility & d.light, keys]
+    annotations = pd.read_csv(path, usecols=keys + flags + categories)
+    if (
+        not annotations[flags].isin([0, 1]).all().all()
+        or annotations.isna().any().any()
+    ):
+        raise ValueError("Incomplete passage flags")
+    x = selected.merge(
+        annotations, on=keys, how="outer", validate="1:1", indicator=True
+    )
+    if not x.pop("_merge").eq("both").all() or len(x) != 38:
+        raise ValueError("Unmatched passage or changed transcript")
+    joint = (
+        x.scan_readable.eq(1)
+        & x.event_time_verified.eq(1)
+        & x.event_visibility_verified.eq(1)
+    )
+    single = (
+        joint
+        & x.single_stranding_verified.eq(1)
+        & x.date_within_fy.eq(1)
+        & x.overlap_within_38.eq(0)
+    )
+    x["explicit_stratum"] = (
+        single
+        & x.event_light_category.isin(["night_explicit", "daylight_explicit"])
+        & x.event_visibility_category.isin(["fog", "clear_confirmed"])
+    )
+    x["causal_eligible"] = False
+    x["review_source"] = "agent_visual_purposive"
+    strata = x.loc[x.explicit_stratum]
+    return x, dict(
+        sha256=sha(path),
+        rows=len(x),
+        time_visibility=int(joint.sum()),
+        single_in_period=int(single.sum()),
+        explicit=len(strata),
+        cells=pd.crosstab(
+            strata.event_light_category, strata.event_visibility_category
+        ).to_dict(),
+        issues=x.transcript_issue.value_counts().to_dict(),
+    )
+
+
 def compare():
     rows = []
     sources = dict(eligible())
@@ -126,7 +186,9 @@ def compare():
     if not rows:
         raise ValueError("No extracted text")
     d = pd.DataFrame(rows)
+    x, audit = review_events(d)
     OUTDIR.mkdir(exist_ok=True, parents=True)
+    x.to_parquet(OUTDIR / "review.parquet", index=False, compression="zstd")
     d.to_parquet(OUTDIR / "passages.parquet", index=False, compression="zstd")
     stats = dict(
         eligible_pages=len(sources),
@@ -135,6 +197,8 @@ def compare():
         lines=len(rows),
         supported=int(d.review.sum()),
         joint=int((d.review & d.visibility & d.light).sum()),
+        visual_review=audit,
+        review_sha256=sha(OUTDIR / "review.parquet"),
         causal_eligible=0,
         sha256=sha(OUTDIR / "passages.parquet"),
     )
