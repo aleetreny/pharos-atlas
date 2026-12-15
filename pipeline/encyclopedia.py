@@ -259,8 +259,24 @@ def index():
     ]
     ranked["development"] = ranked.sha1.isin(train.commons_sha1)
     ranked["license_complete"] = license_ok(ranked)
+    from .triage_audit import scores
+
+    joint, parameters = scores(raw)
+    parameters.update(
+        threshold=0.80,
+        category_threshold=0.90,
+        training_scores="grouped OOF",
+        test_file="fine_audit.json",
+    )
+    write(ASSETS / "joint_calibration.json", parameters)
+    joint.rename("joint_score").rename_axis("sha1").reset_index().to_parquet(
+        ASSETS / "joint_score.parquet", index=False
+    )
+    ranked["joint_score"] = ranked.sha1.map(joint)
+    if ranked.joint_score.isna().any():
+        raise ValueError("Unscored photo")
     ranked["candidate"] = (
-        ranked.p_exterior.ge(np.where(ranked.category_only, 0.9, 0.75))
+        ranked.joint_score.ge(np.where(ranked.category_only, 0.9, 0.80))
         & ranked.chromatic
         & ranked.license_complete
         & ~ranked.top.isin([2, 3, 4, 5, 6, 7, 9])
@@ -276,20 +292,25 @@ def index():
                 model["triage_test"] = measures(
                     pair.exterior_candidate, pair.p_exterior.ge(0.75)
                 )
-            ranked.loc[
-                ranked.sha1.isin(
-                    check.loc[
-                        check.exterior_candidate.eq(0) | check.visibly_monochrome.eq(1),
-                        "sha1",
-                    ]
-                ),
-                "candidate",
-            ] = False
+    review = pd.concat(
+        [
+            train.rename(columns={"commons_sha1": "sha1"}),
+            pd.read_csv(REVIEW / "photo_review.csv"),
+            pd.read_csv(REVIEW / "fine_review.csv"),
+        ]
+    )
+    if review.sha1.nunique() != 900:
+        raise ValueError("Review overlap")
+    ranked["reviewed"] = ranked.sha1.isin(review.sha1)
+    veto = review.loc[
+        review.exterior_candidate.eq(0) | review.visibly_monochrome.eq(1), "sha1"
+    ]
+    ranked.loc[ranked.sha1.isin(veto), "candidate"] = False
     ranked.to_parquet(ASSETS / "triage.parquet", index=False)
     picks = (
         ranked[ranked.candidate]
         .sort_values(
-            ["category_only", "p_exterior", "sha1"], ascending=[True, False, True]
+            ["category_only", "joint_score", "sha1"], ascending=[True, False, True]
         )
         .copy()
     )
@@ -353,5 +374,15 @@ if __name__ == "__main__":
                 raise ValueError(k)
             out[k] = x[k].values
         out["scored"] = x.material.notna().values
+        out.to_parquet(ASSETS / "detail_hypotheses.parquet", index=False)
+        fine = pd.read_csv(REVIEW / "fine_review.csv").set_index("sha1")
+        out["reviewed_fine"] = out.sha1.isin(fine.index)
+        for k in DETAIL:
+            out[k] = out[k].where(out[k].eq(out.sha1.map(fine[k])), "unknown")
+        out["basis"] = "agreement_only_visible_features"
         out.to_parquet(ASSETS / "details.parquet", index=False)
+        from .triage_audit import retrieval, evaluate_fine
+
+        evaluate_fine()
+        retrieval()
         print(out.scored.value_counts())
