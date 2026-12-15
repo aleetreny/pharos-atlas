@@ -1,0 +1,35 @@
+# Oleada 2 · Relieve, luz y visibilidad
+
+**Dictamen abierto.** Quedan validados el cálculo de las entradas admisibles y la integridad de los ficheros. Continúan sin acreditarse la cobertura completa, la actividad actual, el origen de cada cota y la visibilidad real en el mar. Ninguna salida debe usarse para navegación.
+
+## Recuento con denominador fijo
+
+La referencia contiene 15.329 grupos de estación, de los que 14.971 tienen coordenadas. Las dos capas se excluyen por estación. Sumar señales o polígonos sobreestimaría la cobertura.
+
+| Medida | NGA y USCG | Geometría suplementaria de Wikidata |
+|---|---:|---:|
+| Candidatas de entrada | 11.088 | 3.745 |
+| Enviadas a CUDA y con respuesta | 9.011 | 3.745 |
+| Mallas sin celdas desconocidas | 8.433 | 2.893 |
+| Estaciones con malla | 8.403 | 2.893 |
+| Muestras radiales | 6.693.817.483 | 2.080.203.120 |
+| Estaciones con área visible o línea de vista | 8.398 | 2.880 |
+| Geometrías con sombra | 8.359 | 2.874 |
+| Geometrías de todos los tipos | 41.408 | 12.513 |
+| Lotes con vectores / recibos | 282 / 282 | 110 / 118 |
+| Tiempo de trazado mediano / p95 en ms | 9,03 / 17,93 | 8,02 / 14,41 |
+| Máximo error relativo de área | 0,1911 % | 0,1764 % |
+
+1. De las 11.088 señales se excluyen antes del cálculo 2.077. Incluyen 1.272 casos de posible ayuda no costera o direccional, 168 alturas y 116 alcances ausentes o sospechosos. El resto se detalla en `world/report.json`. El filtro es deliberadamente conservador y también puede excluir torres en muelles y espigones.
+2. De las 9.011 solicitadas, 544 no superan la cota local del DSM y 34 tienen sector irresuelto. Hay cinco mallas sin área iluminada. El conflicto con el DSM puede deberse al propio edificio, a un datum distinto o a una coordenada inexacta. No se eleva la lámpara para conseguir un polígono.
+3. Para 3.745 estaciones distintas sin malla, hay una altura focal P2923 utilizable. 840 presentan conflicto de cotas y 12 carecen de GLO-30 sobre tierra. Las 2.893 restantes incluyen 111 con una declaración P576. Son experimentos de línea de vista a cota declarada. Hay 2.258 con alcance P2929 y 2.253 con alguna geometría potencial en cada escenario. El color y los sectores quedan desconocidos. Ocho lotes conservan únicamente recibo y atribución porque carecen de superficies.
+4. La unión deja 11.296 estaciones con geometría radial calculada y 4.033 sin ella. La capa hidrográfica por sí sola representa 8.403/15.329. Se conservan `light_id`, `station_id`, razón de exclusión y trabajo de cálculo.
+
+## Contrastes y falsación
+
+- En 100 luces del [piloto](../optics.md), los mismos mosaicos y 81.638.004 celdas, la L4 y la CPU coinciden en todas las categorías. Arranque en frío de 406,33 ms, media 15,23 y p95 20,21 ms por luz. Recibo en `data/processed/cuda/cuda-02.json`. El coste óptico total conciliado es 0,795883 USD, incluidos pilotos e intento fallido. El tiempo del kernel no incluye descargas, preparación ni vectorización.
+- Se utilizaron 4.138 teselas únicas de [Copernicus GLO-30](https://doi.org/10.5270/ESA-c5d3d65). No hay discrepancias entre metadatos de teselas compartidas. Los 720 azimuts de base más límites exactos y el paso radial de 30 m no equivalen a resolución transversal constante. A 15 M hay unos 242 m entre rayos. La superficie a cota cero aproxima agua y puede incluir otras superficies. Observador a 5 m, radio efectivo con k = 0,13 y curvatura esférica sobre trayectorias WGS84. Las sombras geométricas se calculan antes del recorte por sector y fotometría.
+- De las 8.433 mallas principales, 5.374 suponen emisión a 360° por falta de límites interpretables y 3.059 contienen arcos publicados. [Control ODbL](../../pipeline/sector_check.py) por código de Almirantazgo y distancia máxima de 200 m. Una carece de código, 1.511 sin pareja, ocho ambiguas y 43 incompatibles. En 1.496 parejas se compara color y presencia en 7.200 direcciones sobre la unión iluminada. El acuerdo medio es 93,93 %, con 934 coincidencias completas y 24,17 % al girar el control 180°. En 1.018 fichas que mencionan NGA es 94,67 % y en las 478 restantes 92,37 %. La falta de mención tampoco garantiza independencia. Los desacuerdos quedan en `odbl/sector_agreement.parquet`. Nada se transfiere al núcleo.
+- La inversión nocturna de Allard usa 0,2 microlux y alcance nominal a visibilidad meteorológica de 10 M. Hay 3.323 alcances de color y 7.716 de fila. No se dispone de picos medidos junto a la duración del destello para justificar una segunda corrección Blondel-Rey. El laboratorio permite evaluar el caso rectangular por separado. En 20, 5 y 1 M se obtienen áreas para 8.428, 8.428 y 8.426 señales respectivamente. No hay inversiones del orden de áreas por color y luz.
+- [Validación de fragmentos](../../pipeline/atlas_optics.py) a partir de peticiones, mallas, lotes y SHA-256. Se exigen identificadores únicos, conteo de rasgos por malla, control de integridad en PMTiles y error de área máximo de 0,2 % en geometría de referencia. La capa de visualización cuantiza y en algunos lotes ajusta precisión para evitar anillos inválidos. La referencia para medir es GeoParquet. No se midieron FPS ni se construyó interfaz.
+- [NOAA GSOD](https://www.ncei.noaa.gov/data/global-summary-of-the-day/archive/) de 2015 a 2024 aporta 4.349 estaciones meteorológicas con al menos ocho años válidos. Hay observador a 10 km de 2.541 estaciones de faro, a 25 km de 6.566 y a 50 km de 10.640. La media diaria terrestre oculta cambios horarios. Ausencia de bandera de niebla puede indicar falta de reporte. Se mantiene por separado con las restricciones de origen. El oleaje se evalúa en la [capa costera](../coast.md). Ni la climatología moderna ni el terreno actual se imputan al siglo XIX.

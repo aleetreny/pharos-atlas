@@ -14,6 +14,12 @@ def check_files(info, folder):
     for name, digest in info["sha256"].items():
         if sha(folder / name) != digest:
             raise ValueError(folder / name)
+    if info["report"]["features"] == 0:
+        if set(info["sha256"]) != {"NOTICE.txt"} or any(
+            d.get("features", 0) for d in info["ids"].values()
+        ):
+            raise ValueError("Incomplete empty receipt")
+        return pd.DataFrame(columns=["light_id", "kind"])
     if (
         not {"views.parquet", "views.fgb", "views.pmtiles", "NOTICE.txt"}
         <= info["sha256"].keys()
@@ -161,6 +167,10 @@ def build(complete, potential=False):
         if batch.parent.name not in frozen:
             records = json.loads((batch.parent / "input.json").read_bytes())
             frozen[batch.parent.name] = {r["light_id"]: r for r in records}
+        if set(manifest["ids"]) != {
+            r["light_id"] for r in raw["rows"] if "error" not in r
+        }:
+            raise ValueError("Grid/receipt mismatch")
         index = check_files(manifest, folder)
         kinds = (
             {"potential", "line_of_sight", "shadow"}
@@ -171,7 +181,8 @@ def build(complete, potential=False):
             raise ValueError("Incompatible layer")
         ident = str(folder.relative_to(OUT))
         index["shard"] = ident
-        layers.append(index)
+        if len(index):
+            layers.append(index)
         shards += 1
         for file, meta in raw["files"].items():
             if files.setdefault(file, meta) != meta:
@@ -267,6 +278,7 @@ def build(complete, potential=False):
         sectors=len(a),
         samples=int(final.samples.sum()),
         shards=shards,
+        vector_shards=len(layers),
         features=len(f),
         max_area_relative_error=float((f.geodesic_km2 / f.cell_km2 - 1).abs().max()),
         ground_tiles=sum(k.endswith(".tif") for k in files),
@@ -281,6 +293,12 @@ def build(complete, potential=False):
         colour_methods=spectral.method.value_counts().to_dict(),
         sector_flags=final.loc[good, "sectors"].value_counts().to_dict(),
     )
+    if potential:
+        final["status"] = final.status.replace(
+            {"visible": "line_of_sight", "no_visible_footprint": "no_line_of_sight"}
+        )
+        rep["status"] = final.status.value_counts().to_dict()
+        rep["line_of_sight_stations"] = rep.pop("visible_stations")
     for t, name in [
         (a, "sectors"),
         (spectral, "photometry"),

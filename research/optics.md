@@ -121,3 +121,7 @@ Directorio principal `data/processed/optics/pilot/batch-00000/`, 27.894.686 byte
 | `SHA256SUMS` | `d260003b04feee12dd8d1e55ef9aacefc5e38091c60f5b18a85f257a887598a2` |
 | `pilot/verification.json` | `4714b6c6fd820abfe04378b67b4b32c079e6a95d81c359c6b7247d6ca657a631` |
 | Longships, matriz de referencia | `f45cf7eae8e3154e08cb11dea5be55d684b650b8d97f82a9186869670d8113b0` |
+
+## Ejecución posterior al piloto inicial
+
+La comprobación en una GPU L4 y la exportación internacional concluyeron después de esta prueba en CPU. Se conserva el relato del piloto para reproducir la secuencia de decisiones. Las métricas vigentes y las limitaciones del cálculo mundial figuran en la [auditoría de la oleada 2](audits/AUDIT_WAVE_2.md).
