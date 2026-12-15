@@ -22,7 +22,16 @@ clock: phrase containing the clock time of that same casualty, not prior course 
 place: specific geographic name of the actual casualty site or bearing and distance from it, not a port of departure.
 weather: explicit fog, haze, thick or clear visibility at that time, not wind or sea state.
 light: explicit night, darkness or daylight at the incident, never just a clock time.
-Use null for a field that cannot be tied to this incident. No commentary."""
+Use JSON null inside the object for fields that cannot be tied to the incident. No commentary.
+
+Example OCR: The sloop left Liverpool at 7 a.m. After the fog lifted she took the ground at 9.15 p.m. on Stag Bank in clear weather.
+Example output:
+{"impact":"she took the ground","clock":"9.15 p.m.","place":"on Stag Bank","weather":"in clear weather","light":null}
+Example OCR: On a dark night she struck a rock. The tide was high at 6 a.m.
+Example output:
+{"impact":"she struck a rock","clock":null,"place":null,"weather":null,"light":"dark night"}
+Always return all five keys in this order."""
+PREFIX = '{"impact":'
 
 
 def texts():
@@ -71,11 +80,17 @@ def extract(task):
                 tok.apply_chat_template(
                     [
                         {"role": "system", "content": task["prompt"]},
-                        {"role": "user", "content": text},
+                        {
+                            "role": "user",
+                            "content": "OCR narrative:\n"
+                            + text
+                            + "\nEnd OCR. Give the literal evidence as the five-field JSON object.",
+                        },
                     ],
                     tokenize=False,
                     add_generation_prompt=True,
                 )
+                + task["prefix"]
                 for _, text in batch
             ]
             inp = tok(chats, padding=True, return_tensors="pt").to("cuda")
@@ -91,7 +106,7 @@ def extract(task):
             for (k, _), response in zip(
                 batch, tok.batch_decode(seq[:, n:], skip_special_tokens=True)
             ):
-                outputs[k] = response
+                outputs[k] = task["prefix"] + response
             print(len(outputs), n, round(time.monotonic() - start), flush=True)
     return dict(
         items=outputs,
@@ -146,10 +161,11 @@ def launch(name, pilot):
     all_text = texts()
     first = {k for k in all_text if int(k.split("#")[1]) in PILOT}
     if not pilot:
-        previous = json.loads((ROOT / "judgments-01.json").read_bytes())
+        previous = json.loads((ROOT / "judgments-02.json").read_bytes())
         if (
             previous["model"] != list(MODEL)
             or previous["prompt"] != PROMPT
+            or previous["prefix"] != PREFIX
             or set(previous["items"]) != first
         ):
             raise ValueError("Incompatible pilot")
@@ -158,7 +174,7 @@ def launch(name, pilot):
         name,
         "ocr",
         extract,
-        dict(items=cases, model=MODEL, prompt=PROMPT),
+        dict(items=cases, model=MODEL, prompt=PROMPT, prefix=PREFIX),
         packages=PACKAGES,
         gpu="L40S",
         timeout=770 if pilot else 2100,
@@ -167,6 +183,7 @@ def launch(name, pilot):
     result.update(
         model=MODEL,
         prompt=PROMPT,
+        prefix=PREFIX,
         inputs={k: digest(t) for k, t in cases.items()},
         pilot=pilot,
     )
