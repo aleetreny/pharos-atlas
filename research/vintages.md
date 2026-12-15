@@ -1,6 +1,8 @@
 # Auditoría de Vigencia, Nuevos Catálogos Hidrográficos Oficiales 2026 y Contraste por `light_id` (`pipeline/vintages/`)
 
-**Fecha de ejecución verificada:** 15 de diciembre de 2026  
+**Corrección de la auditoría de integración.** Las categorías y los recuentos de este informe son los de la extracción inicial. En el [estándar S-57](https://iho.int/uploads/user/Services%20and%20Standards/HSSC/HSSC14/S-57%20Appendix%20B.1%20Annex%20A_Ed%204.3.0_Final.pdf#page=115), FUNCTN 33 identifica un soporte de luz. De los 517 soportes franceses, 259 tienen también CATLMK 17, torre. Las cuatro extinciones son posibles coincidencias ópticas pendientes de identificar. Para consultas utiliza `global/vintage.parquet` y los tipos corregidos en `global/registers.parquet`. La capa hidrográfica usa filtros adicionales de [sector, altura y vigencia](../pipeline/hydro.py).
+
+**Fecha de ejecución verificada:** 15 de diciembre de 2026
 **Alcance:** (1) Búsqueda respetuosa de ediciones oficiales más recientes de NGA List of Lights / Marlin Android & iOS / USCG NAVCEN / registros hidrográficos nacionales abiertos sin repetir intentos fallidos ni consultar Wikimedia/OSM/Wikidata/`artwaste.land`; (2) ingestión completa y verificada por SHA-256 de **3 catálogos hidrográficos oficiales 2026 inéditos** (**Francia SHOM**, **Finlandia Väylävirasto**, **Países Bajos Rijkswaterstaat**) con **12.197 estaciones iluminadas y 8.248 sectores angulares estructurados** bajo licencias permisivas; y (3) contraste masivo 1:1 por `light_id` de las **11.088** luces de `data/processed/global/lights.parquet` frente al universo coordinado de **39.342 registros nacionales (19 fuentes)** preservando estricta separación de licencias y sin inferir identidad ni vigencia por mera cercanía.
 
 ---

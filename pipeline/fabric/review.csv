@@ -1,0 +1,42 @@
+station_id,record_id,attribute,expected,inspection
+wd:Q2508238,lightListD05_1:149,material,brick,Torre de ladrillo. El granito se menciona en las esquinas de la base.
+wd:Q2508238,NPS94-284-1,style,absent,Victorian corresponde a los alojamientos del farero.
+wd:Q2508238,NPS94-284-1,material,held/component_not_isolated,Tres componentes en el bloque de la torre sin función inequívoca.
+wd:Q2508238,Q109235124:P186:Q13085,material,held/item_without_tower_qualifiers,La entidad del episodio anterior no presta su material a la representativa.
+wd:Q5419772,lightListD01_7:222,material,stone,El adjetivo granite modifica la vivienda. Stone modifica la torre.
+wd:Q4286384,lightListD05_1:148,material,brick,Bodie Island. Ignorar basamento y herrajes.
+wd:Q2333708,lightListD01_2:534,material,brick,La caliza se limita a la base.
+wd:Q7403052,lightListD01_7:934,material,absent,Sakonnet. Solo hay granito en la base.
+wd:Q7984944,lightListD01_4:292,material,absent,Edificio de madera sin descripción del cuerpo de la torre.
+wd:Q7208097,lightListD05_6:179,material,absent,La descripción de ladrillo es de una vivienda.
+wd:Q7162651,lightListD01_7:249,material,absent,Torre sobre vivienda de granito.
+wd:Q28374648,lightListD11_2:531,material,absent,Linterna sobre edificio de ladrillo.
+uscg:3-31685,lightListD07_1:404,material,absent,Stone-colored describe un color.
+wd:Q4286379,uscg_wb:NC:cape_lookout_light,material,brick,Cape Lookout. Madera y piedra figuran en Foundation Materials.
+wd:Q4286379,NPS94-285-1,material,brick,Campo de construcción de la torre.
+wd:Q4286379,lightListD05_1:130,material,brick,Tercera mención del mismo material en Cape Lookout.
+wd:Q4734801,uscg_wb:MI:alpena_light,material,cast_iron,Hierro fundido explícito en Construction Materials.
+wd:Q4734801,lightListD09_3:605,structural_system,open_framework,El armazón lo da el texto. No determina el metal.
+wd:Q5288124,NPS94-352-1,material,reinforced_concrete,El edificio de señal de niebla dice concrete. La torre dice reinforced concrete.
+wd:Q5288124,lightListD13_1:535,material,concrete,NAVCEN aporta solo el término general.
+wd:Q2268547,NPS94-27-2,style,art_deco,Markings de la torre de Cape Hinchinbrook.
+wd:Q3538980,NPS94-30-2,style,art_deco,Mary Island. El campo de la torre especifica Art Deco.
+wd:Q3560917,NPS94-30-3,style,art_deco,Point Retreat. Without lantern continúa en la línea inferior.
+wd:Q5946880,NPS94-291-1,style,art_moderne,Huron Harbor lo denomina Art Moderne.
+wd:Q7208023,NPS94-42-3,style,absent,Point Fermin. Hay torre posterior y la anterior ya no estaba operativa.
+wd:Q7881779,lightListD13_3:225,material,held/check_mixed_field,Umpqua River. La lista dice concrete.
+wd:Q7881779,uscg_wb:OR:umpqua_river_light,material,held/check_mixed_field,Umpqua River. La ficha dice BRICK/STUCCOED con torre adosada.
+nga:111-10004,nga:18721,material,steel,La torre es de acero. El hormigón corresponde a los pilotes.
+nga:111-10004,nga:18721,structural_system,open_framework,Framework modifica tower.
+nga:111-628,nga:1230,material,fibreglass,La base truncada es de hormigón.
+nga:111-9712,nga:18156,material,steel,La fibra de vidrio corresponde a la caseta.
+nga:112-26576,nga:40699,material,absent,Se citan dos torres diferentes de madera y de metal.
+wd:Q11259327,nga:24154,material,absent,Wooden modifica house. La torre es baja.
+nga:110-16852,nga:30418,structural_system,masonry,La fábrica no distingue ladrillo o piedra.
+nga:110-16852,nga:30418,material,absent,No hay material especificado.
+nga:110-1000,nga:1956,structural_system,held/nga_delete_or_removal_flag,El dato existe pero la ficha lleva bandera Y.
+wd:Q2377829,MERIMEE_PA33000113,material,brick,Hourtin. La piedra es del zócalo y el hormigón de una plataforma.
+wd:Q3378425,MERIMEE_PA17000092,style,classical,Saint-Georges-de-Didonne. La arquitectura de la torre se especifica en Historique.
+nga:110-2212,MERIMEE_PA97500011,material,metal,Cap Blanc. La torre metálica está recubierta por una camisa de hormigón.
+wd:Q7536044,KYST_25,material,cast_iron,Støpejernstårn en underbygg_type.
+nga:110-809.5,CCG_arc_695,structural_system,open_framework,Tripod skeleton tower sin deducir material a partir de la forma.
