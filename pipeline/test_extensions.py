@@ -12,6 +12,18 @@ from .escarpments import find_edge, bearing_estimate
 
 
 class Tests(unittest.TestCase):
+    def test_retrospective_totals(self):
+        from .annual import bookkeeping
+
+        table = pd.read_csv("research/validation/statab155.csv")
+        rows, gap = bookkeeping(table)
+        self.assertEqual(gap.loc[1883, "lost"], 100)
+        self.assertEqual(gap.ne(0).sum().sum(), 1)
+        self.assertEqual(rows.horizontal_difference.ne(0).sum(), 1)
+        self.assertFalse(rows.eligible_for_causal_inference.any())
+        with self.assertRaises(ValueError):
+            bookkeeping(table.iloc[:-1])
+
     def test_neighbourhood(self):
         from .contextual import neighbourhood
 

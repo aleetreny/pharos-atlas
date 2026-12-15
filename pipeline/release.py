@@ -121,6 +121,15 @@ SIDE = {
     ],
     "profiles": ["profiles/outlines.parquet", "profiles/report.json"],
     "experimental": ["hybrid/detail_hypotheses.parquet"],
+    "annual": [
+        "research_only/annual/" + n
+        for n in (
+            "statab155.parquet",
+            "comparison.parquet",
+            "components_minus_summary.parquet",
+            "report.json",
+        )
+    ],
     "monthly_review": [
         "research_only/monthly_review/" + n
         for n in (
@@ -604,6 +613,14 @@ def check_extensions(root):
     def data(name):
         return pd.read_parquet(side / (name + ".parquet"))
 
+    annual = receipt("annual")
+    if (
+        annual["causal_eligible"]
+        or data("annual/statab155").eligible_for_causal_inference.any()
+        or any(sha(Path(p)) != h for p, h in annual["inputs"].items())
+        or any(sha(side / "annual" / p) != h for p, h in annual["assets"].items())
+    ):
+        raise ValueError("Stale retrospective totals")
     context = json.loads((side / "transfer/contextual.json").read_bytes())
     if (
         context["gate"] != "research_only"
