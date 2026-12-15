@@ -52,9 +52,9 @@ La admisión original acierta 228 positivos, omite seis y admite tres negativos 
 
 ## Señales
 
-De 70.021 filas con señal, 1.459 son RACON y 254 carecen de característica óptica. En las 68.308 restantes hay 68.218 reconocidas (99,87 %) y 67.228 con reproducción determinista (98,42 %). Se informan 518 conflictos y 472 casos con tiempos insuficientes, además de 89 expresiones desconocidas y una inválida.
+De 70.022 filas con señal, 1.459 son RACON y 255 carecen de característica óptica. En las 68.308 restantes hay 68.218 reconocidas (99,87 %) y 67.228 con reproducción determinista (98,42 %). Se informan 518 conflictos y 472 casos con tiempos insuficientes, además de 89 expresiones desconocidas y una inválida.
 
-De las reproducibles hay 15.076 con fases publicadas, 217 con repetición explícita inferida de la suma, 6.215 fijas, 4.710 isofases, 34.161 con anchuras ilustrativas y 6.849 con periodo supuesto. Las dos últimas categorías no prueban la duración real. El audio tiene 539 patrones publicados, 118 conflictos y 1.147 casos sin patrón verificable. RACON es radio y queda fuera del audio.
+De las reproducibles hay 15.076 con fases publicadas, 217 con repetición explícita inferida de la suma, 6.215 fijas, 4.710 isofases, 34.161 con anchuras ilustrativas y 6.849 con periodo supuesto. Las dos últimas categorías no prueban la duración real. El audio tiene 757 patrones publicados, 89 conflictos y 960 casos sin patrón verificable. RACON es radio y queda fuera del audio.
 
 Un [segundo extracto NGA](https://artwaste.land/data/navigation-lights/) de Artificial Wasteland con 40.559 filas dio 39.464 coincidencias por clave, posición dentro de 100 m y primera línea idéntica. Entre ellas concuerdan 31.479/31.480 periodos impresos y 39.463/39.463 conjuntos de colores normalizados. Se contrasta la interpretación del texto compartido. No es una medición física ni una comprobación de vigencia. Véanse `research_only/nga_comparison.*`.
 
@@ -88,22 +88,22 @@ En el corte 0.5.2 quedan **15.060** unidades de recuento, **14.744** con posici�
 
 Se retienen 22 conflictos de identidad. Fastnet CIL_78 queda sin asignación preferente y la boya próxima a Howth pierde la confirmación de actividad. Se retiran las 68 fechas heredadas de Mérimée y se conservan los 99 registros originales de datación, 17 de ellos con varios años. La fecha de un edificio no identifica automáticamente la torre vigente.
 
-La [revisión por episodio](../episodes.md) aplica el [control de créditos](../validation/uscg_claim_rights.csv) a los 42 registros federales iniciales. Permanecen 16. Se retiran 26 de la Guardia Costera y cuatro evidencias de materiales. La fecha de Raspberry Island se recupera por la vía del NPS. De las 18 reformas ópticas estadounidenses nuevas, nueve permiten fechar una conversión Fresnel. Las pruebas separan las reformas de emplazamientos anteriores, las intervenciones simultáneas y la mera mención del orden óptico. El [control de las 50 fichas japonesas](../japan.md) aporta doce encendidos y detecta tres luces anteriores a la fecha impresa. La cronología de los 219 testimonios se vincula a documento o extracto y evidencia por SHA-256. No se ha validado por lectura humana.
+La [revisión por episodio](../episodes.md) aplica el [control de créditos](../validation/uscg_claim_rights.csv) a los 42 registros federales iniciales. Permanecen 16. Se retiran 26 de la Guardia Costera y cuatro evidencias de materiales. La fecha de Raspberry Island se recupera por la vía del NPS. De las 18 reformas ópticas estadounidenses nuevas, nueve permiten fechar una conversión Fresnel. Las pruebas separan las reformas de emplazamientos anteriores, las intervenciones simultáneas y la mera mención del orden óptico. El [control de las 50 fichas japonesas](../japan.md) aporta doce encendidos y detecta tres luces anteriores a la fecha impresa. La cronología de los 251 testimonios se vincula a documento o extracto y evidencia por SHA-256. No se ha validado por lectura humana.
 
 | País o territorio | Primer encendido | Comparables P571 | Mismo año | P571 posterior en más de un año | P571 anterior en más de un año |
 |---|---:|---:|---:|---:|---:|
 | AU | 15 | 12 | 12 | 0 | 0 |
 | CA | 7 | 5 | 0 | 3 | 0 |
-| FR | 45 | 29 | 16 | 1 | 10 |
+| FR | 72 | 38 | 21 | 3 | 11 |
 | GB | 32 | 31 | 29 | 0 | 2 |
 | IM | 2 | 2 | 2 | 0 | 0 |
 | JP | 12 | 10 | 10 | 0 | 0 |
 | NZ | 28 | 22 | 17 | 2 | 1 |
 | TW | 3 | 2 | 1 | 0 | 0 |
 | US | 40 | 34 | 27 | 1 | 2 |
-| Total | 184 | 147 | 114 | 7 | 15 |
+| Total | 211 | 156 | 119 | 9 | 16 |
 
-Hay **184** encendidos, de los que 79 tienen precisión de día, **199** fechas de torre y **13** conversiones Fresnel. El contraste independiente de P571 encuentra discrepancias en 33 de 147 pares (22,45 %), 22 por encima de un año en valor absoluto. Uno de los siete desfases posteriores mayores de un año coincide con una torre posterior dentro de ±1 año. La selección por legibilidad y disponibilidad de fuentes impide trasladar la tasa al inventario completo. Los 27 extractos indexados de los anuarios neozelandeses llevan un aviso de comprobación pendiente. Ninguna cronología se admite automáticamente para inferencia.
+Hay **211** encendidos, de los que 106 tienen precisión de día, **199** fechas de torre y **18** conversiones Fresnel. El contraste independiente de P571 encuentra discrepancias en 37 de 156 pares (23,72 %), 25 por encima de un año en valor absoluto. Uno de los nueve desfases posteriores mayores de un año coincide con una torre posterior dentro de ±1 año. La selección por legibilidad y disponibilidad de fuentes impide trasladar la tasa al inventario completo. Los 27 extractos indexados de los anuarios neozelandeses llevan un aviso de comprobación pendiente. Ninguna cronología se admite automáticamente para inferencia.
 
 Cada una de las 11.088 señales principales conserva la relación con todas las filas de la misma ayuda, 12.322 en total. Las 1.234 secundarias comprenden 422 luces, 770 RACON, 22 de tipo desconocido y 20 sin compilar. Coinciden las coordenadas y no hay conflictos de código en ese conjunto. La luz roja de Eddystone tiene su propio sector de 110° a 133° y 8 millas de alcance.
 

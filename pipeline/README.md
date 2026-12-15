@@ -32,8 +32,12 @@ Con todas las inferencias disponibles y las lecturas de referencia en `research/
 "$P" -m pipeline.visual_regions &&
 "$P" -m pipeline.silhouettes &&
 "$P" -m pipeline.media_coverage &&
+"$P" -m pipeline.projection &&
+"$P" -m pipeline.role_holdout &&
+"$P" -c 'from pipeline.estonia import audit; audit()' &&
 "$P" -m pipeline.release &&
 "$P" -m pipeline.contract &&
+"$P" -m pipeline.blind_score &&
 "$P" -m pipeline.checks
 ```
 
@@ -87,3 +91,9 @@ Para el índice de [investigaciones](../research/judgments.md) ejecutar `"$P" -m
 Los trabajos remotos se lanzan desde su propio módulo como `__main__` con `MODAL_PROFILE=alejandrotreny100`, el cliente Modal 1.6.3 separado en `_local/modal` y un identificador de trabajo nuevo. [El lanzador](accelerator.py) comprueba la reserva antes de ejecutar y registra el cierre incluso si falla el cálculo. [El libro](MODAL_BUDGET_LEDGER.md) incluye también los intentos fallidos. Se conserva la reserva completa hasta que aparezca el coste bruto en la facturación. Para conciliar los cargos existentes sin lanzar inferencia se usa `"$P" -m pipeline.budget` con el CLI de Modal en el PATH. Repetir una ejecución pagada añade un cargo. Los trabajos cerrados no se vuelven a enviar durante la verificación local.
 
 Los impresos franceses requieren la referencia congelada en `data/processed/reference_055/global/` de [0.5.5](../research/validation/reference_055.json). Regenerar los hechos con `"$P" -m pipeline.fr_optics.build` desde las copias locales o añadir `--fetch` para recuperar las ausentes. La [revisión](../research/fr_optics.md) incluye una segunda comprobación de los cambios de sistema. La proyección vuelve a comprobar los escaneos y sus huellas.
+
+## Insumos del cierre 0.5.6
+
+La [galería](../research/validation/gallery.md) usa las inferencias ya guardadas de `enc-13`, `detail-14` y `outline-10`. La cohorte 056 está completa. La selección complementaria se conserva únicamente para comprobar el universo inicial. Sus descargas parciales están fuera de `commons/thumbs`, de los modelos y del paquete. Para repetir los controles se usa la caché cerrada, sin ampliar la galería.
+
+La reconstrucción de `separate/flan` requiere el paquete ya calculado en `data/processed/census_optics/bundle/`, sus huellas y las mallas locales de `grids/`. La orden de generación original fue `"$P" -m pipeline.census_optics --fetch`. Con las 45 teselas y los índices en caché basta `"$P" -m pipeline.census_optics` si es preciso recuperarlo. El empaquetador verifica la edición de F-LAN, el diccionario y la correspondencia por año. Reconstruye las comprobaciones de posición solo en la rama SHOM. Véase [el alcance de las geometrías](../research/census_optics.md).
