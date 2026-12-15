@@ -1,0 +1,79 @@
+# Oleada 4 · Siniestros, identificación causal y cambio costero
+
+**Dictamen abierto.** El lector combinado supera por un subtotal el corte del 95 % en una familia concreta de tablas frente al consenso. La exigencia conjunta de luz, tiempo, lugar y cobertura sigue incumplida. Ninguno de los tres modelos históricos tiene un bloque elegible. Las mediciones de costa permiten seleccionar lugares para inspección. El contraste con tasas históricas de Estados Unidos desaconseja interpretar el recuento como índice calibrado de erosión.
+
+## Control de los archivos
+
+El [inventario corregido](../archives.md) conserva 47 volúmenes y marca la repetición del ejercicio 1884. Se indexaron 13.086 páginas y 5.558 candidatas tabulares. La ejecución desde caché deja trazas en `archives/manifests/pipeline_run_summary.json`. Se retiraron asignaciones erróneas de ejercicio, estado y hemisferio, referencias de distrito tratadas como lugares y causas añadidas por defecto. El informe de 1901 no sirve como observación de 1852. Las series anuales son discontinuas.
+
+- El corpus de trabajo contiene 10.379 filas de 14 volúmenes. Hay 3.929 posiciones tentativas, 19 impresas y 3.910 de nomenclátor. Ninguna de las 19 incluye el régimen de luz. Las 585 coincidencias léxicas de varada, fecha y luz exigen comprobar que la hora pertenece al siniestro. La búsqueda de duplicados en 7.507 textos comparables señala nueve pares internos y ninguno entre volúmenes tras las correcciones. Las ausencias de registro no son ceros observados.
+- Qwen2.5-VL-7B procesó 976 imágenes de 808 páginas distintas procedentes de 48 PDF, incluidos suplementos y recortes de las mismas páginas. Hubo 54 finales por límite de tokens y 61 posibles truncamientos. El control heterogéneo de OCR previo dio 1.651 igualdades aritméticas en 3.059 intentos. No se puede aplicar la precisión del lector mensual a todas las páginas.
+- Para el plan español de 1847 publicado en 1858 y su material complementario se examinaron 276 páginas. Se separaron ocho reversos vacíos con salida espuria y se retuvieron 257 páginas para localización, con 923 coincidencias. Las 20 observaciones comprobadas y cinco fichas de torre de `transcripts/` distinguen lo proyectado de lo construido.
+- [Lectura de pliegos](../../pipeline/spreads.py) del Almirantazgo de 1888 y de la aduana china de 1881. Se hicieron 234 lecturas de 156 páginas con cortes documentales de diciembre de 1887 y de 1880. El número impreso y la unicidad a ambos lados permiten 894 pares, 832 recuperados también en la lectura completa y 122 vínculos de estación candidatos. En las 42 líneas de reserva se enlazaron 26. Hubo 25 aciertos de altura focal, 25 de altura de torre y 25 de secuencia de años. El denominador para recuperación es 42. Una lista de años no identifica por sí sola la primera luz.
+
+### Subtotales y lectura doble del USLSS
+
+Los [controles espaciales](../cells.md) separan columnas antes de leer glifos. En el piloto, 105 de 110 sumas de los meses reproducen el subtotal impreso de referencia, frente a 38 de 110 con Qwen. El piloto sirvió para ajustar el método. El [corpus ampliado](../monthly_corpus.md) cubre 50 tablas de diez ejercicios, 6.128 posiciones y 470 subtotales. Se comprobaron visualmente 150 comparaciones con resúmenes anuales. Falta una serie continua de 29 ejercicios entre 1876 y 1914.
+
+En la reserva de 30 páginas, la lectura inicial congelada alcanzó 255/270 (94,44 %) frente a la primera anotación. Después se congeló el [lector complementario](../../pipeline/glyphs.py) en `81c1bdb`. Se confrontaron dos revisiones por agentes de IA. De 43 posiciones a resolver quedaron 17 sin adjudicación. Las páginas ya habían participado en la evaluación inicial. La segunda iteración constituye una comprobación retrospectiva sobre esas páginas, sin validación humana ni nueva reserva intacta.
+
+| Prueba en 30 páginas | Subtotales | Celdas | Páginas exactas |
+|---|---:|---:|---:|
+| Lector combinado y primera lectura | 258/270 | 3.512/3.527 | 20/30 |
+| Lector combinado y segunda lectura | 256/270 | 3.511/3.527 | 18/30 |
+| Lector combinado y consenso | 257/270 | 3.511/3.526 | 19/30 |
+
+[Regla de fusión](../../pipeline/monthly_audit.py). Solo cambian seis posiciones. El control interno del resultado combinado da 255/270. En el corpus entero, incluido el desarrollo, 447/470 coinciden con el subtotal de referencia. El 95,19 % frente al consenso de la reserva es sensible al lector. Dos errores pueden compensarse y los agregados mensuales no reconstruyen la hora de una varada. Mantener los dos lectores, las abstenciones y las discrepancias.
+
+### Lugar, hora y visibilidad
+
+El [control de pasajes](../validation/passage_review.md) inspeccionó los 38 candidatos conjuntos sobre 186 páginas buscadas intencionalmente en 14 volúmenes. El VLM produjo 762 líneas y 136 pasaron el umbral de correspondencia textual y contenido. De las 38, 28 confirman hora y visibilidad, 26 también corresponden a una varada única dentro del ejercicio. Trece tienen luz explícita. Tres son de noche despejada, siete de noche con niebla, una de día despejado y dos de día con niebla. Una mención de niebla no acredita niebla densa. Diez transcripciones son parciales y ocho presentan error o alteración. Se retiró el caso hipotético de Watchful y no se usó la hora del rescate como hora de la varada. Las 38 comprobaciones están enlazadas por el hash del resultado VLM.
+
+El [cruce de lugares](../../pipeline/incident_context.py) de las [26 anotaciones](../validation/incident_anchors.csv) con [GeoNames](https://www.geonames.org/) identifica 23 referencias modernas. Son islas, escollos, localidades o accidentes próximos. Para el Govino se toma la lectura aproximada de las 01:10 de la página 557. De las 13 varadas con hora sin luz explícita, diez permiten calcular la altura solar aproximada por minuto según [NOAA](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF). Se ensaya tiempo solar medio local, sin conocer la convención del reloj. Con incertidumbre de ±30, ±60 y ±90 minutos, quedan respectivamente ocho, seis y tres casos estables con sol siempre sobre el horizonte o siempre bajo −6°. No se reclasifica ninguna varada. Ninguna referencia constituye una posición del buque observada o una exposición histórica identificada.
+
+1. En el cruce del archivo primario, de 104 referencias se admitieron 70 para contraste espacial. 52 están a 15 millas o menos de alguna estación y dan 406 pares con 218 estaciones. Entre los 98 cruces de malla hay 46 sobre tierra, 26 en sombra, 15 más allá del horizonte y 11 sin oclusión. La posición de un topónimo no acredita la del barco.
+2. El [inventario marítimo](../maritime.md) aporta 88.464 filas de 16 registros. Se excluyen derivaciones de UKHO y licencias incompatibles. En 1800–1913 quedan 6.890 referencias canónicas abiertas fechadas con coordenadas de 12 fuentes. Solo 11 mencionan noche, 17 día y 145 niebla. Los radios 1, 3, 5, 10 y 15 millas recuperan 1.576, 3.269, 4.150, 5.274 y 5.851 referencias. El último produce 39.437 pares con 874 estaciones, no 39.437 siniestros.
+3. En 16.896 cruces con relieve moderno, 2.476 pasan los filtros conjuntos de estabilidad, posición precisa, unicidad y sector. Al exigir misma fuente, luz y década con diferencia radial máxima de 100, 500 y 1.000 m quedan 50, 141 y 189 pares visible–sombra. Solo dos cruces tienen mención temporal de luz y uno coincide con una fecha de lente en el filtro de precisión. En ±5 años no hay estaciones con observaciones a ambos lados y en ±10 solo hay dos. No hay prueba de que se mantuvieran la torre, la costa y el sector.
+4. La [geocodificación irlandesa](../irish_places.md) produce 4.734 referencias de 10.733 descripciones sin posición. Se aisló el error de Foreland Point y quedaron 4.733, con 4.348 posiciones repetidas. De 4.633 próximas al radio de 15 millas, 4.345 cumplen la distancia en toda la envolvente de error supuesta. En 16.396 contrastes quedan 512 estables para 200 referencias y una sola mención de noche. Se mantienen sin coordenada observada y fuera del panel.
+
+## Replicación y falsación causal
+
+La [réplica](../../pipeline/replicate.py) se fija a [Hotham, octubre de 2026](https://doi.org/10.5281/zenodo.23674178). La variable dependiente son menciones en Wikipedia. El PPML apilado con ventana de anticipación reproduce el resultado dentro de la tolerancia de 0,00001, con 235.346 observaciones, 128 grupos de evento y 127 conglomerados. Las menciones aumentan **36,70 %** en los cinco años anteriores. El cociente posterior es 0,880 con intervalo agrupado de 95 % de 0,691 a 1,120. Restringir el control a 300 km lo lleva a 1,001 y el placebo adelantado 15 años da 1,183. Las 999 permutaciones en 27 bloques dan p bilaterales de 0,049 y 0,379 para anticipación y periodo posterior, respectivamente. Se entregan curvas por ventana y errores Conley a 50, 100 y 200 km. No se atribuye un efecto a esos cocientes.
+
+[Los tres diseños](../designs.md) incluyen PPML, controles temporales y espaciales, preperiodos, placebos y contrastes de sensibilidad. Las simulaciones se ejecutaron aparte con 100 réplicas por diseño. En ellas, omitir tráfico puede cambiar el signo del efecto y el intervalo Conley de 75 km puede tener cobertura insuficiente. El [adaptador histórico](../../pipeline/designs/historical.py) exige procedencia, regímenes, comparadores, evidencia de cobertura de ceros y exposición positiva. Las simulaciones no se empaquetan como observaciones.
+
+| Estimador histórico | Bloques verificados | Evidencia que falta |
+|---|---:|---|
+| Triple diferencia noche despejada, día y niebla | 0 | Tráfico por celda, año y régimen, hora de la varada, visibilidad y fecha de encendido comprobadas conjuntamente |
+| Discontinuidad espacial de sombra | 0 | Fronteras de época, precisión posicional, soporte a ambos lados y tráfico a distancia comparable |
+| Reconversión Fresnel | 0 | Variación independiente en una misma torre sin cambios concurrentes y controles comparables |
+
+Cada estimación histórica permanece nula en `causal_status.json`. El fichero de exclusiones incluye los SHA-256 de los insumos. UKHO, las simulaciones, la cronología hipotética y la ausencia de reportes no rellenan controles.
+
+## Validación costera y satelital
+
+El [método costero](../coast.md) parte de 15.010 posiciones y conserva por separado las relocalizaciones y las ambigüedades. De 6.264 series coherentes de Sentinel-2 en 2017–2025, 4.832 tienen los insumos necesarios para el recuento de exposición. Hay 12.025 pendientes de superficie y 13.119 mediciones modeladas de oleaje. Se conservan 2.572 observaciones satelitales adicionales. Sobre 818 posiciones reservadas, el 94,25 % de las distancias de los dos productos de 2020 discrepan en 30 m o menos. Pueden compartir errores de sensor.
+
+El acercamiento supera el filtro en 27 posiciones. De ellas, dos tienen una P571 entre 1300 y 1913, indicador cronológico insuficiente para certificar antigüedad. Al cambiar el supuesto de pendiente de playa se señalan entre 12 y 34. En Winterton siete pares de marea comparable dan una mediana de 60 m de acercamiento, entre 55 y 65 al retirar un año sucesivamente. El objeto medido es la línea de agua clasificada.
+
+### Inglaterra
+
+Se contrastaron 159 posiciones del entorno de [NCERM 2024](https://ckan.publishing.service.gov.uk/dataset/national-coastal-erosion-risk-mapping-ncerm-national-2024) con 12 escenarios y el [DTM de 1 m](https://ckan.publishing.service.gov.uk/dataset/lidar-composite-digital-terrain-model-dtm-1m) de Environment Agency. De las 159, 39 presentan posible quiebre de 8 m en 20 m, 60 carecen de dirección consistente y 60 no permiten resolver el quiebre. A 6 y 12 m se detectan 47 y 31. Es una detección topográfica que requiere comprobar muros, terrazas y posición real de la torre.
+
+Con SMP_2055_70CC hay 23 posiciones dentro del polígono y 38 sensibles al desplazamiento de 30 m. De las 55 con recuento de exposición, tres están dentro y el área bajo la curva ROC es 0,846. Con NFI_2105_95CC son 38 dentro y 44 sensibles, 13 de 55 y área 0,614. Son proyecciones condicionales y muy pocos positivos. No validan un resultado observado de daño.
+
+### Estados Unidos
+
+El [contraste](../../pipeline/usgs.py) se fijó en `a76d8f6` antes del cálculo. Fuente [U.S. Geological Survey, Henderson y colaboradores, 2026](https://doi.org/10.5066/P14MTEZ3), [metadatos, derechos CC0 y definiciones](https://cmgds.marine.usgs.gov/catalog/whcmsc/SB_data_release/DR_P14MTEZ3/National_Shoreline_Change_Rates_LT_metadata.html). Las 133.113 líneas tienen una pendiente histórica LRR en m/año y semiancho LCI90. Un valor negativo indica desplazamiento tierra adentro. Las épocas varían según la región. Atribuir al USGS y excluir uso náutico.
+
+Se tomaron las 323 posiciones de Estados Unidos con serie válida en el rectángulo continental. El anclaje es la mediana por componente del vector a la orilla en 2023–2025. Se midió la distancia a cada transecto en la zona UTM local. Se requieren tres líneas próximas con eje a 30° o menos del vector, admitiendo el sentido inverso. Se comparan la mediana de las pendientes históricas y la pendiente reciente de Sen. El AUC mide si el recuento actual ordena los puntos con LRR negativa por encima del resto.
+
+| Radio | Posiciones | Correlación de Spearman | AUC |
+|---:|---:|---:|---:|
+| 100 m | 60 | −0,412 | 0,291 |
+| 250 m, principal | 70 | −0,357 | 0,278 |
+| 500 m | 76 | −0,233 | 0,284 |
+
+A 250 m hay 43 tendencias históricas negativas y 20 recientes negativas. Coinciden en signo 10 de las 32 parejas con ambas pendientes distintas de cero. Las otras 38 series recientes son planas. Entre 52 con índice, 32 tienen LRR negativa. Solo 22 posiciones tienen todas las series históricas terminadas antes de 2017, con correlación 0,111. El contraste retrospectivo adicional agrupa ubicaciones conectadas por un mismo transecto y conserva la de menor distancia. Quedan 60 en 22 celdas de un grado. Coinciden 10 de 25 signos no nulos y solo dos cambios recientes superan 30 m en valor absoluto. Al retirar cada celda el AUC varía de 0,185 a 0,289. Las líneas individuales y su incertidumbre se conservan en `separate/usgs/`.
+
+**Falla la transferencia temporal.** Los mapas de arena y costa, los posibles traslados, la concentración regional y las diferencias de escala temporal impiden interpretar el desacuerdo como prueba de una inversión física del proceso. No se invirtió la puntuación para mejorar el AUC. El indicador queda limitado a priorizar la inspección de señales actuales.

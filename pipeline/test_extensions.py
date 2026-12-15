@@ -12,6 +12,18 @@ from .escarpments import find_edge, bearing_estimate
 
 
 class Tests(unittest.TestCase):
+    def test_solar_regimes(self):
+        from datetime import date
+        from .incident_context import regimes
+
+        day = date(1882, 3, 21)
+        self.assertEqual(regimes(day, 0, "00:02", 90)[2], "sun_below_minus_6")
+        self.assertEqual(regimes(day, 0, "12:00", 90)[2], "sun_above_horizon")
+        self.assertEqual(regimes(day, 0, "07:00", 30)[2], "sun_above_horizon")
+        self.assertEqual(regimes(day, 0, "07:00", 90)[2], "sensitive_or_twilight")
+        with self.assertRaises(ValueError):
+            regimes(day, 0, "12:60", 30)
+
     def test_usgs_alignment_and_dates(self):
         from .usgs import summarize
 

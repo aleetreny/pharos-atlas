@@ -1,0 +1,27 @@
+volume,pdf_page,line,sha256,geonames_id,basis,printed_date_reading,reported_clock,place_note
+annualreporto301888unit,72,0,950f51a18788fda413c385c84e630727fab60c540e6564467db258ddb62050fa,4938794,shoal,1887-07-03,,Handkerchief Shoal
+annualreporto301888unit,90,0,696f877c6dacc78d1f5610327623e8acb3cdcb85394bbe727c0849d1b80e678b,5116170,station_vicinity,1887-08-12,,Eatons Neck
+annualreporto301888unit,120,0,9c565a70b4218ec46ce5779800910b606349a757372de49e55e8521c3a543ab6,5003844,cape,1887-09-30,07:00,North Point SW of Thunder Bay Island
+annualreporto301888unit,170,0,35f683b9492cfe37fb6b8e19238c97de0906b316c43c481b9be161c61d49a2b7,5565498,bay,1887-11-03,15:00,Humboldt Bay
+annualreporto301888unit,197,0,8f1542273ca154dafb25f9aee96b65c64836e0e481726b457fc190e423db13ae,4894078,village,1887-11-23,22:00,Glencoe
+annualreporto301888unit,241,0,e8fbacda220c24a8f9682480948ee1cadb2df69e51874e3ae3b1d508d325f2aa,4726485,station_vicinity,1888-03-07,21:45,San Luis Pass near Galveston
+annualreporto301888unit,283,0,8671df473ff56b2175e5a0d35b2da0eb2463aa71bfb4e2cc1a74f40397ab3c33,5003844,cape,1888-05-08,22:30,North Point WSW of Thunder Bay Island
+annualreporto301888unit,283,2,8671df473ff56b2175e5a0d35b2da0eb2463aa71bfb4e2cc1a74f40397ab3c33,5000306,town,1888-05-09,04:30,Ludington
+annualreporto301888unit,302,0,b40953a524a7578387cd4445d5fc7b0878d5e0203544cc6d8fe2b9125f8b4744,4985866,station_vicinity,1888-06-22,18:45,Point Betsie
+annualreportope02servgoog,237,0,d8822294e5bd549eeaa8a25a47eaf5c2b646e57209f5f04b2b133e7169f4c2fd,4959431,island,1882-05-28,21:00,Browney Island
+annualreportope05servgoog,93,2,953362470a0ec58d67850ea0438a9da3d1db5586286de158f4024e6457376d20,4982705,station_vicinity,1895-09-20,,West Quoddy Head ME
+annualreportope05servgoog,114,1,5c2f469cbf0bacdce91b9b241488402c410816808f53536fb55881c5383cf5bf,,unknown,1895-11-08,03:00,No loss locality in narrative
+annualreportope05servgoog,144,2,a2483bd57033f7041d604b3356155c8fea1b0d6832902c0515b56cef34912a9b,,unknown,1896-01-25,01:30,No loss locality in narrative
+annualreportope05servgoog,184,10,832bd9e5b370b57f886a72f1f84868eee69e46fb1e48c98b3ef6e9bb4e5a14ee,4984993,cape_vicinity,1896-04-29,00:05,Pointe aux Barques MI reef not pinpointed
+india.history.resource.108908,39,1,f32458915e581c933bd7c4c1d7cfda1f86186e11441e0483d5a2b2df0239ffa2,1273832,reef,1878-12-08,17:00,Coote Reef
+india.history.resource.108909,556,0,319959c923cbb53d5509aedce2e073f62d0a1f645ab12b4edfbc22a0225fc255,77111,island,1883-12-26,01:10,Perim Island
+lifesavingservic00unitrich,119,0,e65a7283aa3f6feba84d8491cbbc3c95b3c9e4a1ad1e2df0ee3acc5e685a6166,,unresolved_number,1879-03-19,02:00,Life saving station 31 Long Island
+lifesavingservic01unitrich,132,0,506fca35b2806e672b1474bce8b8525e9f56a1690e31a1bfda23381153df457b,4761974,inlet,1880-03-17,17:00,Great Machipongo Inlet
+lifesavingservic03unitrich,117,0,2356889db4a22b9c565d03aa856ffa48b1fbad5f337544603441b14d191d5ddd,5276609,town,1880-09-25,08:00,Two Rivers
+lifesavingservic08unitrich,174,3,115a17a86fd8e438419c54c96c0c9282e07f34c8fcb4954008b2ef4849d3b24e,5104493,town,1893-03-11,18:30,Sea Bright
+lifesavingservic10unitrich,146,0,66c0d50c2edc2ee04dbc30b1d5a3cbe6d28ec2289df9fde284835e5c2095371f,5263045,distant_town,1883-11-05,,Milwaukee fifteen miles distant
+lifesavingservic10unitrich,212,0,83506c2d6b2fe9f5207730c47666ed1437b7792f7836c6a5e4df62c271f70246,4502711,inlet,1884-02-04,15:00,Little Egg Inlet
+lifesavingservic10unitrich,221,0,0f2f6ad57e3d59751e533e26b5b2fc8deb5bf9a44b0d919f6680e0db94ed5ef6,4500932,shoal,1884-03-07,17:00,Brigantine Shoal
+lifesavingservic10unitrich,235,0,9a9bc93c0b25b86446b8bda69ca35dee02a421ef75b6b3a5a6ed7fe3ace38912,4726485,pass,1884-03-31,06:00,San Luis Pass
+lifesavingservic10unitrich,261,2,fa79c68e679227c82f89c3abfdc2f63a8f6a8552bddc7e802bf0e9602d2478d0,5001885,island_vicinity,1884-05-22,,Middle Island Lake Huron reef not pinpointed
+lifesavingservic10unitrich,272,2,6a05f296f074a517566fc8be6b3bbb54158407d8334b56e2588de1b935a8dfc9,4142899,station_vicinity,1884-06-11,03:00,Cape Henlopen

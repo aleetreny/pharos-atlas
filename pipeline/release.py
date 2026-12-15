@@ -141,7 +141,13 @@ SIDE = {
     ],
     "passages": [
         "research_only/passages/" + n
-        for n in ("passages.parquet", "review.parquet", "report.json")
+        for n in (
+            "passages.parquet",
+            "review.parquet",
+            "report.json",
+            "anchors.parquet",
+            "anchors.json",
+        )
     ],
     "vintages": [
         "vintages/" + n
@@ -612,6 +618,20 @@ def check_extensions(root):
         raise ValueError("Unverified OCR panel")
     if sha(side / "passages/passages.parquet") != receipt("passages")["sha256"]:
         raise ValueError("Passage checksum")
+    anchors = data("passages/anchors")
+    linked = json.loads((side / "passages/anchors.json").read_bytes())
+    if (
+        any(sha(Path(src)) != h for src, h in linked["inputs"].items())
+        or sha(side / "passages/anchors.parquet") != linked["output"]
+        or len(anchors) != linked["rows"]
+        or anchors.explicit_stratum.sum() != 13
+        or anchors.position_observed.any()
+        or anchors.causal_eligible.any()
+        or anchors.historical_exposure.notna().any()
+        or anchors.reference_lat.count() != linked["references"]
+        or not anchors.reference_lat.notna().equals(anchors.gazetteer_id.notna())
+    ):
+        raise ValueError("Undocumented incident position or exposure")
     outlines = data("profiles/outlines")
     report = receipt("profiles")
     if (
