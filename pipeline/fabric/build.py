@@ -120,6 +120,10 @@ def collect(ctx):
     claims = pd.DataFrame(ctx.rows).sort_values(keys).reset_index(drop=True)
     if claims.duplicated(keys).any():
         raise ValueError("Duplicate record and attribute")
+    # Preserve the cross-source conflict screen, but never redistribute material
+    # from the mixed-credit Historian pages without an independent rights check.
+    pending = claims.source.eq("historian") & claims.reason.eq("")
+    claims.loc[pending, "reason"] = "historian_rights_review"
     public = claims[claims.reason.eq("")].drop(columns="reason")
     held = claims[claims.reason.ne("")]
     if public.source.eq("wikidata").any() or public.nga_delete_flag.eq("Y").any():
@@ -182,7 +186,9 @@ def review_summary(checks, public, held):
     key = ["station_id", "record_id", "attribute"]
     decisions = pd.concat([
         public[key].assign(actual=public.value),
-        held[key].assign(actual="held/" + held.reason),
+        # The original control checks the reading, independent of publication rights.
+        held[key].assign(actual=("held/" + held.reason).mask(
+            held.reason.eq("historian_rights_review"), held.value)),
     ])
     checked = checks.merge(decisions, on=key, how="left", validate="1:1")
     checked["actual"] = checked.actual.fillna("absent")

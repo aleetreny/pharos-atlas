@@ -60,11 +60,33 @@ def code_conflicts(entities, lights, mapping):
     q = q[q.station_wd.ne(q.station_aid)].copy()
     if q[["station_wd", "station_aid"]].isna().any().any():
         raise ValueError("Missing membership")
+    # A matching numeric tail does not imply that publication letters are interchangeable.
+    # Require a reviewed pair, full NGA number and both observed Admiralty identifiers.
+    q["admiralty_wd"] = q["admiralty_aid"] = q.admiralty
+    q["review_basis"] = "same_nga_and_admiralty"
+    review = pd.read_csv(Path("research/validation/admiralty_prefixes.csv"))
+    alternatives = a.merge(
+        b, left_on="nga_id", right_on="source_id", suffixes=("_wd", "_aid")
+    )
+    for k in ("wd", "aid"):
+        alternatives["station_" + k] = alternatives["entity_id_" + k].map(mapping)
+    extra = alternatives.merge(review, on=list(review.columns), validate="m:1")
+    if (
+        len(extra) != len(review)
+        or extra.station_wd.eq(extra.station_aid).any()
+        or extra.admiralty_wd.eq(extra.admiralty_aid).any()
+        or not extra.admiralty_wd.str[1:].eq(extra.admiralty_aid.str[1:]).all()
+    ):
+        raise ValueError("Check reviewed identifier disagreements")
+    extra["review_basis"] = "reviewed_nga_different_admiralty_prefix"
+    # Do not expose either code as a common identifier.
+    extra["admiralty"] = None
+    q = pd.concat([q, extra], ignore_index=True)
     # A separate key for counting, with no automatic transfer of names, measurements or years.
     if q.station_wd.duplicated().any() or set(q.station_wd) & set(q.station_aid):
         raise ValueError("Compound ID conflicts need review")
     q["decision"] = "keep_separate_count_once_pending_review"
-    keys = "station_wd station_aid entity_id_wd entity_id_aid light_id name_wd name_aid nga_id admiralty lat_wd lon_wd lat_aid lon_aid decision".split()
+    keys = "station_wd station_aid entity_id_wd entity_id_aid light_id name_wd name_aid nga_id admiralty lat_wd lon_wd lat_aid lon_aid decision admiralty_wd admiralty_aid review_basis".split()
     return q[keys].reset_index(drop=True)
 
 
@@ -166,7 +188,9 @@ def dated_events(s):
         .all()
     ):
         raise ValueError("Changed federal evidence")
-    x = x.sort_values("event_id")
+    from .episodes import legacy_rights
+
+    x = legacy_rights(x).sort_values("event_id")
     for kind, label, target in [
         ("first_lit", "explicit_first_exhibition", "year_first_lit"),
         ("fresnel_conversion", "explicit_optic_replacement", "year_fresnel_upgrade"),
@@ -310,6 +334,8 @@ def build():
         count_ids=s.count_id.nunique(),
         default_coordinates=int((s.count_default & s.has_coordinates).sum()),
         code_conflicts=len(a),
+        conflict_basis=a.review_basis.value_counts().to_dict(),
+        prefix_review_sha256=sha(Path("research/validation/admiralty_prefixes.csv")),
         missing_wd_coordinates=int(a.lat_wd.isna().sum()),
         identity_conflicts=conflicts,
         merimee=len(dates),

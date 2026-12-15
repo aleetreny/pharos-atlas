@@ -69,12 +69,76 @@ def crown(frame):
     return pd.DataFrame(result)
 
 
+def federal(rows, report):
+    """Reconcile federal events with the reviewed source, tower and previous apparatus."""
+    path = Path("research/validation/us_episode_review.csv")
+    review = pd.read_csv(path)
+    keys = [
+        "station_id",
+        "event_type",
+        "event_year",
+        "source_id",
+        "evidence_sha256",
+        "raw_sha256",
+    ]
+    r = rows.merge(review, on=keys, how="outer", validate="1:1", indicator=True)
+    if (
+        not r._merge.eq("both").all()
+        or r.third_party_flag.any()
+        or not r.license.str.startswith("Public Domain").all()
+    ):
+        raise ValueError("Station, evidence or federal credit changed")
+    r["raw_file"] = r.raw_path
+    r["identity_basis"] = r.match_basis
+    r["raw_scope"] = r.verification_method
+    r["exhibition_date"] = pd.to_datetime(
+        r.event_date_raw.where(
+            r.event_type.eq("first_lit")
+            & r.event_date_raw.str.fullmatch(r"[A-Z][a-z]+ [0-9]{1,2}, [0-9]{4}")
+        ),
+        format="%B %d, %Y",
+        errors="raise",
+    ).dt.strftime("%Y-%m-%d")
+    # A lens order alone is insufficient. Retain the event only in its narrower category.
+    prior = r.decision.isin(["explicit_replacement", "earlier_reflectors_1838"])
+    change = prior | r.decision.eq("dated_prior_light")
+    if (
+        not r.event_type.eq("first_lit").equals(r.decision.eq("first_lit"))
+        or not r.loc[change, "evidence"].str.contains("Fresnel", case=False).all()
+    ):
+        raise ValueError("Review optical replacement")
+    r["prior_optic_basis"] = r.decision.where(prior)
+    r["event_type"] = r.decision.mask(change, "fresnel_conversion")
+    r["source_pdf_page"] = r.pdf_page.astype("string")
+    report["federal_review_sha256"] = sha(path)
+    return r
+
+
 def load(group, report):
     path = OUT / group / "events.parquet"
     data = pd.read_parquet(path)
     rows = data[data.accepted.eq(True) & data.open_redistribution_ok.eq(True)].copy()
     if group == "crownlights":
         rows = crown(rows)
+    if group == "usdates":
+        rows = federal(rows, report)
+    if group == "auslights":
+        if (
+            not rows.episode_verified.all()
+            or not rows.license.str.startswith("CC-BY-4.0").all()
+        ):
+            raise ValueError("Check Australian source notice")
+        rows["exhibition_date"] = rows.event_date.where(
+            rows.event_type.eq("first_lit")
+            & rows.event_date.str.fullmatch(r"\d{4}-\d{2}-\d{2}")
+        )
+        # The source names an AGA catadioptric lens. Preserve the change without inferring a specific design.
+        case = (
+            rows.station_id.eq("wd:Q5034949")
+            & rows.event_type.eq("fresnel_conversion")
+            & rows.event_year.eq(1930)
+        )
+        rows.loc[case, "event_type"] = "catadioptric_change"
     if rows.license.str.startswith("Facts only").any():
         raise ValueError("Limited reuse in open export")
     if "raw_file" in rows:

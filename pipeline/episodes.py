@@ -170,8 +170,15 @@ def extend(s, prior, candidates):
         candidates.accepted.eq(True) & candidates.open_redistribution_ok.eq(True)
     ].copy()
     fields = "source source_id station_id entity_id event_type event_year license source_url raw_sha256 evidence_sha256 evidence".split()
-    if selected[fields].isna().any().any() or not set(selected.event_type) <= set(
-        CANONICAL
+    if selected[fields].isna().any().any() or not set(selected.event_type) <= (
+        set(CANONICAL)
+        | {
+            "catadioptric_change",
+            "predecessor_optic",
+            "multiple_towers_optic",
+            "lens_change",
+            "fresnel_installation",
+        }
     ):
         raise ValueError("Incomplete claims")
     if (
@@ -240,14 +247,19 @@ def extend(s, prior, candidates):
                 event_type=a.event_type,
                 event_year=a.event_year,
                 event_precision="day" if pd.notna(a.exhibition_date) else "year",
+                optic_order=a.optic_order
+                if pd.notna(a.optic_order) and a.optic_order
+                else None,
                 exhibition_date=a.exhibition_date,
                 raw_scope=getattr(a, "raw_scope", None),
+                source_pdf_page=getattr(a, "source_pdf_page", None),
+                prior_optic_basis=getattr(a, "prior_optic_basis", None),
                 extraction_method="reviewed_source_record",
                 co_intervention_flags="height_change"
                 if a.source == "nps_hatteras" and a.event_type == "fresnel_conversion"
-                else None,
+                else getattr(a, "co_interventions", None),
                 confidence="indexed_only"
-                if getattr(a, "raw_scope", None) == "indexed_excerpt"
+                if str(getattr(a, "raw_scope", None)) == "indexed_excerpt"
                 else "high",
                 entity_id=a.entity_id,
                 match_status=getattr(a, "identity_basis", None)
@@ -276,10 +288,15 @@ def extend(s, prior, candidates):
             a = g.iloc[0]
             if kind == "fresnel_conversion":
                 first = s.at[i, "year_first_lit"]
-                # For French conversions the reviewed narrative proves prior
-                # service without inventing a first exhibition year.
+                # Reviewed primary evidence can establish a prior apparatus without dating first service.
                 if pd.isna(first) and not (
-                    a.source == "fr_merimee" and pd.notna(a.census_id)
+                    (a.source == "fr_merimee" and pd.notna(a.census_id))
+                    or (
+                        index.at[key, "country"] == "US"
+                        and pd.notna(a.prior_optic_basis)
+                        and a.prior_optic_basis
+                        in {"explicit_replacement", "earlier_reflectors_1838"}
+                    )
                 ):
                     continue
                 if pd.notna(first) and a.event_year <= first:
@@ -338,16 +355,82 @@ def hatteras(stations):
     return pd.DataFrame(rows)
 
 
+def raspberry(stations):
+    """Independent NPS confirmation after exclusion of a USCG page with outside credits."""
+    path = RAW / "nps_places/raspberry-island.html"
+    pin = "64982dbd9df007e815c3e54981274bb63d2cc6dfa73005b5c67ba736038a48fa"
+    fragment = "The Raspberry Island light was first lit in July of 1863"
+    text = path.read_text()
+    station = stations.set_index("station_id").loc["wd:Q7295189"]
+    if (
+        sha(path) != pin
+        or text.count(fragment) != 1
+        or "Apostle Islands" not in text
+        or station["name"] != "Raspberry Island Light"
+        or station.country != "US"
+    ):
+        raise ValueError("Check Raspberry Island evidence and identity")
+    return pd.DataFrame(
+        [
+            dict(
+                station_id="wd:Q7295189",
+                entity_id=station.entity_id,
+                event_type="first_lit",
+                event_year=1863,
+                source="nps_places",
+                source_id="NPS:APIS:raspberry-island",
+                source_url="https://www.nps.gov/places/raspberry-island.htm",
+                license="US NPS public domain",
+                raw_sha256=pin,
+                evidence=fragment,
+                evidence_sha256=digest(fragment),
+                accepted=True,
+                open_redistribution_ok=True,
+            )
+        ]
+    )
+
+
+def legacy_rights(frame):
+    """Exclude third-party credits from both the US chronology and the core claims."""
+    review = pd.read_csv(VALIDATION / "uscg_claim_rights.csv")
+    keys = ["event_id", "station_id", "event_year", "event_type"]
+    check = frame.loc[frame.source.eq("uscg_historian_wayback"), keys].merge(
+        review, on=keys, how="outer", indicator=True, validate="1:1"
+    )
+    if not check._merge.eq("both").all():
+        raise ValueError("Unreviewed USCG source changes")
+    exclude = check.loc[
+        ~check.audit_finding.eq("no_third_party_credit_in_block"), "event_id"
+    ]
+    return frame.loc[~frame.event_id.isin(exclude)].copy()
+
+
 def assemble(s, registers, report):
-    prior = pd.read_parquet(OUT / "global/event_claims.parquet")
+    prior = legacy_rights(pd.read_parquet(OUT / "global/event_claims.parquet"))
+    report["uscg_claim_rights_sha256"] = sha(VALIDATION / "uscg_claim_rights.csv")
     legacy = pd.read_csv(VALIDATION / "chronicle_projection.csv").set_index("event_id")
     prior["evidence_sha256"] = prior.event_id.map(legacy.evidence_sha256)
+    docs = pd.read_parquet(
+        OUT / "chronicles/stations_chronicles.parquet",
+        columns=["source", "chronicle_id", "source_url", "raw_file", "raw_sha256"],
+    )
+    prior = prior.merge(
+        docs, on=["source", "chronicle_id", "source_url"], how="left", validate="m:1"
+    )
+    if prior.raw_file.isna().any():
+        raise ValueError("Missing archive for federal claim")
+    for path, part in prior.groupby("raw_file"):
+        if set(part.raw_sha256) != {sha(Path(path))}:
+            raise ValueError("Changed federal archive " + path)
+    prior = prior.drop(columns=["raw_file"])
     from .enpc import SCANS, exhibitions
 
     batches = {
         "registry": registry(s, registers),
         "enpc": exhibitions(s),
         "hatteras": hatteras(s),
+        "raspberry": raspberry(s),
     }
     from .namo import first_exhibitions
 
@@ -365,7 +448,7 @@ def assemble(s, registers, report):
 
     report["reference_040_sha256"] = reference()
 
-    for group in ["crownlights"]:
+    for group in ["crownlights", "auslights", "usdates"]:
         batches[group] = load(group, report)
     items = pd.concat(batches.values(), ignore_index=True)
     events = extend(s, prior, items)

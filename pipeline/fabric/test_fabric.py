@@ -162,6 +162,12 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(pd.isna(self.s.loc["wd:Q7881779", "material"]))
         self.assertEqual(self.s.loc["wd:Q2508238", "material"], "brick")
 
+    def test_historian_credits(self):
+        self.assertFalse(self.p.source.eq("historian").any())
+        rows = self.h[self.h.reason.eq("historian_rights_review")]
+        self.assertEqual(len(rows), 4)
+        self.assertTrue(rows.source.eq("historian").all())
+
     def test_inspected_records(self):
         checks = pd.read_csv("pipeline/fabric/review.csv")
         result = review_summary(checks, self.p, self.h)
