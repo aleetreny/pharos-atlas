@@ -81,7 +81,12 @@ def code_conflicts(entities, lights, mapping):
     extra["review_basis"] = "reviewed_nga_different_admiralty_prefix"
     # Do not expose either code as a common identifier.
     extra["admiralty"] = None
-    q = pd.concat([q, extra], ignore_index=True)
+    from .japan import kurasaki
+
+    q = pd.concat(
+        [q, extra, pd.DataFrame([kurasaki(entities, lights, mapping)])],
+        ignore_index=True,
+    )
     # A separate key for counting, with no automatic transfer of names, measurements or years.
     if q.station_wd.duplicated().any() or set(q.station_wd) & set(q.station_aid):
         raise ValueError("Compound ID conflicts need review")

@@ -28,7 +28,12 @@ def site_pool():
         or not review.station_aid.isin(pool.station_id).all()
     ):
         raise ValueError("Unresolved station review")
-    pool.loc[pool.station_id.isin(review.station_wd), "count_default"] = False
+    # One additional reviewed name collision, JCG guide card 29. The selected
+    # representative is linked to the NGA observation, with no attribute transfer.
+    alias, kept = "wd:Q11663876", "wd:Q137825287"
+    if not {alias, kept} <= set(pool.station_id):
+        raise ValueError("Check the Kurasaki identity review")
+    pool.loc[pool.station_id.isin([*review.station_wd, alias]), "count_default"] = False
     return pool
 
 

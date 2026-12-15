@@ -425,12 +425,14 @@ def assemble(s, registers, report):
             raise ValueError("Changed federal archive " + path)
     prior = prior.drop(columns=["raw_file"])
     from .enpc import SCANS, exhibitions
+    from .japan import review as japanese_exhibitions
 
     batches = {
         "registry": registry(s, registers),
         "enpc": exhibitions(s),
         "hatteras": hatteras(s),
         "raspberry": raspberry(s),
+        "japan": japanese_exhibitions(s, report),
     }
     from .namo import first_exhibitions
 

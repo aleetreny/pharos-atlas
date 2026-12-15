@@ -191,6 +191,58 @@ class EpisodeBundle(unittest.TestCase):
         h = sites.at["wd:Q2508238", "year_fresnel_upgrade_claim_id"]
         self.assertEqual(self.x.at[h, "co_intervention_flags"], "height_change")
 
+    def test_japanese_calendar_and_identity(self):
+        r = pd.read_parquet(DEST / "separate/history/jcg.parquet").set_index(
+            "number", verify_integrity=True
+        )
+        self.assertEqual(
+            set(r.index[r.index.str.isdigit()]), {str(n) for n in range(1, 39)}
+        )
+        self.assertTrue(r[r.decision.eq("calendar_review")].lighting_date.isna().all())
+        self.assertEqual(r.loc["8", "lighting_label"], "明治2年12月18日")
+        self.assertEqual(r.loc["18", "decision"], "earlier_wooden_tower")
+        self.assertEqual(r.loc["29", "decision"], "ambiguous_identity")
+        sites = self.s.set_index("station_id")
+        candidates = sites.loc[list(r.at["29", "candidate_entities"])]
+        self.assertEqual(len(candidates), 2)
+        self.assertEqual(candidates.count_id.nunique(), 1)
+        self.assertEqual(candidates.count_default.sum(), 1)
+        self.assertTrue(candidates.year_first_lit.isna().all())
+        self.assertEqual(r.loc["4", "decision"], "code_conflict")
+        self.assertEqual(int(r.in_history_page_6.sum()), 23)
+        y = self.x.loc[self.x.source.eq("jp_jcg")].set_index(
+            "station_id", verify_integrity=True
+        )
+        admitted = r[r.decision.eq("first_service")].set_index("candidate_station_id")
+        self.assertEqual(len(y), 12)
+        self.assertEqual(len(r), 50)
+        self.assertEqual(y.exhibition_date.to_dict(), admitted.lighting_date.to_dict())
+        self.assertEqual(
+            y.evidence_sha256.to_dict(), admitted.evidence_sha256.to_dict()
+        )
+        self.assertTrue(admitted.review_sha256.str.fullmatch("[0-9a-f]{64}").all())
+        self.assertTrue(
+            admitted.review_url.str.startswith("https://www.kaiho.mlit.go.jp/").all()
+        )
+        self.assertEqual(y.at["wd:Q6059232", "exhibition_date"], "1874-11-15")
+        self.assertEqual(y.at["wd:Q11379732", "exhibition_date"], "1929-11-20")
+        self.assertEqual(r.at["16", "lighting_date"], "1873-04-01")
+        for n in ("15", "16", "18"):
+            sid = r.at[n, "candidate_station_id"]
+            self.assertNotIn(sid, y.index)
+            self.assertTrue(pd.isna(sites.at[sid, "year_first_lit"]))
+            self.assertRegex(r.at[n, "earlier_service_sha256"], r"^[a-f0-9]{64}$")
+        self.assertFalse(r.treatment_eligible.any())
+
+    def test_cross_column_dates_rejected(self):
+        from pipeline.japan import card
+
+        words = [("1", 2, 12), ("姫崎灯台", 14, 11), ("明治28年12月10日点灯", 120, 30)]
+        with self.assertRaises(ValueError):
+            card(words, "姫埼灯台", 1, "明治28年12月10日")
+        words[-1] = ("明治28年12月10日点灯", 14, 30)
+        card(words, "姫埼灯台", 1, "明治28年12月10日")
+
     def test_scan_transcription(self):
         f = self.x[self.x.source.eq("fr_enpc")]
         self.assertEqual(len(f), 16)

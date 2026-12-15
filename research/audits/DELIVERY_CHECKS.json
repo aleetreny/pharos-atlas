@@ -1,11 +1,11 @@
 {
   "summary": {
-    "tests": 260,
+    "tests": 262,
     "skipped": 1,
     "modules": 22,
-    "manifest_sha256": "36096369b2dda69d80fc8bf93517baf19fcc68acaf666bac64a84569367953f0",
+    "manifest_sha256": "388cbb5c4a40db5bb9b522d7cfa8752b22dba06d797ee5412ae5363f03958015",
     "archives": 21,
-    "contract": "1ee0aa785786cd644ba9514ced0d87bfcfeb5d89adbf883c27cd7c73315a83c6",
+    "contract": "2c72567f087acbe3cf74116a4016f17b96dcfbe44136b0c4fd4f327702dbc0ca",
     "budget": {
       "jobs": 68,
       "micro_usd": 11022623,
@@ -86,7 +86,7 @@
       "skipped": []
     },
     "pipeline/test_episodes.py": {
-      "tests": 10,
+      "tests": 12,
       "skipped": []
     },
     "pipeline/test_extensions.py": {
@@ -113,7 +113,7 @@
   "wasm": {
     "version": "v1.5.4",
     "stations": 15329,
-    "counted": 15061,
+    "counted": 15060,
     "signals": 12322,
     "observations": 11088,
     "visible": 8424,
@@ -136,19 +136,20 @@
         12,
         13,
         25,
-        8
+        8,
+        12
       ]
     },
     "query_sha256": {
       "queries.sql": "cf91afdee33d47a742c73ec0ee86367659b6817147a69f0377e4846294281c29",
-      "side_queries.sql": "b1f77e9aa752e896047056c23c3735478624536cadfc0410965f17faada3eaa5"
+      "side_queries.sql": "f9f795660393427f27e06893e6da22e07caeac5a6441db9f321622969863065e"
     },
     "coverage": {
-      "positioned": 14745,
+      "positioned": 14744,
       "with_photo": 2435,
       "three_scenarios_and_program": 8197,
       "also_photo": 1188,
-      "also_dated": 59,
+      "also_dated": 65,
       "also_listed_constrained": 100
     }
   },

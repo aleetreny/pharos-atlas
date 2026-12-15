@@ -16,10 +16,10 @@ Se verificó el índice completo de cada archivo TAR. Se leyeron los 1.368 gzip 
 
 ## Del parte a la estación
 
-1. Quedaron 18.635.826 partes con coordenadas válidas y código DUPS entre 0 y 2. Se buscaron estaciones con posición entre las 14.745 de referencia, con preselección cartesiana y recorte geodésico WGS84 a 27.780 m. Se usó la posición del catálogo moderno. No se interpolaron rutas.
-2. Se localizaron 2.051.728 partes a 15 millas marinas de al menos una estación, con 17.193.003 coincidencias. Un mismo parte puede aparecer cerca de varias luces. Las estaciones oceanográficas, las plataformas no clasificadas y las posiciones interpoladas impedirían interpretar esta suma como tráfico.
+1. Quedaron 18.635.826 partes con coordenadas válidas y código DUPS entre 0 y 2. Se buscaron estaciones con posición entre las 14.744 de referencia, con preselección cartesiana y recorte geodésico WGS84 a 27.780 m. Se usó la posición del catálogo moderno. No se interpolaron rutas.
+2. Se localizaron 2.051.728 partes a 15 millas marinas de al menos una estación, con 17.191.698 coincidencias. Un mismo parte puede aparecer cerca de varias luces. Las estaciones oceanográficas, las plataformas no clasificadas y las posiciones interpoladas impedirían interpretar esta suma como tráfico.
 3. El [filtro](../pipeline/shipweather.py) exige plataforma 1 o 5, identificador presente, día válido, hora UTC con precisión declarada, posición con LI 0, 4 o 5 y control ZNC 1. Los códigos están en las tablas C0, C1 y D9b de [IMMA1](https://osdata.gdex.ucar.edu/web/datasets/d548000/docs/R3.0.2-imma1.pdf). La hora usa centésimas de hora. Un identificador presente no acredita una travesía independiente ni elimina observaciones fondeadas.
-4. Cumplen los filtros 663.165 partes distintos, con 2.828.183 coincidencias, 1.913.559 días por estación y 161.930 combinaciones de estación y año. Las 11.805 estaciones observadas tienen una mediana de 10 años con datos y un máximo de 79 sobre 114. Solo 3.041 tienen algún parte con visibilidad válida.
+4. Cumplen los filtros 663.165 partes distintos, con 2.827.185 coincidencias, 1.912.890 días por estación y 161.886 combinaciones de estación y año. Las 11.804 estaciones observadas tienen una mediana de 10 años con datos y un máximo de 79 sobre 114. Solo 3.040 tienen algún parte con visibilidad válida.
 
 ## Movimiento declarado
 

@@ -49,3 +49,13 @@ SELECT episode, years, omit_pre, count(*) AS episodes,
           AS both_moving_with_visibility
 FROM read_parquet('separate/maritime/support_windows.parquet')
 GROUP BY episode, years, omit_pre ORDER BY episode, years, omit_pre;
+
+-- Primer encendido japonés, con fuente de la fecha y prueba de inicio de servicio
+SELECT s.station_id, j.number, j.name_ja, e.exhibition_date,
+       j.source_url, j.source_pdf_page, j.review_url, j.license
+FROM read_parquet('separate/history/jcg.parquet') j
+JOIN counted_stations s ON s.station_id = j.candidate_station_id
+JOIN event_claims e ON e.event_id = s.year_first_lit_claim_id
+WHERE j.decision = 'first_service' AND e.source = 'jp_jcg'
+  AND e.evidence_sha256 = j.evidence_sha256
+ORDER BY e.exhibition_date;

@@ -805,6 +805,7 @@ def pack(root):
             copy(root, "reviewed/" + src, src)
         else:
             copy(root, src)
+    copy(root, "reviewed/global/jcg.parquet", "separate/history/jcg.parquet")
     for group, paths in SIDE.items():
         for path in paths:
             if path == "research_only/nearby/dated_claims.parquet":
@@ -995,6 +996,10 @@ separate/shom/ is a derived subset of SHOM Epaves et obstructions, CC BY-SA 4.0.
 https://services.data.shom.fr/INSPIRE/wfs and https://creativecommons.org/licenses/by-sa/4.0/
 Subset, date screening, distances and modern optical joins by PharosAtlas. Keep separate.
 For census checks credit F-LAN, https://doi.org/10.5281/zenodo.4597013 (CC BY 4.0).
+Japan Coast Guard, PDL 1.0, accessed 2026-12-15. PharosAtlas transcribed the numbered cards,
+linked Japanese names with Wikidata and reviewed first service separately. Links in separate/history/jcg.parquet.
+出典：海上保安庁ホームページ（https://www.kaiho.mlit.go.jp/soshiki/koutsuu/kikaku/kourohyousikipanfu.pdf）
+海上保安庁の資料をもとにPharosAtlasが加工して作成。
 US chronology includes the US Light-House Board annual reports, US Coast Guard (including CG-232)
 and National Park Service records. Excluded third-party credits are retained only in research.
 For first exhibitions credit Ponts et Chaussées (ENPC), Ministère de la Culture (Mérimée),
@@ -1040,7 +1045,7 @@ Do not merge separate/ into the independent catalog or ship its contents without
     write(
         root / "manifest.json",
         dict(
-            schema_version="0.5.0",
+            schema_version="0.5.1",
             release_ready=False,
             points=points,
             table_rows=counts,
