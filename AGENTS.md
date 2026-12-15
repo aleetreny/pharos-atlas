@@ -1,6 +1,6 @@
 # AGENTS.md — Contexto Maestro y Protocolo para Agentes (`pharos-atlas`)
 
-Este repositorio aloja el ecosistema **PharosAtlas / PharosGlobal / Illuminating the Sea** de **Alejandro Treny**: un proyecto de **Triple Salida** que combina (1) el primer dataset académico global y citable de faros históricos con **cuencas visuales 3D reales en Copernicus DEM**, (2) un paper causal de liga mayor (*«¿Funcionaron realmente los faros?»* mediante VLM/OCR sobre archivos náuticos primarios del s. XIX + Triple-Diferencia Noche/Día + Sombras 3D DEM + Shock Fresnel), y (3) un atlas-enciclopedia web de nivel museo que supere radicalmente a `mapped.earth` sin parecer generado por IA.
+Este repositorio aloja el ecosistema **PharosAtlas / PharosGlobal / Illuminating the Sea** de **Alejandro Treny**: un proyecto de **Triple Salida** que se propone combinar (1) el primer dataset académico global y citable de faros históricos con **cuencas visuales 3D reales en Copernicus DEM**, (2) un paper causal de liga mayor (*«¿Funcionaron realmente los faros?»* mediante VLM/OCR sobre archivos náuticos primarios del s. XIX + Triple-Diferencia Noche/Día + Sombras 3D DEM + Shock Fresnel), y (3) un atlas-enciclopedia web de nivel museo que supere radicalmente a `mapped.earth` sin parecer generado por IA.
 
 ---
 
@@ -44,7 +44,15 @@ Lee estos documentos en orden antes de proponer arquitectura, descargar datos o 
 
 ---
 
-## 3. Mandato Operativo Actual (Fase 1 · Backend, Datos y Modelos 100 % Completos)
+## 3. Entrega de la fase 1 y entrada para la web
+
+El corte **0.5.6** está congelado. El [dictamen de cierre](research/audits/FINAL_COMPLETENESS_AUDIT.md) fija `product_backend_ready=true` y `academic_human_gold_certified=pending_human_review`. La integración local está verificada. El indicador `release_ready=false` del manifiesto mantiene pendiente la distribución pública. Las estimaciones causales quedan nulas y estas capas no son aptas para navegación.
+
+Para una tarea de frontend solicitada expresamente, continuar tras la lectura anterior con el [contrato de datos](docs/FRONTEND_DATA_CONTRACT.md). El directorio `data/processed/release/` contiene 4.876.825.833 bytes fuera de Git. Mantenerlo intacto. Empezar por `search.json.gz` y `stations.pmtiles`, consultar `pharos.duckdb` en solo lectura y enlazar por `station_id`. Las 2.627 principales están en `hybrid/hero_candidates.parquet`. Las 314 alternativas P18 opcionales requieren `fallback_p18=true` en `hybrid/triage.parquet`. Respetar las licencias individuales y la separación de capas.
+
+El [procedimiento local](pipeline/README.md) permite verificar el paquete sin lanzar trabajos en Modal. Los objetivos iniciales que siguen documentan la fase de backend cerrada. La integración de la web no requiere reabrir el proceso de adquisición ni completar los objetivos científicos pendientes.
+
+## 4. Mandato original de la fase 1
 
 - **Alcance estricto de esta fase:**
   - **SÍ hacer (al 100 %):** revisión extra de literatura/novedad (para descubrir registros históricos, física óptica, covariables y controles econométricos), descarga masiva e ingestión completa de todas las fuentes abiertas globales y nacionales (NGA, USCG, OSM, Wikidata, ARLHS, LAN, F-LAN, España, USLHS, Wikimedia Commons), resolución probabilística de entidades «faro real vs. boya» y auditoría `year_first_lit` vs. `year_tower_built`, parser IALA determinista al milisegundo, **motor GPU de cuencas visuales 3D globales sobre Copernicus DEM 30 m + Ley de Allard**, **pipeline híbrido LLM (`structure`) + CV Wikimedia Commons (`SigLIP 2` + `DINOv2` + `Qwen2.5-VL`)**, **digitalización VLM/OCR (`olmOCR 2` / `Qwen2.5-VL`) de archivos primarios del s. XIX** (Board of Trade / USLSS / US Light-House Board / Gallica) + **modelo causal de peligrosidad antes y después de los faros** (Triple-Diferencia Noche/Día+Niebla + Sombras 3D DEM + Shock Fresnel), **capa satelital de riesgo de erosión costera Sentinel-2**, auditorías intermedias recursivas y **empaquetado de todos los artefactos backend listos para enchufar la web** (GeoParquet / PMTiles / FlatGeobuf / embeddings DINOv2 / catálogo JSON / manifiestos SHA-256).

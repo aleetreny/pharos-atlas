@@ -1,6 +1,22 @@
 # PharosAtlas · Contrato de datos del backend
 
-**Backend 0.5.6 para integración local.** El paquete local vive en `data/processed/release/`. El indicador `release_ready=false` corresponde a la publicación científica y pública. La integración técnica se verifica por separado. Las salidas son para evaluación histórica. No sirven para navegación, diagnóstico de seguridad ni predicción de daños a una propiedad. El análisis causal está bloqueado. Antes de publicar hacen falta la revisión de atribuciones y permisos, la validación de identidades y las comprobaciones científicas detalladas en [la auditoría de cierre](../research/audits/FINAL_COMPLETENESS_AUDIT.md).
+**Backend 0.5.6 para integración local.** El [dictamen técnico](../research/audits/FINAL_COMPLETENESS_AUDIT.md) es `product_backend_ready=true`. El paquete está en `data/processed/release/` y ocupa 4.876.825.833 bytes con manifiesto y sumas. Se conserva fuera de Git. Un clon de GitHub necesita una copia íntegra de ese directorio para consumir los datos.
+
+El indicador `release_ready=false` del manifiesto corresponde a la publicación general. Sigue pendiente la revisión humana de la evidencia y de los permisos de redistribución. Los datos sirven para la exploración histórica. No usarlos para navegación, diagnóstico de seguridad ni predicción de daños. Las estimaciones causales nulas indican evidencia insuficiente.
+
+## Entrada desde `web/`
+
+Resolver las rutas desde una única raíz de datos de la versión 0.5.6. Para la vista inicial bastan el índice de búsqueda y las teselas de estaciones. Cargar los demás archivos bajo demanda. La clave de unión es `station_id`.
+
+| Ruta desde la raíz de datos | Bytes | Uso |
+|---|---:|---|
+| `search.json.gz` | 417.227 | Búsqueda por nombre y país. Decodificar gzip una sola vez, teniendo en cuenta la descompresión HTTP. |
+| `stations.pmtiles` | 4.072.467 | Capa `stations`, zoom 0–8, con 14.744 posiciones de referencia. |
+| `pharos.duckdb` | 74.985.472 | Consultas en solo lectura. Empezar por `station_assets` y `counted_stations`. |
+| `hybrid/hero_candidates.parquet` | 799.660 | 2.627 principales, también disponibles en `heroes` dentro de DuckDB. |
+| `hybrid/triage.parquet` | 1.589.351 | Alternativas opcionales para 314 estaciones adicionales. Registrar el Parquet por separado y exigir `fallback_p18=true`. |
+
+Las fotos se referencian por URL. Conservar autor, crédito, enlace y licencia individual. Una alternativa P18 requiere revisión y no debe sustituir a una principal. Consultar [las condiciones de cada capa](#licencias-y-trazabilidad) antes de distribuir el paquete.
 
 ## Carga y verificación
 

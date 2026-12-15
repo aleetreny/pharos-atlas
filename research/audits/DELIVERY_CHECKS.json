@@ -5,7 +5,7 @@
     "modules": 37,
     "manifest_sha256": "20da3f6e0cc3ba620e0ef1dfa197d1283f8c6a1669b04a1a9fe28ad26cb5bd5d",
     "archives": 22,
-    "contract": "fa494b7dba4bc3db63fb54ebd735dc879ad0d59439df48ea609ff01481be2d5f",
+    "contract": "e711d9f32c0a3c729f8bec4fa9ed29e2e257b3779982f07eebb22c10fa70189c",
     "blind_evaluation": "f83b6459a9b5acfea8cfd153bb3205ea6d8fc84f088217241d9fae756bdd155e",
     "budget": {
       "jobs": 87,

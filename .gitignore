@@ -16,11 +16,11 @@ _local/
 .DS_Store
 
 # Datos masivos, DEMs, PDFs escaneados, imágenes Commons y pesos ML
-data/raw/
-data/interim/
-data/processed/
-data/scans/
-data/commons_images/
+/data/
+*.duckdb
+*.duckdb.wal
+*.npy
+*.npz
 *.tif
 *.tiff
 *.gpkg

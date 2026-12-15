@@ -94,6 +94,6 @@ Los impresos franceses requieren la referencia congelada en `data/processed/refe
 
 ## Insumos del cierre 0.5.6
 
-La [galería](../research/validation/gallery.md) usa las inferencias ya guardadas de `enc-13`, `detail-14` y `outline-10`. La cohorte 056 está completa. La selección complementaria se conserva únicamente para comprobar el universo inicial. Sus descargas parciales están fuera de `commons/thumbs`, de los modelos y del paquete. Para repetir los controles se usa la caché cerrada, sin ampliar la galería.
+La [galería](../research/validation/gallery.md) usa las inferencias ya guardadas de `enc-13`, `detail-14` y `outline-10`. La cohorte 056 está completa. La selección complementaria se conserva únicamente para comprobar el universo inicial. Las 424 descargas parciales se retiraron al limpiar el espacio de trabajo. Quedaron fuera de `commons/thumbs`, de los modelos y del paquete. Para repetir los controles se usa la caché cerrada, sin ampliar la galería.
 
 La reconstrucción de `separate/flan` requiere el paquete ya calculado en `data/processed/census_optics/bundle/`, sus huellas y las mallas locales de `grids/`. La orden de generación original fue `"$P" -m pipeline.census_optics --fetch`. Con las 45 teselas y los índices en caché basta `"$P" -m pipeline.census_optics` si es preciso recuperarlo. El empaquetador verifica la edición de F-LAN, el diccionario y la correspondencia por año. Reconstruye las comprobaciones de posición solo en la rama SHOM. Véase [el alcance de las geometrías](../research/census_optics.md).
