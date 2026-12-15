@@ -6,7 +6,7 @@ Plan en USD para cuencas 4, visión 10, OCR 16, costa 2 y margen 3. Cada piloto 
 
 La reserva sigue descontada hasta conciliar el importe bruto del informe de facturación. Una raya significa pendiente.
 
-Confirmado $11.088675 · reservado $0.000000 · disponible $23.911325
+Confirmado $11.601288 · reservado $0.000000 · disponible $23.398712
 
 | Trabajo | Equipo | s previstos | USD previstos | Máximo reservado | s transcurridos | USD reales | Estado | App |
 |---|---|---:|---:|---:|---:|---:|---|---|
@@ -81,3 +81,13 @@ Confirmado $11.088675 · reservado $0.000000 · disponible $23.911325
 | enc-10 | L4, 2 CPU, 32 GiB | 900 | 0.273600 | 0.578320 | 86.83 | 0.020282 | success | ap-p2Exukg2rmQiobWMawe9w8 |
 | detail-11 | L40S, 2 CPU, 32 GiB | 850 | 0.553350 | 0.920530 | 67.08 | 0.036164 | success | ap-S6AXomilPTuGHbd0fx9VQv |
 | outline-07 | L4, 2 CPU, 32 GiB | 1450 | 0.440800 | 0.745520 | 62.35 | 0.009606 | success | ap-hkyMjuzdwguwSccNsUUuZZ |
+| enc-11 | L4, 2 CPU, 32 GiB | 900 | 0.273600 | 0.578320 | 89.49 | 0.021281 | success | ap-LIo8MBiaLIzX60Db1ryKDF |
+| detail-12 | L40S, 2 CPU, 32 GiB | 850 | 0.553350 | 0.920530 | 120.94 | 0.075225 | success | ap-KsEtRlR2d959C1gF8s0Ry6 |
+| outline-08 | L4, 2 CPU, 32 GiB | 1450 | 0.440800 | 0.745520 | 41.25 | 0.008663 | success | ap-dqrMawi7PNmy1uQihoziY7 |
+| judgments-01 | L40S, 2 CPU, 32 GiB | 770 | 0.501270 | 0.868450 | 146.49 | 0.092658 | success | ap-QqSCrpHrgezWERa5XEHaKw |
+| judgments-02 | L40S, 2 CPU, 32 GiB | 770 | 0.501270 | 0.868450 | 122.96 | 0.076386 | success | ap-hWs4tGMo61qVPJCfZCw4fF |
+| ranking-01 | L40S, 2 CPU, 32 GiB | 770 | 0.501270 | 0.868450 | 119.65 | 0.074938 | success | ap-7rNeUJyVRKWjjXGD8qfpjr |
+| ranking-02 | L40S, 2 CPU, 32 GiB | 2100 | 1.367100 | 1.734280 | 164.7 | 0.093713 | success | ap-vrUYy2GZOsE531eKYSt8Qa |
+| enc-12 | L4, 2 CPU, 32 GiB | 900 | 0.273600 | 0.578320 | 93.1 | 0.021735 | success | ap-bxub4mY7pF5BTnLdUObSgn |
+| detail-13 | L40S, 2 CPU, 32 GiB | 850 | 0.553350 | 0.920530 | 81.27 | 0.039415 | success | ap-dJMK6GQ8DyAIX7fFObaIl4 |
+| outline-09 | L4, 2 CPU, 32 GiB | 1450 | 0.440800 | 0.745520 | 47.23 | 0.008599 | success | ap-fdEa8X7uRF8W8LauQUhyRY |

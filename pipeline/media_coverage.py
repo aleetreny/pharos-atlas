@@ -191,34 +191,42 @@ def build():
     info["dated_alternatives"] = dated_alternatives(
         pd.read_csv(trial_path), hashes, eligible, alignment, selected
     )
-    from .recovery import TARGETS, VOTES
+    from .recovery import ROUNDS, paths as round_paths
 
-    targets = pd.read_csv(TARGETS)
-    votes = pd.read_csv(VOTES)
-    if (
-        not targets.sha1.equals(votes.sha1)
-        or not (targets.dated_first_light | targets.tower | targets.listed).all()
-    ):
-        raise ValueError("Changed recovery frame")
-    trial = targets.merge(votes, on="sha1", validate="one_to_one")
-    info["recovery_053"] = dated_alternatives(
-        trial,
-        hashes,
-        eligible,
-        alignment,
-        selected,
-        sampling="one additional direct P373 file at each eligible unserved dated, tower-dated or listed playable station in 0.5.2",
-    )
-    info["recovery_053"]["subgroups"] = {
-        key: dict(
-            n=int(trial[key].sum()),
-            selected=int((trial[key] & trial.sha1.isin(selected.sha1)).sum()),
+    earlier = set(pd.read_csv(trial_path).sha1)
+    files = []
+    for name, (size, sampling) in ROUNDS.items():
+        target_file, vote_file = round_paths(name)
+        targets = pd.read_csv(target_file, keep_default_na=False, na_values=[""])
+        votes = pd.read_csv(vote_file)
+        if (
+            len(targets) != size
+            or not targets.sha1.equals(votes.sha1)
+            or targets.sha1.isin(earlier).any()
+            or not (
+                targets.dated_first_light
+                | targets.tower
+                | targets.listed
+                | targets.get("playable", False)
+            ).all()
+        ):
+            raise ValueError("Changed recovery frame")
+        earlier.update(targets.sha1)
+        files.extend((target_file, vote_file))
+        trial = targets.merge(votes, on="sha1", validate="one_to_one")
+        info[name] = dated_alternatives(
+            trial, hashes, eligible, alignment, selected, sampling=sampling
         )
-        for key in ("dated_first_light", "tower", "listed")
-    }
+        info[name]["subgroups"] = {
+            key: dict(
+                n=int(trial[key].sum()),
+                selected=int((trial[key] & trial.sha1.isin(selected.sha1)).sum()),
+            )
+            for key in ("dated_first_light", "tower", "listed", "playable")
+            if key in trial
+        }
     paths = [
-        TARGETS,
-        VOTES,
+        *files,
         Path("pipeline/recovery.py"),
         trial_path,
         gallery_path,

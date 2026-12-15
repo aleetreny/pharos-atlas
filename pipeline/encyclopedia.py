@@ -239,7 +239,7 @@ def screen_gallery(ranked, review):
     return picks
 
 
-def index(extend=False):
+def index(extend=None):
     raw = read("enc")
     fields = list(raw)
     logits = np.asarray([raw[x]["logits"] for x in fields])
@@ -343,7 +343,7 @@ def index(extend=False):
     if extend:
         from .recovery import extend_gallery
 
-        extend_gallery(ranked)
+        extend_gallery(ranked, extend)
     picks = screen_gallery(ranked, pd.read_csv(REVIEW / "gallery.csv"))
     ranked.to_parquet(ASSETS / "triage.parquet", index=False)
     picks.drop(columns=["scores", "row_id"]).to_parquet(
@@ -387,7 +387,11 @@ if __name__ == "__main__":
 
     ASSETS.mkdir(exist_ok=True)
     if "index" in sys.argv:
-        index(extend="--extend-gallery" in sys.argv)
+        index(
+            extend=sys.argv[sys.argv.index("--extend-gallery") + 1]
+            if "--extend-gallery" in sys.argv
+            else None
+        )
     if "structures" in sys.argv:
         structures()
     if "details" in sys.argv:
