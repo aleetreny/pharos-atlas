@@ -196,9 +196,12 @@ if __name__ == "__main__":
     parser.add_argument("job")
     parser.add_argument("--limit", type=int, default=500)
     parser.add_argument("--visual", action="store_true")
+    parser.add_argument("--fine", action="store_true")
     parser.add_argument("--heroes", action="store_true")
     parser.add_argument("--batch", action="store_true")
     args = parser.parse_args()
+    if args.fine:
+        args.heroes = True
     if args.job == "prepare":
         prepare()
         raise SystemExit
@@ -220,6 +223,10 @@ if __name__ == "__main__":
             sample = pd.read_parquet(
                 OUT / "hybrid/hero_candidates.parquet", columns=["sha1"]
             ).to_dict("records")
+            if args.fine:
+                sample = pd.read_csv("research/validation/fine_sample.csv").to_dict(
+                    "records"
+                )
             for file in (OUT / "vision").glob("detail-*.json"):
                 done.update(json.loads(file.read_bytes())["items"])
         for file in (OUT / "vision").glob("paired-*.json"):
