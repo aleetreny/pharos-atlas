@@ -239,7 +239,7 @@ def screen_gallery(ranked, review):
     return picks
 
 
-def index():
+def index(extend=False):
     raw = read("enc")
     fields = list(raw)
     logits = np.asarray([raw[x]["logits"] for x in fields])
@@ -340,6 +340,10 @@ def index():
         review.exterior_candidate.eq(0) | review.visibly_monochrome.eq(1), "sha1"
     ]
     ranked.loc[ranked.sha1.isin(veto), "candidate"] = False
+    if extend:
+        from .recovery import extend_gallery
+
+        extend_gallery(ranked)
     picks = screen_gallery(ranked, pd.read_csv(REVIEW / "gallery.csv"))
     ranked.to_parquet(ASSETS / "triage.parquet", index=False)
     picks.drop(columns=["scores", "row_id"]).to_parquet(
@@ -383,7 +387,7 @@ if __name__ == "__main__":
 
     ASSETS.mkdir(exist_ok=True)
     if "index" in sys.argv:
-        index()
+        index(extend="--extend-gallery" in sys.argv)
     if "structures" in sys.argv:
         structures()
     if "details" in sys.argv:

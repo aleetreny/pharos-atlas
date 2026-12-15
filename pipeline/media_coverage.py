@@ -81,7 +81,15 @@ def check_gallery(review, hashes, selected):
     return review.decision.value_counts().to_dict()
 
 
-def dated_alternatives(trial, hashes, eligible, alignment, selected):
+def dated_alternatives(
+    trial,
+    hashes,
+    eligible,
+    alignment,
+    selected,
+    *,
+    sampling="one additional direct P373 file at each uncovered dated mapped station in 0.5.1",
+):
     """Score the frozen visual vetoes before using them to curate the shortlist."""
     keys = ["sha1", "qid", "station_id"]
     cohort = trial.merge(
@@ -113,7 +121,8 @@ def dated_alternatives(trial, hashes, eligible, alignment, selected):
         raise ValueError("Unverified recovery trial")
     ok = cohort.decision.eq("no_obvious_defect")
     model = cohort.before_gallery
-    actual = selected[selected.station_id.isin(cohort.station_id)]
+    # Several rounds can cover the same station. Judge each submission by its own file.
+    actual = selected[selected.sha1.isin(cohort.sha1)]
     expected = cohort[model & ok]
     if (
         set(zip(actual.station_id, actual.sha1))
@@ -130,7 +139,7 @@ def dated_alternatives(trial, hashes, eligible, alignment, selected):
         rejected_by_both=int((~model & ~ok).sum()),
         vote_counts=cohort.decision.value_counts().to_dict(),
         human_review=False,
-        sampling="one additional direct P373 file at each uncovered dated mapped station in 0.5.1",
+        sampling=sampling,
     )
 
 
@@ -182,7 +191,35 @@ def build():
     info["dated_alternatives"] = dated_alternatives(
         pd.read_csv(trial_path), hashes, eligible, alignment, selected
     )
+    from .recovery import TARGETS, VOTES
+
+    targets = pd.read_csv(TARGETS)
+    votes = pd.read_csv(VOTES)
+    if (
+        not targets.sha1.equals(votes.sha1)
+        or not (targets.dated_first_light | targets.tower | targets.listed).all()
+    ):
+        raise ValueError("Changed recovery frame")
+    trial = targets.merge(votes, on="sha1", validate="one_to_one")
+    info["recovery_053"] = dated_alternatives(
+        trial,
+        hashes,
+        eligible,
+        alignment,
+        selected,
+        sampling="one additional direct P373 file at each eligible unserved dated, tower-dated or listed playable station in 0.5.2",
+    )
+    info["recovery_053"]["subgroups"] = {
+        key: dict(
+            n=int(trial[key].sum()),
+            selected=int((trial[key] & trial.sha1.isin(selected.sha1)).sum()),
+        )
+        for key in ("dated_first_light", "tower", "listed")
+    }
     paths = [
+        TARGETS,
+        VOTES,
+        Path("pipeline/recovery.py"),
         trial_path,
         gallery_path,
         OUT / "commons.parquet",

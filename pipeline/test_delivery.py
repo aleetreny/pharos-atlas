@@ -471,7 +471,7 @@ class BundleTests(unittest.TestCase):
             (s.count_default & s.has_coordinates & s.year_first_lit.notna()).all()
         )
         h = pd.read_parquet(DEST / "hybrid/hero_candidates.parquet")
-        new = h[h.station_id.isin(trial.station_id)]
+        new = h[h.sha1.isin(trial.sha1)]
         self.assertTrue(new.category_only.all())
         self.assertTrue(new.chromatic.all())
         admitted = trial.loc[trial.decision.eq("no_obvious_defect")]
@@ -494,6 +494,51 @@ class BundleTests(unittest.TestCase):
                     "rejected_by_both",
                 )
             ),
+        )
+
+    def test_category_recovery(self):
+        from pipeline.recovery import TARGETS, VOTES
+
+        trial = pd.read_csv(TARGETS)
+        votes = pd.read_csv(VOTES)
+        self.assertTrue(trial.sha1.equals(votes.sha1))
+        self.assertTrue(trial.station_id.is_unique)
+        self.assertEqual(len(trial), 133)
+        t = trial.merge(votes, on="sha1", validate="one_to_one")
+        st = (
+            pd.read_parquet(DEST / "global/stations.parquet")
+            .set_index("station_id")
+            .loc[t.station_id]
+        )
+        self.assertTrue(
+            (st.count_default & st.has_coordinates & ~st.code_conflict).all()
+        )
+        self.assertEqual(
+            st.year_first_lit.notna().tolist(), t.dated_first_light.tolist()
+        )
+        self.assertEqual(st.year_tower_built.notna().tolist(), t.tower.tolist())
+        photos = pd.read_parquet(DEST / "hybrid/hero_candidates.parquet")
+        selected = photos[photos.station_id.isin(t.station_id)]
+        joined = selected.merge(
+            t, on=["station_id", "qid", "sha1"], validate="one_to_one"
+        )
+        self.assertEqual(len(selected), len(joined))
+        self.assertTrue(
+            (
+                joined.chromatic
+                & joined.category_only
+                & joined.decision.eq("no_obvious_defect")
+            ).all()
+        )
+        report = json.loads((DEST / "hybrid/media_coverage.json").read_bytes())[
+            "recovery_053"
+        ]
+        self.assertEqual(len(joined), report["accepted"])
+        self.assertEqual(
+            len(t),
+            report["preselected"]
+            + report["rejected_by_both"]
+            + report["rejected_by_model_only"],
         )
 
     def test_photo_links(self):
