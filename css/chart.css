@@ -152,6 +152,9 @@ a:hover { text-decoration-thickness: 2px; }
 figure { margin: 0; }
 .print { display: block; width: 100%; padding: 0; border: 1px solid var(--ink); background: var(--paper); cursor: zoom-in; }
 .print img { display: block; width: 100%; max-height: 330px; object-fit: cover; filter: grayscale(1) contrast(1.06); mix-blend-mode: multiply; }
+.print.directory img { object-fit: contain; filter: none; mix-blend-mode: normal; }
+.print:disabled { cursor: wait; }
+.fold figure + figure, .fold .more-views { margin-top: 16px; }
 .print .wait { display: block; padding: 46px 20px; color: var(--soft); }
 figcaption { margin: 8px 0 0; font-size: 14.5px; line-height: 1.36; }
 .roll button { background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; line-height: 1.25; }
