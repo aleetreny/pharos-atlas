@@ -141,6 +141,42 @@ def design(d, structures):
     return x
 
 
+def proposed(d, structures, admitted):
+    """Exploratory rule selected on known providers, evaluated without subsequent tuning."""
+
+    def word(text, pattern):
+        return text.str.contains(r"(?i)\b(?:" + pattern + r")\b")
+
+    h = structures.set_index("record_id", verify_integrity=True).tower_m.reindex(
+        d.record_id
+    )
+    h.index = d.index
+    height = h.fillna(-1)
+    n, st = d.name.fillna(""), d.structure.fillna("")
+    r = d.range_nm.fillna(-1)
+    tower = word(st, "tower|lighthouse|house|pagoda|obelisk|dwelling|pyramid")
+    layout = word(n, "leading|rear|front|range|alignment")
+    other = d.aid_subtype.eq("FL").fillna(False) | word(
+        n + " " + st,
+        "daybeacon|buoy|lightvessel|lightship|lightfloat|aviation|aeronautical|aero|air|airport|platform|bridge|oil|flare|crane|derrick",
+    )
+    minor = word(
+        st,
+        "isolated danger|topmark|cardinal|starboard|port hand|dayboard|trapezoid|trapezoidal|triangular|stake|post|pile|pole|mast|spar|daymark|pylon|skeleton|framework|metal column",
+    )
+    home = word(st, "lantern|keeper|house|dwelling|gallery|masonry|brick")
+    flag = word(
+        st, "topmark|cardinal|isolated danger|dayboard|triangular|trapezoidal|daymark"
+    ) | word(n, "buoy|aeronautical|aviation")
+    heavy = (r >= 12) | (d.focal_m.fillna(-1) >= 16) | (height >= 12) | home
+    linked = d.qid.notna() & ~layout & ~word(st, "topmark|cardinal|isolated danger")
+    major = ~minor & ~layout & heavy & admitted
+    substantial = tower & (height >= 10) & (r >= 14) & ~flag
+    traditional = home & tower & ~flag & (r >= 10)
+    mole = ~flag & (height >= 7) & tower & word(n, "breakwater") & word(st, "concrete")
+    return (~other & (linked | major | substantial | traditional)) | mole
+
+
 def purge(candidates, held, d):
     """Keep complete countries, shared QIDs and near neighbours on the test side only."""
     if not len(held):
@@ -223,7 +259,7 @@ def scores(v, target="positive", bootstrap=False):
         result["cells"] = int(groups)
         rng = np.random.default_rng(SEED)
         weights = rng.multinomial(groups, np.full(groups, 1 / groups), size=REPS)
-    for col in ["admitted", "role", "anonymous"]:
+    for col in ["admitted", "role", "anonymous", "proposed"]:
         p = v[col].to_numpy(bool)
         a, b, c, _ = precision_recall_fscore_support(
             y, p, average="binary", zero_division=0
@@ -271,7 +307,7 @@ def assess(t, bootstrap=True):
 def labelled_scores(matches, pred, d):
     return (
         matches[["source", "country", "station_type", "positive", "functional"]]
-        .join(pred[["admitted", "role", "anonymous"]])
+        .join(pred[["admitted", "role", "anonymous", "proposed"]])
         .join(d[["qid", "lat", "lon"]])
     )
 

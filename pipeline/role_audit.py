@@ -17,6 +17,7 @@ from .roles import (
     paired,
     design,
     crossfit,
+    proposed,
     purge,
     assess,
     labelled_scores,
@@ -72,7 +73,9 @@ def build(holdout=False):
     d = data("classified")
     if not d.id.is_unique:
         raise ValueError("Ambiguous primary")
-    x = design(d, data("hybrid/structures"))
+    structures = data("hybrid/structures")
+    x = design(d, structures)
+    proposal = proposed(d, structures, d["class"].isin(["linked", "coastal_candidate"]))
     regs = data("global/registers")
     regional = data("regional/stations_permissive")
     private = regional[regional.source.isin(EXTERNAL)]
@@ -133,6 +136,7 @@ def build(holdout=False):
         ):
             raise ValueError("Unclassified jurisdiction")
         pred, models, folds = crossfit(x, d, train)
+        pred["proposed"] = proposal
         results = dict(
             filters=stats,
             folds=folds,
