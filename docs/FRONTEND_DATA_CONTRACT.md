@@ -1,6 +1,6 @@
 # PharosAtlas · Contrato de datos del backend
 
-**Corte experimental 0.5.1.** El paquete local vive en `data/processed/release/`. Su estado de publicación es `release_ready=false`. Las salidas son para evaluación histórica. No sirven para navegación, diagnóstico de seguridad ni predicción de daños a una propiedad. El análisis causal está bloqueado. Antes de publicar hacen falta la revisión de atribuciones y permisos, la validación de identidades y las comprobaciones científicas detalladas en [la auditoría de cierre](../research/audits/FINAL_COMPLETENESS_AUDIT.md).
+**Corte experimental 0.5.2.** El paquete local vive en `data/processed/release/`. Su estado de publicación es `release_ready=false`. Las salidas son para evaluación histórica. No sirven para navegación, diagnóstico de seguridad ni predicción de daños a una propiedad. El análisis causal está bloqueado. Antes de publicar hacen falta la revisión de atribuciones y permisos, la validación de identidades y las comprobaciones científicas detalladas en [la auditoría de cierre](../research/audits/FINAL_COMPLETENESS_AUDIT.md).
 
 ## Carga y verificación
 
@@ -70,10 +70,10 @@ En audio, reproducir únicamente ciclos con `timing=published`, `period_ms` posi
 ## Enciclopedia y material visual
 
 - `structures` conserva por `record_id` la lectura del LLM y el control léxico de base, patrón y forma. Las bases `corroborated`, `lexical_only` y `abstain` distinguen el origen. La altura de torre en metros no sustituye la cota de la lámpara. Los rasgos no observables se conservan como `unknown`. `global/ontology.json` da los vocabularios. `fabric` y `design_claims` contienen evidencia documental y declaraciones independientes de Wikidata.
-- `hybrid/media_coverage.json` distingue asociaciones P18 y P373, archivos únicos, miniaturas descargadas y QID cubiertos. Solo se recorren archivos directos de cada categoría. El SHA-1 identifica al original en Commons. El SHA-256 local verifica el contenido concreto de la miniatura. Una categoría no identifica por sí sola el edificio fotografiado.
+- `hybrid/media_coverage.json` distingue asociaciones P18 y P373, archivos únicos, miniaturas descargadas y QID cubiertos. Solo se recorren archivos directos de cada categoría. `dated_alternatives` registra por separado la selección previa del modelo y los vetos visuales del lote de estaciones fechadas sin foto. La muestra se eligió por disponibilidad y no estima la precisión global. El SHA-1 identifica al original en Commons. El SHA-256 local verifica el contenido concreto de la miniatura. Una categoría no identifica por sí sola el edificio fotografiado.
 - Las predicciones de `separate/transfer/contextual.parquet` sirven para el contraste de proveedores. La clave es la ayuda hidrográfica `id`. `held_out_provider` separa las puntuaciones con el proveedor excluido del ajuste de las extrapoladas. `contextual.json` contiene resultados agregados de reserva.
 - La vista `station_images` y la tabla `heroes` contienen como máximo una candidata por estación. `shortlist` conserva hasta tres imágenes por estación, con `image_rank` consecutivo desde 1 tras los vetos. `category_only` indica un vínculo débil por categoría. `chromatic` es un filtro automático. `reviewed` señala la pertenencia a las 900 lecturas detalladas. `before_gallery` registra la admisión previa a la inspección de miniaturas. `gallery_decision=no_obvious_defect` indica que este control editorial por IA no detectó un defecto evidente. No acredita identidad, actualidad ni revisión humana. La ausencia de una candidata no implica ausencia de material. El paquete no contiene las fotografías binarias.
-- `hybrid/dinov2.npy` contiene vectores normalizados de 1.024 componentes en orden `embedding_row` desde cero. Usar el tipo de la cabecera NPY y no ordenar por QID antes de indexar. `neighbors` tiene 10 vecinos por QID, rango 1 a 10 y similitud coseno descendente. La similitud fotográfica también responde al entorno y encuadre. No atribuir identidad de autor o diseño por proximidad.
+- `hybrid/dinov2.npy` contiene vectores normalizados de 1.024 componentes en orden `embedding_row` desde cero. Usar el tipo de la cabecera NPY y no ordenar por QID antes de indexar. `embedding_row` solo es estable dentro del mismo manifiesto. Cargar siempre la matriz, la tabla de fotos y los vecinos de la misma versión. `neighbors` tiene 10 vecinos por QID, rango 1 a 10 y similitud coseno descendente. La similitud fotográfica también responde al entorno y encuadre. No atribuir identidad de autor o diseño por proximidad.
 - `details.scored` indica ejecución. `has_adjudication` indica al menos un atributo con acuerdo entre el VLM y una lectura de imagen por agente. Los valores del VLM previos al filtro están en `separate/experimental/`. No publicar color, estilo ni conservación a partir de una conjetura visual. Los diagnósticos de rendimiento en `hybrid/` distinguen ajuste, validación y adjudicación.
 - `hybrid/regional_comparison.csv` contrasta atributos contra la referencia textual. En `llm_vs_vlm`, izquierda y derecha corresponden al LLM y al VLM originales con agrupación por país. En `policy_vs_llm`, corresponden al control léxico y al LLM con agrupación por descripción. `region` indica continente en el primer contraste y fuente en el segundo. `all` da el total. `delta_f1` resta derecha a izquierda. Los percentiles de remuestreo se dejan vacíos cuando faltan grupos o réplicas válidas.
 - `towers` conserva dimensiones y conflictos por observación. En `separate/profiles/outlines.parquet`, `xy_height_units` contiene pares x,y del contorno aparente con y creciente desde la base 0 al extremo 1. Usar el mismo factor `height_anchor_mm` para ambas coordenadas. El eje vertical es una comparación aproximada. La perspectiva impide interpretar el ancho como medida física. `anchor_basis` identifica el anclaje. Conservar `changes`, los créditos y la licencia de la obra derivada.
@@ -254,16 +254,16 @@ WHERE j.decision = 'first_service' AND e.source = 'jp_jcg'
 ORDER BY e.exhibition_date;
 ~~~
 
-## Inventario del corte 0.5.1
+## Inventario del corte 0.5.2
 
-DuckDB-WASM v1.5.4 comprobó las consultas. Hay 2454 archivos de contenido con 4814202149 bytes. Las rutas se resuelven dentro de `data/processed/release/`.
+DuckDB-WASM v1.5.4 comprobó las consultas. Hay 2454 archivos de contenido con 4813465119 bytes. Las rutas se resuelven dentro de `data/processed/release/`.
 
 Los tamaños son bytes exactos en disco. El inventario también está en `manifest.json`, bajo `files[ruta]`. Cada entrada contiene `bytes` y `sha256`. Las tablas Parquet incluyen `rows`, `schema` de Arrow y, si procede, `crs`. Los nombres de tabla se aplican a `pharos.duckdb`. Las filas de vectores se agrupan por patrón en este documento. El manifiesto contiene la ruta, el tamaño y el hash de cada archivo individual.
 
 | Archivo | Tabla | Bytes | Filas | Esquema | SHA-256 |
 |---|---|---:|---:|---|---|
-| `manifest.json` | — | 648099 | — | — | `388cbb5c4a40db5bb9b522d7cfa8752b22dba06d797ee5412ae5363f03958015` |
-| `SHA256SUMS` | — | 285784 | — | — | `38eee3d786fe1b34da95f40f360b439be0dd012690fb6c5594de17056b9820f6` |
+| `manifest.json` | — | 648099 | — | — | `ad593550b08f53688f389a012a249d92de815d095fa1f22e2a37d084959d0fd5` |
+| `SHA256SUMS` | — | 285784 | — | — | `058eb6643e8fea0fdb1a529bf7ad4d79c01a357f7100e7f9eaee63edfd9dd7d8` |
 | `NOTICE.txt` | — | 4324 | — | — | `fc82705289c548b13afaba05b7e1086df6a488b79e2c833b067e306beee53a85` |
 | `additional/dem_manifest.json` | — | 282332 | — | S001 | `96c487446e1550a244dca630665e14b6198b385479a2e7641e0b7a097c6874e4` |
 | `additional/footprints.parquet` | additional_footprints | 99194 | 3821 | S002 | `5c4ed558fb59de7303f40c0ed58ba7d52e1a6ac5df9fa529449a91453e2156a8` |
@@ -297,25 +297,25 @@ Los tamaños son bytes exactos en disco. El inventario también está en `manife
 | `global/registers.json` | — | 780 | — | S026 | `921dfcadbd655ca87283f76f89ea87c44d979fadb5fcb3b1781926bd6460247d` |
 | `global/registers.parquet` | registers | 2448078 | 35399 | S027 | `27c8b9bae49c488334fc72176f45d065a7b982be901ae697dfdce921f4e274fa` |
 | `global/service_claims.parquet` | service_claims | 52952 | 2419 | S028 | `e6f8fa53333ce35267bc02fefc8bb7b017a1bc7e84fe9b36011f5913e09c6c20` |
-| `global/station_assets.parquet` | station_assets | 114785 | 15329 | S029 | `a904521ede3aa03cc1f7bffc121443f975ef7af75368bb69f41984776580b33e` |
+| `global/station_assets.parquet` | station_assets | 114819 | 15329 | S029 | `b2cd0f365ff31031baa86cba474b6333184d44ee15c70471c86872b0cd65f70e` |
 | `global/station_coverage.csv` | — | 8983 | — | S030 | `71bfc692fac4bbc0e19ae3a1a0320a2383d5b73402b0afb5496b3b3a8fe54623` |
 | `global/stations.json` | — | 576 | — | S031 | `a388fd669f5fe5450c11d027ff5e4151cc6e9331c98f9ac7915754d0318d64c4` |
 | `global/stations.parquet` | stations | 1291051 | 15329 | S032 | `7002bfad9a6f294b6092910e04be8033402bbbb6044391bdc5dba29d79bafeb0` |
 | `global/tower_observations.parquet` | towers | 291366 | 12181 | S033 | `ce515f7c32f3245d2e56ec98ae1667e5ce5cd540b44b563da68d314e467120e3` |
 | `global/vintage.parquet` | vintage | 180455 | 11088 | S034 | `721d9fac627ceb486b2e9691adcc7ebaf18833cd1b851fd2716b10e5911ba79e` |
-| `hybrid/calibration.json` | — | 1573 | — | S035 | `c8aabddf14d00f97114b691d080ce2db5440238a677a36b8199312068ca0a535` |
+| `hybrid/calibration.json` | — | 1573 | — | S035 | `e31e931657cbdbf238db2e5de3c8de3d6fa22b538108c1fe0718868e883d035a` |
 | `hybrid/comparison.json` | — | 5300 | — | S036 | `6d3e821426798f3a73dd0745ce68e96d642c60e707d97af6b806d95d9d680ea9` |
-| `hybrid/detail_coverage.json` | — | 228 | — | S037 | `1beb4c5f6f6766f1bb16fc96931e5d8b42603c000b637f13f395ddf9e22c3177` |
-| `hybrid/details.parquet` | details | 135759 | 2547 | S038 | `169ae2adcbb1e49d8f1397d7cb3e5bb1a886d178bfab2b7c824e5e4d7b26a0da` |
-| `hybrid/dinov2.npy` | — | 10432640 | — | S039 | `7c1b55bfd4ce929b6c71b4dd5358249ae0ac0b0ea8060ed3d00b31e2ddc58d85` |
+| `hybrid/detail_coverage.json` | — | 228 | — | S037 | `33eb307ee9b7287062f6c7a2f4090f9ff3c263a2e487dd02cc4b2388f09f17a7` |
+| `hybrid/details.parquet` | details | 136199 | 2556 | S038 | `13363ef9bb61cefbe02799b8b2eea9af97ca7d9c7968f18d4583de6be72a0ad6` |
+| `hybrid/dinov2.npy` | — | 10469504 | — | S039 | `354471d3149809982509c5814a716c3ff3a8172e13ef21bd1e18e32fd4f7d1c0` |
 | `hybrid/fine_audit.json` | — | 2814 | — | S040 | `c67bb7430b14d0cb437e2058a717d2f909398afe91207601365f8aa9a57de073` |
-| `hybrid/hero_candidates.parquet` | heroes | 774366 | 2547 | S041 | `2bdaf6cf53d826ec0ef4dfdcd8879229a421f2b86a2539be8c1c88544fd408e6` |
+| `hybrid/hero_candidates.parquet` | heroes | 777181 | 2556 | S041 | `a5305c0aa459ef974fbe9a8ba40aaf35fa8b40da24ab231295bda5624009aadb` |
 | `hybrid/joint_calibration.json` | — | 28613 | — | S042 | `d920018ef5a85e05da51c7f1bc96494a4fb79d125f3e53560102f526cd470f17` |
-| `hybrid/knn.parquet` | neighbors | 257121 | 25470 | S043 | `5c5f77ba980ee9da72a78a9d175d8d111ec59ce7bfd550223f18f6bbade87e28` |
-| `hybrid/media_coverage.json` | — | 2876 | — | S044 | `12ef6d5b98efcc42cacf422f0759b98cb4186e3765cb9b2414c50662b0318665` |
+| `hybrid/knn.parquet` | neighbors | 257974 | 25560 | S043 | `0a749b3ea00040817e7baa85ce94495bfbcb3d7060eb90b74ee8efb19356ccd7` |
+| `hybrid/media_coverage.json` | — | 3482 | — | S044 | `bf04e5c14699f77f260aed23957a54dfff730e72be8414e737a925c57c969a0b` |
 | `hybrid/regional_comparison.csv` | — | 4033 | — | S045 | `71a26822ca6aa579c3fbf7318dfc82e3b7b6fa5821541008ae3fc41ea3734898` |
-| `hybrid/retrieval_audit.json` | — | 1511 | — | S046 | `ee8148e60b7d439a18cc988e2f8bc0c3fb97010a1b1c4841ee74d9847c209ad5` |
-| `hybrid/shortlist.parquet` | shortlist | 771902 | 2593 | S047 | `f4779040771ba70791b5f2048f732037d0b9e1e35be74b55444533fc5dfc8c2e` |
+| `hybrid/retrieval_audit.json` | — | 1512 | — | S046 | `68f5fc16ba4bc318f967fbde8a592f74029d9379622309e2c1142fbf5c0107c6` |
+| `hybrid/shortlist.parquet` | shortlist | 774635 | 2602 | S047 | `e8b072f9efaaabcc4e8b5fc67d2b6f49c82a1eedd366720745666b83a1b2922e` |
 | `hybrid/structures.parquet` | structures | 1257919 | 91313 | S048 | `93facc8cf8f6426d7236743e528dd1ac4316cc04367c95b026f4477f4411f276` |
 | `hydro/dem_manifest.json` | — | 34145 | — | S001 | `f18e512ffd07c641bb8b80dd3787715d9aa8dd8f7a90f1af1a9261a1c42690cf` |
 | `hydro/footprints.parquet` | — | 26257 | 871 | S002 | `b7296e785651eb3bd4c9172a9230a7afe06ec5dfab620c90da92173af4959159` |
@@ -329,7 +329,7 @@ Los tamaños son bytes exactos en disco. El inventario también está en `manife
 | `hydro/tiles/visible-1.pmtiles` | — | 835264 | — | — | `34ba54e98cb8d7019417791f86034f5693490352d452a0b84afcc46f657c9ee0` |
 | `hydro/tiles/visible-20.pmtiles` | — | 2335525 | — | — | `a8393f3f1c064be40c178b9eaef7e3c40ce825eee09a23683283d70c8cd6c25e` |
 | `hydro/tiles/visible-5.pmtiles` | — | 1743855 | — | — | `ca6fb60a48c87e5023fac1f414ddd7cd2362c0c09b520e1c2fe24fc9fe299548` |
-| `pharos.duckdb` | — | 67907584 | — | — | `cea9c9d509f6175ef49116557844a9a5073e51f569afe97f9f9bf2b4b2a067d2` |
+| `pharos.duckdb` | — | 67121152 | — | — | `54f9093e4cffd58e65fab94c6e14fc5b6ab1753290194d8d8a8d190e7c75a7b1` |
 | `potential/dem_manifest.json` | — | 474117 | — | S001 | `0c3f53019f733502e64412cf818d49ac1ae8d5e1f6477574d1e6fb25bdabd50d` |
 | `potential/footprints.parquet` | — | 311992 | 12513 | S002 | `5611ba80afe9a5d19f808c82919cf5c940e794b0deed5d00804a6ead878044b9` |
 | `potential/optics.parquet` | — | 233569 | 3745 | S051 | `805ff3469bd288f7352f66f9097e4dcbbff4e04885ade4fe1de6b36bffd659af` |
@@ -362,7 +362,7 @@ Los tamaños son bytes exactos en disco. El inventario también está en `manife
 | `separate/england/breaks.parquet` | — | 21677 | 159 | S066 | `abdc5a0c491c4096a8fb7e23d75247977891dfddcbf760446b7a38356dace24d` |
 | `separate/england/report.json` | — | 5660 | — | S067 | `5e3c3a3ab9bcf11c34ff14b4ca71d143d8eed987128d795b7c7739a489fd7ce2` |
 | `separate/england/scenarios.parquet` | — | 11590 | 1908 | S068 | `bc8ad316f91e2ef82a822f3f9b4e0e096d5765c0289e9e50c0c1968675f546f5` |
-| `separate/experimental/detail_hypotheses.parquet` | — | 136191 | 2547 | S069 | `858e7946f34cfb78d8c3257e13c010d4b1acd81d80b04925006fd6bfa9dbc045` |
+| `separate/experimental/detail_hypotheses.parquet` | — | 136640 | 2556 | S069 | `1457b570bc846aa5188ed13bdb69f6dca46e0e75b20d7ebbfa4f7dc70c72aff6` |
 | `separate/history/census_crosswalk.parquet` | — | 121456 | 1742 | S070 | `ade985526562198e8ffb74055d7e2d99cc6b9972ac51bd5f26b4736ab25f93ee` |
 | `separate/history/censuses.parquet` | — | 72838 | 1742 | S071 | `19b6572b1f8f97bbe52bf27ad90e2fdf1c01841c7e23177638439876f1d9f9de` |
 | `separate/history/jcg.parquet` | — | 20782 | 50 | S072 | `6badd058709a5a0b975a374bff544941a34348923bb72b06019a6fc2d5b5d117` |
@@ -434,8 +434,8 @@ Los tamaños son bytes exactos en disco. El inventario también está en `manife
 | `separate/passages/passages.parquet` | — | 111439 | 762 | S128 | `81554644d79d3771e7a17626dc51558457a20cd50aa381308465ac30a9da67f9` |
 | `separate/passages/report.json` | — | 849 | — | S129 | `4730d07253c3027bb0c7fbb54e94dfb59a3017c2392c1918a6ba3623e4172665` |
 | `separate/passages/review.parquet` | — | 13322 | 38 | S130 | `ecaa59fb79fa65af426afc677469fc0f515a12f0521d14ae3d9600cb1c206e65` |
-| `separate/profiles/outlines.parquet` | — | 674625 | 503 | S131 | `630fd545634d8e6034ba13b2cf784fac9aa0c9fe4a5f811349cf044d75be0128` |
-| `separate/profiles/report.json` | — | 3546 | — | S132 | `e60c8eaa03f1ce6c3f11368e18d825305c4d5613cc7c11016ada44a99bdf93b6` |
+| `separate/profiles/outlines.parquet` | — | 679127 | 505 | S131 | `77f5254c54264b24cdc3f9e8d814f0713acdd2046964e6bce536b7b90075001e` |
+| `separate/profiles/report.json` | — | 3651 | — | S132 | `9a799c299ef9685cb7c1f4c44a5129d156717cd2f6976357f2fb9c1ef9573056` |
 | `separate/research/admission.json` | — | 1844 | — | S115 | `e375994d428959df6c7eab9465501454d91a926b11a77ac2214ecd03ef80455f` |
 | `separate/research/diagnostics.json` | — | 12830 | — | S133 | `d4f87439be44cfbdc786160681bf5ba36e54666c624b1a9dbd038657072adee1` |
 | `separate/research/eligibility.json` | — | 24800 | — | S134 | `64ebc7c197829ed2669f4d5e5696dd32fb5a1fd82b8dd1a4dfe920f421f0e6fd` |
@@ -598,7 +598,7 @@ Los tipos Arrow se conservan literalmente. En JSON se enumeran las claves superi
 
 **S038** · `qid large_string, sha1 large_string, material large_string, site large_string, condition large_string, form large_string, scored bool, reviewed_fine bool, basis large_string, has_adjudication bool`
 
-**S039** · `NumPy · (2547, 1024) float32`
+**S039** · `NumPy · (2556, 1024) float32`
 
 **S040** · `JSON · siglip, joint, monochrome, unvetoed, false_veto, fine, fine_daylight, basic_selected, joint_selected`
 
@@ -608,7 +608,7 @@ Los tipos Arrow se conservan literalmente. En JSON se enumeran las claves superi
 
 **S043** · `qid large_string, neighbor large_string, rank int64, cosine double`
 
-**S044** · `JSON · categories, category_pages, category_claims, category_qids, gallery_decisions, by_origin, unique_titles, distinct_files, multi_qid_files, eligible_files, eligible_qids, eligible_encoded, covered_qids, pending_files, excluded_after_encoding, excluded_ambiguous_encoded, eligible_by_origin, encoded_by_origin, target_station_count, first_choice_missing, encoded, aligned, shortlist, heroes, by_hero_origin, image_credits_checked, category_scope, human_review, input_hashes, thumbs_digest, assets`
+**S044** · `JSON · categories, category_pages, category_claims, category_qids, gallery_decisions, dated_alternatives, by_origin, unique_titles, distinct_files, multi_qid_files, eligible_files, eligible_qids, eligible_encoded, covered_qids, pending_files, excluded_after_encoding, excluded_ambiguous_encoded, eligible_by_origin, encoded_by_origin, target_station_count, first_choice_missing, encoded, aligned, shortlist, heroes, by_hero_origin, image_credits_checked, category_scope, human_review, input_hashes, thumbs_digest, assets`
 
 **S045** · `CSV · comparison, region, attribute, rows, clusters, evidence, left_called, left_tp, right_called, right_tp, left_f1, right_f1, delta_f1, valid_draws, delta_p025, delta_p975`
 

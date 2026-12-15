@@ -1,16 +1,16 @@
 {
   "summary": {
-    "tests": 262,
+    "tests": 264,
     "skipped": 1,
     "modules": 22,
-    "manifest_sha256": "388cbb5c4a40db5bb9b522d7cfa8752b22dba06d797ee5412ae5363f03958015",
+    "manifest_sha256": "ad593550b08f53688f389a012a249d92de815d095fa1f22e2a37d084959d0fd5",
     "archives": 21,
-    "contract": "2c72567f087acbe3cf74116a4016f17b96dcfbe44136b0c4fd4f327702dbc0ca",
+    "contract": "37599b5ebdb30a3922630182731932a6ea61f046e59e9f5867d7b053fee04da5",
     "budget": {
-      "jobs": 68,
-      "micro_usd": 11022623,
-      "available": 23977377,
-      "ledger": "29cc67a13be2e9553a1626611659b36104521fc6f0180863a29a3f8735a7d9e2"
+      "jobs": 71,
+      "micro_usd": 11088675,
+      "available": 23911325,
+      "ledger": "f660e6188769b82810119bb5a4b1a0966fb5f04a815405ab80f981134fba8e74"
     },
     "cuda": {
       "receipt": "8978e868840eebb49c94aca20dd7930fcf22fbe2cc46c67058efa881ff34a20a",
@@ -82,7 +82,7 @@
       "skipped": []
     },
     "pipeline/test_delivery.py": {
-      "tests": 20,
+      "tests": 21,
       "skipped": []
     },
     "pipeline/test_episodes.py": {
@@ -90,7 +90,7 @@
       "skipped": []
     },
     "pipeline/test_extensions.py": {
-      "tests": 18,
+      "tests": 19,
       "skipped": []
     },
     "pipeline/test_ingestion.py": {
@@ -146,11 +146,11 @@
     },
     "coverage": {
       "positioned": 14744,
-      "with_photo": 2435,
+      "with_photo": 2444,
       "three_scenarios_and_program": 8197,
-      "also_photo": 1188,
-      "also_dated": 65,
-      "also_listed_constrained": 100
+      "also_photo": 1191,
+      "also_dated": 68,
+      "also_listed_constrained": 101
     }
   },
   "vectors": "e158b491304baa8088e0eca86bff99e27dc7a9ad358526b01d419adc742967fb",

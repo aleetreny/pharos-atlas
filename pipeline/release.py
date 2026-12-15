@@ -1045,7 +1045,7 @@ Do not merge separate/ into the independent catalog or ship its contents without
     write(
         root / "manifest.json",
         dict(
-            schema_version="0.5.1",
+            schema_version="0.5.2",
             release_ready=False,
             points=points,
             table_rows=counts,
