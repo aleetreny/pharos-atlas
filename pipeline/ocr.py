@@ -244,12 +244,44 @@ if __name__ == "__main__":
     parser.add_argument("--reread", action="store_true")
     parser.add_argument("--supplement", action="store_true")
     parser.add_argument("--survey", action="store_true")
+    parser.add_argument("--passages", action="store_true")
+    parser.add_argument("--aligned", action="store_true")
     parser.add_argument("--monthly", action="store_true")
     parser.add_argument("--sections", action="store_true")
     parser.add_argument("--iberia", action="store_true")
     parser.add_argument("--batch", action="store_true")
     parser.add_argument("--partition", type=int, choices=[0, 1])
     a = parser.parse_args()
+    if a.passages:
+        from .passage_ocr import inputs
+
+        if not a.job.startswith("passages-"):
+            raise ValueError("Invalid job")
+        launch(
+            a.job,
+            inputs(not a.batch),
+            pilot=not a.batch,
+            timeout=2250 if a.batch else 850,
+            step=6,
+            maximum=720,
+        )
+        raise SystemExit
+    if a.aligned:
+        from .monthly_vlm import pages as aligned_pages, render
+
+        todo = list(aligned_pages())
+        if not a.job.startswith("aligned-") or not todo:
+            raise ValueError("Invalid alignment request")
+        batch = todo if a.batch else todo[::10]
+        launch(
+            a.job,
+            [render(s) for s in batch],
+            pilot=not a.batch,
+            timeout=1250 if a.batch else 850,
+            step=4,
+            maximum=512,
+        )
+        raise SystemExit
     if a.sections:
         from .iberia import sections
 
