@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pharos Atlas. The lighthouses of the world</title>
+<meta name="description" content="Explore 14,612 lighthouses and coastal lights. Hear their rhythms, compare towers and see how headlands and fog shape their reach.">
+<meta name="theme-color" content="#e4d4ad">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ebdcb7'/%3E%3Ccircle cx='15' cy='17' r='11' fill='%23f7c325'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2337322a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/chonburi.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/im-fell-english.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/chart.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<h1 class="unseen">Pharos Atlas: the place and the rhythm of the lighthouses of the world</h1>
+<main id="chart" tabindex="0" role="region" aria-label="Chart of the world. Arrow keys move it, plus and minus change the scale, zero returns to the whole world. To choose a light by name or country use Find a light.">
+  <canvas aria-hidden="true"></canvas>
+  <canvas aria-hidden="true" class="wash"></canvas>
+  <canvas aria-hidden="true" class="lamps"></canvas>
+</main>
+<div class="margin">
+  <nav aria-label="Chart tools">
+    <button id="find" aria-expanded="false" aria-controls="leaf">Find a light</button>
+    <button id="listen">Mute</button>
+    <button id="hold">Pause the lamps</button>
+    <button id="about" aria-expanded="false" aria-controls="leaf">About</button>
+  </nav>
+  <p id="imprint" role="status">From lists of 2022 and 2026. Not for navigation.</p>
+  <div class="scale">
+    <button id="whole" aria-label="Whole world" hidden>Whole world</button>
+    <span id="rule" aria-hidden="true"><i></i><b></b></span>
+    <button id="out" aria-label="Smaller scale">−</button>
+    <button id="in" aria-label="Larger scale">+</button>
+  </div>
+</div>
+<aside id="leaf" hidden tabindex="-1"></aside>
+<dialog id="plate"></dialog>
+<script>
+if (location.protocol === "file:") document.getElementById("imprint").textContent = "This chart needs a local server. The README beside it says how to open it.";
+</script>
+<noscript>This chart is drawn by the browser and needs JavaScript.</noscript>
+</body>
+</html>

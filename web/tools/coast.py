@@ -51,7 +51,12 @@ def land(folder, res, tol):
     for layer in range(1, 6):  # L5 is the Antarctic ice front, L6 duplicates it.
         src = folder / f"GSHHS_shp/{res}/GSHHS_{res}_L{layer}.shp"
         arr = pyogrio.read_dataframe(src, columns=[]).geometry.values
-        arr = arr[shapely.area(arr) >= 2 * tol**2]
+        # Leave the smallest lakes and their nested islands to local sheets.
+        # Subpixel lake strokes obscure the larger shores at atlas scale.
+        area_limit = 2 * tol**2
+        if layer in (2, 3, 4):
+            area_limit = {"l": 0.12, "i": 0.009}.get(res, area_limit)
+        arr = arr[shapely.area(arr) >= area_limit]
         arr = shapely.simplify(arr, tol, preserve_topology=False)
         arr = shapely.get_parts(arr)
         arr = arr[shapely.get_type_id(arr) == 3]

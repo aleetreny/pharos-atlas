@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import duckdb
-from water import EXTRA, RELEASE, VISIBILITIES
+from water import EXTRA, RELEASE, ROOT, VISIBILITIES
 
 # Ancillary buildings, monuments and follies. "Store" alone is a place name in Norway.
 OUTBUILDING = re.compile(
@@ -313,6 +313,21 @@ def main():
     # Additional CC0 labels retrieved for unlabelled records only. One
     # identifies the gate into Santa Vitória do Palmar rather than a lighthouse.
     labels = json.loads(Path(__file__).with_name("labels.json").read_text())
+    # Keep the original languages available in Find, including non-Latin scripts.
+    # Use the exact station's own Wikidata entity, never a neighbour's name.
+    names = {}
+    for filename in ("labels.json", "extra_labels.json"):
+        entries = json.loads((ROOT / "data/raw/wikidata" / filename).read_text())
+        for binding in entries["results"]["bindings"]:
+            value = re.sub(
+                r"[\u202a-\u202e\u2066-\u2069]",
+                "",
+                binding.get("v", {}).get("value", ""),
+            ).strip()
+            if value:
+                names.setdefault(binding["id"]["value"].rsplit("/", 1)[-1], set()).add(
+                    value
+                )
     stations = [
         r for r in raw if not OUTBUILDING.search(r["name"]) and r["qid"] != "Q33192772"
     ]
@@ -480,6 +495,11 @@ def main():
             "x": round(st["lon"], 5),
             "j": key(sid) % 128,
         }
+        variants = sorted(
+            v for v in names.get(st["qid"], ()) if v.casefold() != n.casefold()
+        )
+        if variants:
+            row["z"] = variants
         more = {
             "name": st["name"].strip().rstrip(".") or n,
             "country": country,

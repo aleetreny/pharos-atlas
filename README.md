@@ -6,7 +6,13 @@ Atlas histórico de faros y grandes luces costeras con cuencas visuales sobre Co
 
 ---
 
-## Empezar la web con el backend 0.5.6
+## Carta mundial
+
+[Abrir Pharos Atlas](https://aleetreny.github.io/pharos-atlas/) · [Visor, fuentes y despliegue](web/README.md)
+
+La carta interactiva permite explorar 14.612 estaciones. La versión de Pages sirve únicamente la selección web y sus créditos. Los archivos de investigación permanecen fuera del sitio público. No apta para navegación.
+
+## Backend 0.5.6
 
 **`product_backend_ready=true`** · Corte local del 15 de diciembre de 2026. La [entrega verificada](research/audits/FINAL_COMPLETENESS_AUDIT.md) ocupa **4.876.825.833 bytes** en `data/processed/release/`. GitHub contiene el código, las pruebas y la documentación. Para trabajar desde otro clon hace falta una copia íntegra de ese directorio local, con `manifest.json` y `SHA256SUMS`.
 
@@ -56,7 +62,7 @@ pharos-atlas/
 │   └── 01_comparative_decision_context.md    # Comparativa maestra frente a wreck-atlas
 ├── pipeline/                              # Scripts de ingestión, OCR, CUDA viewshed, CV y econometría
 ├── data/processed/release/                # Paquete local 0.5.6 excluido de Git
-└── web/                                   # Atlas nocturno interactivo WebGL/MapLibre (fase posterior)
+└── web/                                   # Carta mundial interactiva y generadores de datos estáticos
 ```
 
 ---
