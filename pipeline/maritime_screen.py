@@ -137,6 +137,37 @@ def match_balance(t):
     )
 
 
+def calendar_precision(rows):
+    """Preserve the source components but never silently roll an impossible date into the next month."""
+    from calendar import monthrange
+
+    result = rows.copy()
+
+    def valid(year, month, day):
+        if pd.isna(month):
+            return pd.isna(day)
+        if not 1 <= month <= 12:
+            return False
+        return pd.isna(day) or 1 <= day <= monthrange(int(year), int(month))[1]
+
+    bad = pd.Series(
+        [
+            not valid(y, m, d)
+            for y, m, d in zip(
+                rows.loss_year, rows.loss_month, rows.loss_day, strict=True
+            )
+        ],
+        index=rows.index,
+        dtype=bool,
+    )
+    result["invalid_calendar_date"] = bad
+    for key in ["loss_month", "loss_day"]:
+        result["reported_" + key] = rows[key].where(bad)
+        result.loc[bad, key] = pd.NA
+    result.loc[bad, "loss_date_precision"] = "year"
+    return result
+
+
 def run():
     BASE.mkdir(exist_ok=True, parents=True)
     d = pd.read_parquet(DATA)
@@ -156,7 +187,7 @@ def run():
     d["decade"] = d.loss_year // 10 * 10
     d["causal_eligible"] = False
     keep = "reference_id source_id source_name source_record_id source_url raw_sha256 license vessel_name loss_year loss_month loss_day loss_date_precision cause_harmonized is_night_mentioned is_day_mentioned has_fog_mention position_uncertainty_class position_uncertainty_m_est coincident causal_eligible decade".split()
-    rows = d[keep].copy()
+    rows = calendar_precision(d[keep])
     stations = pd.read_parquet(STATIONS)
     pairs = join(d, stations[stations.has_coordinates])
     # Exclude narrative evidence and exact wreck coordinates from the package.
@@ -208,6 +239,8 @@ def run():
     report = dict(
         inputs={str(f): sha(f) for f in (DATA, CHRON, OPT, STATIONS, SPECTRA)},
         n=len(d),
+        invalid_calendar_dates=int(rows.invalid_calendar_date.sum()),
+        usable_calendar_days=int(rows.loss_day.notna().sum()),
         sources=int(d.source_id.nunique()),
         day_mentions=int(d.is_day_mentioned.sum()),
         night_mentions=int(d.is_night_mentioned.sum()),

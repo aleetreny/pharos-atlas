@@ -6,6 +6,8 @@
 
 ---
 
+**Control posterior del calendario en 0.5.3.** Las cifras de precisión siguientes describen lo declarado en origen. De los 5.280 registros georreferenciados con día, 5.278 tienen una fecha de calendario posible. El registro australiano aporta 31 de junio de 1880 para *Batoe Bassi* y 31 de noviembre de 1876 para *Georgette*. La entrega conserva esas componentes en campos de auditoría y utiliza solo el año. Los registros originales se mantienen intactos.
+
 ## 1. Resumen Ejecutivo de Resultados Verificados
 
 | Métrica | Valor verificado en disco |

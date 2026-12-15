@@ -37,6 +37,16 @@ El recorrido por el mar de Irlanda desde Liverpool hacia Dublín sitúa Clogher 
 
 Solo once episodios tienen día, hora y referencia. Se aplicó la [función solar](../pipeline/incident_context.py) bajo la hipótesis de reloj solar medio local, con todos los minutos de ±30, ±60 y ±90. El número de casos cuyo máximo solar queda bajo −6° es ocho, ocho y siete. Los que permanecen por encima del horizonte son uno, cero y cero. El resto cambia de régimen o coincide con el crepúsculo. *Brest*, el único de los once con niebla explícita, deja de ser estable al ampliar el intervalo de 60 a 90 minutos. Se conservan por separado las menciones literales. No se deduce exposición histórica.
 
+## Solapamientos por fecha revisada y buque
+
+De los 187 intervalos sin la copia de *Orion*, el lector aporta 161 días y el analizador automático 49. Comparten 47, con 21 coincidencias exactas y 26 desacuerdos, cinco de ellos superiores a 31 días. Hay una fecha automática de vista anterior al suceso revisado. Las fechas se guardan en columnas distintas. El análisis por día no sustituye una discrepancia por la otra.
+
+Se buscaron las 169 fechas incluidas las ocho varadas adicionales en el inventario marítimo canónico abierto, sin UKHO. De 1.090 registros de 1876–1880 con tres componentes temporales, 1.088 tienen día de calendario válido. Hay 156 pares coincidentes por día. Se separaron nombres unidos por *and* o *&*, se retiraron sufijos de buque, puntuación y palabras de menos de cuatro letras tras concatenar. Se conservó la similitud máxima de caracteres de RapidFuzz en cada par. El umbral exploratorio de 75/100 aplicado tras observar candidatos da 14 pares en once expedientes. Cinco pares cuentan con posición de registro. Estas referencias sirven para revisar solapamientos. No se utilizan para corregir automáticamente la fecha, la posición ni la identidad.
+
+- *Helvetia* y *Fanny* son dos buques enfrentados en un único abordaje. La varada del *Augusta* y el *Flying Hurricane* también produce dos referencias.
+- El *Sardinian* figura en dos inventarios del mismo episodio de Moville. Las dos entradas se mantienen para contrastar procedencia.
+- La ruta descrita para *Alexandra* pasa de Liverpool hacia Dublín y sitúa el accidente cerca de Clogher Head. El registro WIID W09383 menciona Kerry, en la costa opuesta. Se prohíbe transferir su posición al fallo. El nombre del cabo tampoco es único en GeoNames.
+
 ## Reproducción
 
 Desde la caché, ejecutar `python -m pipeline.case_index` y `python -m unittest pipeline.test_judgments`. Se comprueban los cuerpos del OCR, el conjunto de preguntas, los lotes, las versiones del código que generó los candidatos, los hashes de las lecturas, la edición escaneada y el enlace con el inventario de expedientes. Los ficheros de resultados de inferencia originales quedan fuera de Git. El contrato del paquete describe los índices y las restricciones de uso.

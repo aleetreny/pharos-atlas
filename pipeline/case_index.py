@@ -219,6 +219,10 @@ def build():
         ]
     )
     paths.extend([PLACES, GAZETTEER, Path("pipeline/incident_context.py")])
+    from .inquiry_overlap import coincidences, LOSSES
+
+    paths.extend([LOSSES, Path("pipeline/inquiry_overlap.py")])
+    overlap, comparisons["date_match"] = coincidences(reading, extra, t)
     places = anchors(reading, extra)
     comparisons["locations"] = places.scope.value_counts().to_dict()
     comparisons["solar"] = {
@@ -231,6 +235,7 @@ def build():
         ("readings", reading),
         ("supplements", extra),
         ("anchors", places),
+        ("coincidences", overlap),
     ]:
         p = ROOT / (name + ".parquet")
         frame.to_parquet(p, index=False, compression="zstd")
@@ -271,6 +276,14 @@ def verify(folder):
     t = pd.read_parquet(folder / "reports.parquet")
     z = pd.read_parquet(folder / "spans.parquet")
     reader = pd.read_parquet(folder / "readings.parquet")
+    links = pd.read_parquet(folder / "coincidences.parquet")
+    if (
+        links.identity_confirmed.any()
+        or links.causal_eligible.any()
+        or links.duplicated(["episode_id", "loss_uid"]).any()
+        or not links.name_score.between(75, 100).all()
+    ):
+        raise ValueError("Improper overlap promotion")
     anchors = pd.read_parquet(folder / "anchors.parquet")
     if (
         anchors.position_observed.any()

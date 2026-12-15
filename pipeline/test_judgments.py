@@ -146,3 +146,39 @@ class InquiryTests(unittest.TestCase):
             (s.light, s.visibility, s.solar_60min, s.solar_90min),
             ("unknown", "fog", "sun_below_minus_6", "sensitive_or_twilight"),
         )
+
+    def test_vessel_pairs_and_location_conflicts(self):
+        from pipeline.inquiry_overlap import names
+
+        self.assertEqual(names("HELVETIA, S.S. and FANNY"), ["helvetia", "fanny"])
+        self.assertEqual(names("Alexandra (SS)"), ["alexandra"])
+        self.assertEqual(names(None), [])
+        d = pd.read_parquet(ROOT / "coincidences.parquet")
+        self.assertFalse(d.identity_confirmed.any() or d.causal_eligible.any())
+        self.assertEqual(len(d), 14)
+        self.assertEqual(d.episode_id.nunique(), 11)
+        self.assertEqual(
+            d[d.review_reason.eq("incompatible_locations")].loss_uid.tolist(),
+            ["ie_nms_wiid:W09383"],
+        )
+        self.assertEqual(d[d.episode_id.str.endswith("#105")].loss_uid.nunique(), 2)
+
+    def test_calendar_boundaries(self):
+        from pipeline.maritime_screen import calendar_precision
+
+        rows = pd.DataFrame(
+            dict(
+                loss_year=[1900, 1880, 1876, 1878, 1880],
+                loss_month=[2, 2, 11, 12, 6],
+                loss_day=[29, 29, 31, 31, 31],
+                loss_date_precision="day",
+            )
+        )
+        result = calendar_precision(rows)
+        self.assertEqual(
+            result.invalid_calendar_date.tolist(), [True, False, True, False, True]
+        )
+        self.assertEqual(result.reported_loss_day.dropna().tolist(), [29, 31, 31])
+        self.assertEqual(result.loss_day.dropna().tolist(), [29, 31])
+        self.assertTrue(result[result.invalid_calendar_date].loss_month.isna().all())
+        self.assertTrue(rows.loss_day.notna().all())
