@@ -1,0 +1,2 @@
+# Validation receipts hash the original bytes, including CSV record terminators.
+research/validation/*.csv -text whitespace=cr-at-eol,blank-at-eol,blank-at-eof,space-before-tab

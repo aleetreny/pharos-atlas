@@ -10,8 +10,8 @@ El fichero de referencias geocodificadas vigente contiene 10.379 filas, 3.929 co
 
 ## Registro anterior a la corrección · métricas archivadas
 
-**Fecha de auditoría:** 15 de diciembre de 2026  
-**Alcance:** Inspección forense en solo lectura del código en [`pipeline/archives/`](../pipeline/archives/), los artefactos congelados en `data/raw/archives/` y `data/processed/archives/`, la verificación exhaustiva de integridad SHA-256, las pruebas unitarias e integrales en [`pipeline/archives/tests/test_archives.py`](../pipeline/archives/tests/test_archives.py), y el registro de bugs detectados sin alterar datos existentes.  
+**Fecha de auditoría:** 15 de diciembre de 2026\
+**Alcance:** Inspección forense en solo lectura del código en [`pipeline/archives/`](../pipeline/archives/), los artefactos congelados en `data/raw/archives/` y `data/processed/archives/`, la verificación exhaustiva de integridad SHA-256, las pruebas unitarias e integrales en [`pipeline/archives/tests/test_archives.py`](../pipeline/archives/tests/test_archives.py), y el registro de bugs detectados sin alterar datos existentes.\
 **Restricción operativa respetada:** Cero descargas nuevas, cero ejecución en Modal (`$0,00`), cero llamadas VLM/OCR (`vlm_ocr_status = ready_for_olmocr2_not_invoked` en las 120 páginas piloto) y **cero modificaciones sobre `data/{raw,processed}/archives/`** para preservar los hashes `passage_key` en curso en [`pipeline/geocheck.py`](../pipeline/geocheck.py).
 
 ---

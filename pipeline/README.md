@@ -1,0 +1,57 @@
+# Reproducción del corte local de PharosGlobal
+
+El [contrato de datos](../docs/FRONTEND_DATA_CONTRACT.md) describe el contenido que se puede consultar. [La auditoría](../research/audits/FINAL_COMPLETENESS_AUDIT.md) fija qué puede afirmarse con esos datos. El directorio de entrega no se publica automáticamente.
+
+## Verificación desde la raíz del repositorio
+
+Se necesita la caché local de originales, inferencias, referencias y procesados. Los datos pesados se excluyen de Git. Un clon vacío no reproduce los archivos sin esas instantáneas y los sitios de origen pueden cambiar. El siguiente bloque no inicia trabajos en Modal. Usa el entorno científico existente en este equipo.
+
+```sh
+export P=/Users/alejandrotreny/Proyectos/exploracion/.venv/bin/python
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$PWD/_local/opticsdeps:$PWD:$PWD/_local/coastdeps:$PWD/_local/ocrdeps:$PWD/_local/tiles:$PWD/_local/deps"
+"$P" -m pipeline.checks
+```
+
+El verificador comprueba las pruebas de cada fichero en procesos separados, el inventario, los hashes, el contrato, las capas secundarias, las consultas en DuckDB-WASM, la lectura de los PMTiles por GDAL, el piloto CPU frente a los hashes CUDA y los cargos por aplicación. Requiere el registro de costes conciliado. Escribe `data/processed/checks.json` y `data/processed/vector_audit.json`. La omisión de la prueba local de GPU aparece en el resultado. Para verificar únicamente la integridad del paquete se puede ejecutar `"$P" -m pipeline.release --verify` sin la caché original.
+
+Componentes empleados en este equipo, sin presuponer que estén instalados en otras máquinas.
+
+- Python 3.12, NumPy 2.5.5, pandas 3.1.2, SciPy 1.18.1, scikit-learn 1.10.0, statsmodels 0.15.0, PyArrow 26.0.1, DuckDB 2.0.1 y GeoPandas 1.2.1.
+- Splink 5.0.0, sqlglot 30.40.0 y RapidFuzz 3.14.7 en `_local/deps`. Rasterio 1.5.2 y PMTiles 3.8.2 en `_local/opticsdeps`. Pyogrio 0.13.0, Shapely 2.2.0, pyproj 3.8.0, UTide 0.3.1, mapbox-vector-tile 2.3.0 y pyclipper 1.4.0.
+- Poppler para inspección y rasterización de PDF, RapidOCR ONNX Runtime 1.4.4, ONNX Runtime 1.32.0, OpenCV 5.1.0 y Pillow 13.0.0. Los modelos de GPU se fijan en los módulos de cada tarea.
+- Node con `@duckdb/duckdb-wasm@1.33.1-dev57.0` en `_local/wasm`. El motor informa v1.5.4. Los módulos se resuelven localmente mediante `NODE_PATH` en el verificador.
+
+## Reconstrucción de la entrega local
+
+Con todas las inferencias disponibles y las lecturas de referencia en `research/validation/`, el siguiente bloque reconstruye el paquete sin descargar fotos ni recalcular CUDA. Los agregados visuales dependen del inventario de medios. Si cambia una foto principal se tendrá que comprobar antes que existan su evaluación detallada, la máscara cuando proceda y su revisión. Los identificadores de estación de la proyección revisada se generan dentro de la tarea de empaquetado.
+
+```sh
+"$P" -m pipeline.encyclopedia index structures details &&
+"$P" -m pipeline.silhouettes &&
+"$P" -m pipeline.media_coverage &&
+"$P" -m pipeline.release &&
+"$P" -m pipeline.contract &&
+"$P" -m pipeline.checks
+```
+
+`release` construye en un directorio temporal, comprueba claves e integridad, ejecuta las consultas en WebAssembly y finalmente sustituye el directorio anterior. Algunos archivos de origen inmutables y de entrega pueden compartir inodo. No editar sus bytes en el sitio. Al sustituir un archivo, crear uno nuevo y renombrarlo. El hash de un contenedor DuckDB puede variar al regenerar los índices. Volver a generar el contrato y verificar cada corte. No se garantiza identidad binaria entre versiones de GDAL, DuckDB o las bibliotecas numéricas.
+
+## Dependencias entre etapas
+
+La tabla identifica los módulos de `pipeline`. Los informes enlazados incluyen entradas, censos, comandos y excepciones. Los controles publicados corresponden al corte local y no se heredan al actualizar una fuente.
+
+| Etapa | Origen y orden de cálculo |
+|---|---|
+| Inventario | `sources` con tareas `nga uscg wikidata osm hotham`, `registry`, `lights`, `signals`, `link` y `classify`. `bulletins` verifica disponibilidad. [Nacionales](../research/national.md), [vigencias](../research/vintages.md) y [regionales](../research/regional.md) conservan sus propios manifiestos. |
+| Identidades | `nps`, `chronology`, `catalog`, `stations`, `components`, `registers`, [crónicas](../research/chronicles.md), `events`, `physical`, `dimensions` y [materiales](../research/fabric.md). `transfer`, `support` y `contextual` solo evalúan. `projection` escribe en `reviewed/global`, dejando intacto el inventario base de las evaluaciones. |
+| Relieve | [Piloto CPU](../research/optics.md), `cuda_check` y `world` para las mallas. `world_export` y `atlas_optics` consolidan cada capa. Los modos `--potential`, `--additional`, `--hydro` y `--odbl` se procesan por separado. `tilepack world potential additional hydro odbl` crea las teselas por escenario. `relief` consolida los umbrales residuales. [Limitaciones físicas](../research/audits/AUDIT_WAVE_2.md). |
+| Imágenes | `commons` para P18 y `commons --categories 10000 --list-only` para las páginas P373. `category_metadata` procesa los títulos directos en lotes y `triage` aplica los criterios de atribución y selección. `vision` codifica las miniaturas nuevas. `attributes` procesa descripciones y fotos. `profiles` segmenta candidatas con altura. Las etiquetas de evaluación permanecen separadas. [Protocolo](../research/audits/AUDIT_WAVE_3.md). |
+| Historia | [Archivos](../research/archives.md), `ocr`, `transcripts`, `spreads`, `passage_ocr`, `incident_context`, [tablas](../research/cells.md) y [validación mensual](../research/monthly_corpus.md). `monthly_audit` comprueba las lecturas y `annual` contrasta la recopilación posterior. [Siniestros](../research/maritime.md), [Irlanda](../research/irish_places.md), `maritime_screen`, `irish_screen`, `replicate` y [diseños](../research/designs.md). No copiar las simulaciones al paquete. |
+| Costa | [Secuencia Sentinel y oleaje](../research/coast.md), `escarpments`, `england` y `usgs`. Los escenarios de Inglaterra, los transectos históricos de EE. UU. y la serie satelital miden fenómenos distintos. |
+
+La reproducción desde caché de los archivos primarios usa `"$P" -m pipeline.archives.run_all --from-cache`. Cambiar los archivos de partida invalida las relaciones por hash y requiere repetir las verificaciones dependientes. Las credenciales y las descargas originales quedan fuera de Git.
+
+## Facturación y procedencia
+
+Los trabajos remotos se lanzan desde su propio módulo como `__main__` con `MODAL_PROFILE=alejandrotreny100`, el cliente Modal 1.6.3 separado en `_local/modal` y un identificador de trabajo nuevo. [El lanzador](accelerator.py) comprueba la reserva antes de ejecutar y registra el cierre incluso si falla el cálculo. [El libro](MODAL_BUDGET_LEDGER.md) incluye también los intentos fallidos. Se conserva la reserva completa hasta que aparezca el coste bruto en la facturación. Para conciliar los cargos existentes sin lanzar inferencia se usa `"$P" -m pipeline.budget` con el CLI de Modal en el PATH. Repetir una ejecución pagada añade un cargo. Los trabajos cerrados no se vuelven a enviar durante la verificación local.

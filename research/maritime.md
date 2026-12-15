@@ -1,7 +1,7 @@
 # Registros Abiertos Georreferenciados de Siniestros Marítimos Históricos (Siglo XIX)
 
-**Fecha de ejecución verificada:** 15 de diciembre de 2026  
-**Alcance estricto:** [`pipeline/maritime/`](../pipeline/maritime/), `data/raw/maritime/`, `data/processed/maritime/`, [`research/maritime.md`](maritime.md).  
+**Fecha de ejecución verificada:** 15 de diciembre de 2026\
+**Alcance estricto:** [`pipeline/maritime/`](../pipeline/maritime/), `data/raw/maritime/`, `data/processed/maritime/`, [`research/maritime.md`](maritime.md).\
 **Restricciones respetadas:** Sin subagentes, sin Modal (`$0,00`), sin modificaciones fuera del módulo `maritime`, sin commits, sin eludir bloqueos HTTP 403/499/5xx, y **cero uso de UKHO sola, Wikipedia, OSM, Wikimedia ni Wikidata**. Presupuesto total de disco utilizado: **93,16 MB** (`71,07 MB` raw + `22,09 MB` procesados = **4,34 %** del tope de 2 GiB).
 
 ---

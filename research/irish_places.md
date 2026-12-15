@@ -1,7 +1,7 @@
 # Geocodificación Conservadora de Lugares de Siniestros Irlandeses (`ie_nms_wiid`, 1800–1913)
 
-**Fecha de ejecución verificada:** 15 de diciembre de 2026  
-**Alcance estricto:** [`pipeline/irish_places/`](../pipeline/irish_places/), `data/raw/irish_places/`, `data/processed/irish_places/`, [`research/irish_places.md`](irish_places.md).  
+**Fecha de ejecución verificada:** 15 de diciembre de 2026\
+**Alcance estricto:** [`pipeline/irish_places/`](../pipeline/irish_places/), `data/raw/irish_places/`, `data/processed/irish_places/`, [`research/irish_places.md`](irish_places.md).\
 **Restricciones respetadas:** Sin commits, sin subagentes, sin Modal (`$0,00`), sin `web/` ni redacción de manuscritos, sin alterar archivos fuente de solo lectura (`data/processed/maritime/casualties_19c_open_non_ukho.parquet`), **cero uso de OSM, Wikimedia, Wikipedia, Wikidata, UKHO, datos de peajes, 403 ni llamadas individuales a geocodificadores externos**, sin duplicar fuentes y **2,883 MB** de disco nuevo (**0,641 %** del tope de 450 MB).
 
 > **Advertencia metodológica obligatoria (sin elegibilidad causal):** Este módulo produce una capa **estrictamente descriptiva y trazable** de geocodificación conservadora de topónimos documentales de pérdida (*Place of Loss*). **NO afirma ni establece elegibilidad causal** para estimar efectos de faros: el `96,45 %` de los aceptados (`4.566 / 4.734`) utiliza coordenadas ancladas al topónimo de referencia con radios de incertidumbre de `0,35–12,5 km` (incompatibles por sí solos con fronteras subkilométricas de sombra óptica 3D DEM), las expresiones `"off <cabo>"` arrastran un riesgo residual de siniestros mar adentro, y `ie_nms_wiid` carece de columnas sistemáticas de noche/niebla y de denominador de tráfico marítimo (véase *Ashenfelter's Spike* y Peltzman-Jevons en `AGENTS.md`).

@@ -1,7 +1,7 @@
 # Inventario, Auditoría de Permisos/Unidades y Métricas — Registros Nacionales e Históricos (`pipeline/national/`)
 
-**Fecha de ejecución verificada:** 15 de diciembre de 2026  
-**Alcance:** Extracción real, reanudable y verificada por SHA-256 de registros académicos históricos (LAN, F-LAN, España HNGIS) y registros oficiales/patrimoniales nacionales, normalizados en el esquema común `data/processed/national/stations.parquet` más tablas temáticas sin pérdida.  
+**Fecha de ejecución verificada:** 15 de diciembre de 2026\
+**Alcance:** Extracción real, reanudable y verificada por SHA-256 de registros académicos históricos (LAN, F-LAN, España HNGIS) y registros oficiales/patrimoniales nacionales, normalizados en el esquema común `data/processed/national/stations.parquet` más tablas temáticas sin pérdida.\
 **Principio de integridad:** Cero datos inventados; coordenadas o fechas ausentes se dejan explícitamente `NULL` y cada campo temporal documenta su semántica real en `date_semantics`.
 
 ---

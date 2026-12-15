@@ -17,8 +17,8 @@ Reproducir con `python -m pipeline.chronicles.run_all`, `python -m unittest disc
 
 ## Registro anterior a la corrección · métricas archivadas
 
-**Fecha de ejecución verificada:** 15 de diciembre de 2026  
-**Alcance estricto:** `pipeline/chronicles/`, `data/raw/chronicles/`, `data/processed/chronicles/`, `research/chronicles.md`.  
+**Fecha de ejecución verificada:** 15 de diciembre de 2026\
+**Alcance estricto:** `pipeline/chronicles/`, `data/raw/chronicles/`, `data/processed/chronicles/`, `research/chronicles.md`.\
 **No duplicación verificada:** No se ha descargado, re-parseado ni duplicado `data/raw/history/us1994.pdf` (NPS *Inventory of Historic Light Stations*, 1994), `data/raw/history/chls.html` (Cape Hatteras), ninguna página de Cape Hatteras en `nps.gov`, ni ninguna fuente previamente ingerida en `pipeline/national/` / `data/processed/national/`. Sin causalidad, sin Modal, sin publicación y sin commits.
 
 ---
