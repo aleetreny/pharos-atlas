@@ -160,7 +160,7 @@ def _parse_inquiry_header_date(line: str) -> tuple[str | None, str | None, int |
     return iso, line.strip()[:140], yr or default_yr, mo, dy
 
 
-def parse_rothery_1882(spec: SourceSpec, ventry: dict[str, Any]) -> list[dict[str, Any]]:
+def parse_rothery_1882(spec: SourceSpec, ventry: dict[str, Any], *, narratives: dict[str, str] | None = None) -> list[dict[str, Any]]:
     """Parse Rothery & Squarey (1882) Board of Trade Wreck Commissioner Digest."""
     xml_info = _file_info(ventry, "djvu_xml")
     txt_info = _file_info(ventry, "djvu_txt")
@@ -257,6 +257,9 @@ def parse_rothery_1882(spec: SourceSpec, ventry: dict[str, Any]) -> list[dict[st
             idx_m = re.search(r"\bINDEX\s+OF\b|\bAPPENDIX\b|\bLONDON\s*:\s*PRINTED\b", body_clean)
             if idx_m:
                 body_clean = body_clean[:idx_m.start()].strip()
+
+        if narratives is not None:
+            narratives[f"{spec.source_id}#{i+1:03d}"] = body_clean
 
         page_start = char_to_page(m.start())
         page_end = char_to_page(max(m.start(), case_end - 1))
