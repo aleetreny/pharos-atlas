@@ -1,0 +1,89 @@
+PHAROS ATLAS
+A chart of lights by Alejandro Treny · 15 December 2026
+
+For exploration and historical study only. Never use this chart for navigation.
+Some towers are unlit, demolished or of uncertain identity. Incomplete records
+are left blank. Positions, timing, weather and visibility may be approximate.
+A listed signal describes an observation, not current operation. The sound
+is a musical interpretation of the light. Fog calls are synthesized separately.
+
+Catalogue and light characteristics
+
+This web edition adapts selected records from PharosGlobal 0.5.6 and its
+supplements. It combines sources of different dates. Items have been linked,
+selected, translated, abridged, converted to consistent units and, where
+indicated, modelled. Automated and AI-assisted checks are fallible.
+The providers below do not endorse this work. Their terms apply individually.
+
+• Wikidata contributors, structured statements and identifiers, CC0 1.0
+  https://www.wikidata.org/  https://creativecommons.org/publicdomain/zero/1.0/
+• National Geospatial-Intelligence Agency, List of Lights, publications
+  110–116, historical Marlin snapshot (2022). U.S. Government data.
+  https://github.com/ngageoint/marlin-android
+• U.S. Coast Guard, NAVCEN Light List (2026), U.S. Government data.
+  https://www.navcen.uscg.gov/light-lists
+• Commissioners of Irish Lights, station data, CC BY 4.0
+  https://www.irishlights.ie/  https://creativecommons.org/licenses/by/4.0/
+• Litvine & Dunn, French Lights and Navigational Aids (F-LAN), 2021, CC BY 4.0
+  https://doi.org/10.5281/zenodo.4597013  https://creativecommons.org/licenses/by/4.0/
+
+First-light dates are factual observations. Individual source links and terms
+are in each dated record under lit. Sources include U.S. Light-House Board,
+National Park Service and Coast Guard reports, Canadian and New Zealand
+Crown reports, the National Records of Scotland (© Crown copyright, OGL v3),
+Ponts et Chaussées, DIRM NAMO, Japanese Coast Guard (Public Data License 1.0),
+Taiwan MOTC, the Queensland Heritage Register, Heritage Council of Victoria
+and Australian Maritime Safety Authority (Australian sources CC BY 4.0).
+First lighting is distinct from construction, reconstruction and lens changes.
+
+Pictures and drawings
+
+Photographs remain with their authors on Wikimedia Commons and are requested
+directly as thumbnails. The caption links to the source and individual terms.
+The separate file image-credits.json lists authors, sources, credits, licences
+and modifications by original file hash. Some outlines are traced, simplified
+and scaled from these images. Where share-alike applies the outline carries
+the same licence as its source. Other drawings are schematic interpretations
+of reported height, colour or construction. The human reference is 1.75 m.
+https://commons.wikimedia.org/  https://creativecommons.org/licenses/
+
+Chart and type
+
+Inspired by J. & A. Walker's chart of the lights of the British Isles.
+Coastline adapted from GSHHG 2.3.7, P. Wessel & W. H. F. Smith,
+University of Hawaii and NOAA. Distributed under LGPL v3 or later.
+The coastlines have been simplified, divided into cells and delta encoded.
+Original data https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip
+Notices and terms in licenses/GSHHG-LICENSE.txt, licenses/COPYING.LESSERv3
+and licenses/COPYINGv3. Corresponding conversion source in licenses/coast.py.txt.
+Extract GSHHS_shp from the original archive. With Python, NumPy, Pyogrio,
+GeoPandas and Shapely installed, run python coast.py.txt --gshhg . --out data.
+The coast files in data/ can be replaced independently of the viewer.
+Font licences and copyright notices accompany each face in ../fonts/OFL-*.txt.
+
+Additional sources and terrain notices
+
+
+ca_ccg_notmar · Open Government Licence - Canada (Canadian Coast Guard List of Lights) · Canadian Coast Guard, List of Lights, Open Government Licence – Canada · https://open.canada.ca/en/open-government-licence-canada
+cl_cmn · CC0-1.0 (Consejo de Monumentos Nacionales de Chile) · Consejo de Monumentos Nacionales de Chile, CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+de_bsh · GeoNutzV (© BSH — Bundesamt für Seeschifffahrt und Hydrographie, Seezeichen nach S-57) · © Bundesamt für Seeschifffahrt und Hydrographie (BSH), Datenlizenz GeoNutzV · https://www.gesetze-im-internet.de/geonutzv/BJNR054700013.html
+fi_vayla · CC-BY-4.0 (Väylävirasto / Finnish Transport Infrastructure Agency) · Väylävirasto (Finnish Transport Infrastructure Agency), CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+fr_merimee · Licence Ouverte 2.0 (Etalab / Ministère de la Culture POP Mérimée) · Ministère de la Culture (France), base Mérimée / POP, Licence Ouverte 2.0 · https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+fr_shom_balisage · Licence Ouverte / Open Licence v2.0 (Etalab / SHOM Balisage 2026-06-17) · SHOM — Balisage maritime (2026-06-17), Licence Ouverte 2.0 · https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+lv_lja · CC-BY-4.0 (VSIA Latvijas Jūras administrācija, ajd_2026) · VSIA Latvijas Jūras administrācija (Maritime Administration of Latvia), CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+nl_rws · CC0-1.0 / Public Domain (Rijkswaterstaat Vaarweg Markeringen) · Rijkswaterstaat (Ministerie van Infrastructuur en Waterstaat), CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+no_kystverket · NLOD-2.0 (Kystverket Navigasjonsinstallasjoner - Lys) · Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Kystverket · https://data.norge.no/nlod/en/2.0
+nps94 · Public Domain (NPS 1994 Inventory of Historic Light Stations, factual fields only) · U.S. National Park Service, Inventory of Historic Light Stations (1994), Public Domain · https://www.npshistory.com/publications/historic-light-stations-1994.pdf
+nz_mnz · CC-BY-3.0-NZ (Maritime New Zealand) · Maritime New Zealand, Lighthouses dataset, CC BY 3.0 NZ · https://creativecommons.org/licenses/by/3.0/nz/
+tw_motcmpb · Taiwan-OGDL-1.0 (政府網站資料開放宣告; CC-BY-4.0 compatible) · Maritime and Port Bureau, MOTC (Taiwan), OGDL-1.0 · https://data.gov.tw/license
+uk_hes_scotland · OGL-UK-3.0 (Historic Environment Scotland Listed Buildings) · Contains Historic Environment Scotland and Ordnance Survey data © Crown copyright and database right (OGL v3.0) · https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+us_nps_nrhp · Public Domain (U.S. National Park Service NRHP, 17 U.S.C. § 105) · U.S. National Park Service, National Register of Historic Places (Public Domain) · https://www.nps.gov/subjects/nationalregister/data-downloads.htm
+uscg_navcen · Public Domain (USCG NAVCEN Light List, 17 U.S.C. § 105) · U.S. Coast Guard Navigation Center (NAVCEN), Light List GeoJSON (Public Domain) · https://www.navcen.uscg.gov/light-lists
+
+Experimental, not for navigation. Adjusted by PharosAtlas. Lights and bearings © Väylävirasto CC BY 4.0. https://creativecommons.org/licenses/by/4.0/
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+https://doi.org/10.5270/ESA-c5d3d65
+
+Experimental. Not for navigation.
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+https://doi.org/10.5270/ESA-c5d3d65
