@@ -1,0 +1,189 @@
+record_uid,reviewed,primary_stranding,event_date_iso,event_time_local,light,visibility,place,scan_page,evidence,notes,evidence_pages,time_precision,duplicate_of,event_kind
+uk_bot_rothery_1882#001,1,0,1876-07-27,,unknown,fog,35 miles E of Gibraltar,30,ultimately striking the barque […] she entered a fog,"Hora de entrada en niebla, testimonios discordantes.",30|30,,,collision
+uk_bot_rothery_1882#002,1,0,1876-10-11,,unknown,clear,Yantlet and Jenkin buoys,31,starboard bow of the yacht collided […] weather clear,Mediodía aproxima la maniobra anterior.,31|31,,,collision
+uk_bot_rothery_1882#003,1,0,1876-11-10,,unknown,unknown,entrance to the British Channel,32,Hurunui ran into […] Soon after 8 p.m.,Aviso tras las 20 h. Ocaso anterior.,32|32,,,collision
+uk_bot_rothery_1882#004,1,0,1876-11-12,,unknown,unknown,beyond Straits of Gibraltar,35,went down with her,"Noche del 11 al 12, fallo del gobierno hacia las 6.",35,,,foundering
+uk_bot_rothery_1882#005,1,1,1876-12-03,,unknown,unknown,vicinity of Coquet Light,35,she was run on to the beach […] recognised as the Coquet Light,Varada deliberada tras avistamiento de las 2.30. Cruce de medianoche.,35|35,,,beaching
+uk_bot_rothery_1882#006,1,1,1876-12-06,,unknown,unknown,Arbroath harbour entrance,36,became fixed fore and aft on the rocks,4.15 corresponde a las luces.,36,,,stranding
+uk_bot_rothery_1882#007,1,1,1876-12-05,,unknown,unknown,Cow and Calf Rocks,37,struck on the Cow and Calf Bocks,Gobierno perdido después de las 6.,37,,,stranding
+uk_bot_rothery_1882#008,1,0,,,unknown,unknown,Cascaes Bay,38,left the vessel about midnight,En la bahía el 8 de diciembre de 1876. Medianoche ambigua.,38,,,abandonment
+uk_bot_rothery_1882#009,1,0,1876-12-22,22:30,unknown,unknown,past Cape St. Vincent,39,About 10.30 a heavy sea broke,"Inundación inicial, evacuación del día siguiente excluida.",39,approx,,flooding
+uk_bot_rothery_1882#010,1,0,1876-12-18,,unknown,unknown,Channel,41,Ethel struck the star-,Las 4 indican avistamiento. Luz del día posterior.,41,,,collision
+uk_bot_rothery_1882#011,1,1,1876-11-19,,unknown,unknown,"Oland, opposite Stenasa",42,struck on the coast of Oland,Tras guardia de medianoche. Roce previo en Libau excluido.,42,,,stranding
+uk_bot_rothery_1882#012,1,0,1877-01-01,,unknown,unknown,Channel,44,the vessel suddenly sank,El temporal arrecia hacia las 9. No se precisa el vuelco.,44,,,foundering
+uk_bot_rothery_1882#013,1,1,1877-01-20,21:30,unknown,unknown,Redcar Rocks,44,took the ground at about 9.80,PDF 44 confirma 9.30 tras las 8.30 p.m. y Redcar Rocks. Luces de hornos.,44,approx,,stranding
+uk_bot_rothery_1882#014,1,1,1877-01-15,,unknown,unknown,N of Maspalomas Point,45,she took the g^und […] to the northward of Maspalomas Point,Tras medianoche. Se ve tierra alta poco antes de la 1.,45|45,,,stranding
+uk_bot_rothery_1882#015,1,1,1877-01-01,,unknown,unknown,Lydd coastguard station,46,beacljed the vessel within a ship's length,Varada deliberada tras avistar tierra hacia las 9.45.,46,,,beaching
+uk_bot_rothery_1882#016,1,1,1876-12-12,,unknown,unknown,"Boa Vista, W of Broyal Point",47,struck on a reef […] north side' of Boa Yista,"Tras medianoche. Playa después de derivar, colisión anterior excluida.",47|47,,,stranding
+uk_bot_rothery_1882#017,1,0,1877-01-09,,unknown,unknown,,48,she took a strong list to starboard,Escora con daño a la carga. Inspección diurna del 10 excluida.,48,,,damage
+uk_bot_rothery_1882#018,1,1,1877-01-31,,unknown,unknown,E end of Varne Sand,49,she touched upon the east end of the Yame Sand,PDF 49 confirma Varne y 31. Varada deliberada posterior excluida.,49,,,stranding
+uk_bot_rothery_1882#019,1,0,1877-02-20,,unknown,unknown,"Holyhead, inner harbour entrance",50,her port bow against the port quarter of the Stanley,Choque antes de varar en las rocas de la entrada del dique.,50,,,collision
+uk_bot_rothery_1882#020,1,1,1877-02-20,,unknown,unknown,4 or 5 miles N of River Adour mouth,52,she was beached at something like 4 or 5 miles,Varada deliberada tras romperse segunda cadena a las 8.30.,52,,,beaching
+uk_bot_rothery_1882#021,1,1,1877-02-21,,unknown,unknown,"White Stones Shoal, Sunderland",52,struck upon the White Stones Shoal,Contacto transitorio.,52,,,stranding
+uk_bot_rothery_1882#022,1,unknown,,,unknown,unknown,,53,never heard of after the 12th,"Último contacto, pérdida sin testigos.",53,,,missing
+uk_bot_rothery_1882#023,1,0,1876-12-02,,unknown,unknown,"Souter light bearing W.S.W., about 7 miles",55,Suddenly the lights of the Prince were observed to disappear,22.45 último avistamiento.,55,,,foundering
+uk_bot_rothery_1882#024,1,1,1877-01-03,,unknown,unknown,1¼ miles W by N of Clogher Head,56,a mile and a quarter W. by N. of Clogher Head,"PDF 55 confirma 3 de enero. Bruma a la 1, deriva hasta las 4, después varada deliberada.",56,,,beaching
+uk_bot_rothery_1882#025,1,1,1877-03-08,,unknown,unknown,reef N of Seil Mokawar,57,"between 8 and 9 p.m., when she ran on shore","Índice PDF 28, Seil. 20–21 h. Excluido roce en España.",57,,,stranding
+uk_bot_rothery_1882#026,1,0,1877-03-19,,unknown,unknown,below Mucking Light,58,she struck the barge,"Tras medianoche del 18. Duda entre niebla, bruma u objeto.",58,,,collision
+uk_bot_rothery_1882#027,1,1,1877-05-09,,unknown,unknown,"W extremity of Amlwch Bay, inside East Mouse",59,vessel ran on a reef,9.30 es el avistamiento de Point Lynas. Cairo separado.,59,,,stranding
+uk_bot_rothery_1882#028,1,0,1876-12-06,,night,unknown,,63,"night of the 6th, vapour was observed",Indicios de incendio. 12 p.m. ambiguo. Otra varada en la página 63.,63,,,fire
+uk_bot_rothery_1882#029,1,0,1877-04-29,10:20,unknown,unknown,,64,At about 10.20 an explosion took place,Tras parada matinal.,64,approx,,explosion
+uk_bot_rothery_1882#030,1,0,1877-04-25,,unknown,unknown,,65,"at 1.30 of the 25th, a cry","Alarma, sin meridiano. Humo interior.",65,,,fire
+uk_bot_rothery_1882#031,1,1,1877-06-06,12:30,unknown,unknown,Bragene Shoal,66,at 12.30 she ran aground,"Tras 2 a.m. y secuencia de 8, 11 y 12.",66,reported,,stranding
+uk_bot_rothery_1882#032,1,1,1877-06-01,,unknown,unknown,"Cape Tekeh, W of Cape Helles",66,ran ashore off Cape Tekeh,Guardia iniciada a medianoche del 31 de mayo.,66,,,stranding
+uk_bot_rothery_1882#033,1,0,1877-07-12,,unknown,unknown,Tongue Lightship,67,starboard bow of the Tongue Lightship,Colisión con buque faro.,67,,,collision
+uk_bot_rothery_1882#034,1,0,1877-09-11,,unknown,unknown,off Portland,68,off Portland […] vessel actually struck,20 h identifica situación y avistamiento.,68|68,,,collision
+uk_bot_rothery_1882#035,1,1,1877-08-29,,unknown,unknown,Shambles,70,five minutes afterwards was aground,Cinco minutos tras las 11.30 a.m.,70,,,stranding
+uk_bot_rothery_1882#036,1,1,1876-10-02,,unknown,fog,"N of the Ness, inside Newcombe Buoy",71,she took the ground […] more than a hour in a thick fog,"PDF 71, Ness. Tras sonda de las 7.30. El tribunal confirma niebla.",71|71,,,stranding
+uk_bot_rothery_1882#037,1,0,1877-10-15,15:30,unknown,unknown,,72,"At 3.30 p.m., having launched the lifeboat",Abandono. Hora de desaparición desconocida.,72,reported,,abandonment
+uk_bot_rothery_1882#038,1,1,1877-09-19,,unknown,fog,SW point of Fair Island,74,grounded on the rocks […] weather was foggy,"Rompientes hacia las 3.30, luego impacto.",74|74,,,stranding
+uk_bot_rothery_1882#039,1,1,,,unknown,fog,south coast of Newfoundland,74,until she struck the weather was foggy,"Guardia de medianoche del 18 de septiembre de 1877, aviso hacia las 2.30. Día civil ambiguo.",74,,,stranding
+uk_bot_rothery_1882#040,1,1,1877-08-03,,unknown,unknown,NW edge of Collomander Atoll,75,drifted bodily on to the rocks,"Índice PDF 26, Collomander. Rompientes media hora después de un ruido a las 8.30 o 9.",75,,,stranding
+uk_bot_rothery_1882#041,1,1,1877-10-11,,unknown,unknown,near Cape Glarenza,76,she suddenly took the ground,Islote en la aproximación. 1.20 corresponde a la corredera.,76,,,stranding
+uk_bot_rothery_1882#042,1,0,1877-11-18,,unknown,unknown,off Great Orme's Head,77,ulti- mately collided,Situación cercana previa. Buen tiempo sin indicación de alcance.,77,,,collision
+uk_bot_rothery_1882#043,1,0,1877-11-11,17:00,unknown,unknown,,79,at 5 p.m. they all went on board the Hewett,Hundimiento nocturno solo probable.,79,reported,,abandonment
+uk_bot_rothery_1882#044,1,1,1877-08-18,02:00,night,unknown,W coast of Yucatan,80,"at 2 a.m., she suddenly took the ground […] Nothing at all was done until daylight",Antes de la luz del día.,80|80,reported,,stranding
+uk_bot_rothery_1882#045,1,0,1877-11-22,,unknown,unknown,,81,all the crew left in her except the carpenter,Golpe de mar el 21 a las 3. Abandono tras mediodía del 22.,81,,,abandonment
+uk_bot_rothery_1882#046,1,1,1877-12-05,,unknown,unknown,reef near Ushant,82,vessel struck upon a reef of rocks,Posterior a ocho campanadas. No se convierte la guardia.,82,,,stranding
+uk_bot_rothery_1882#047,1,1,1877-11-30,20:40,night,other,"Nore Sands, inside first buoy",83,"ashore, at 8.40 […] night when, as was admitted, vessels could only be seen at a distance of half -a- cable's length",Alcance de medio cable sin causa meteorológica especificada.,83|83,reported,,stranding
+uk_bot_rothery_1882#048,1,0,1877-11-24,,unknown,unknown,North Sea,84,resolved to abajidon her,8 a.m. avistamiento del auxiliador.,84,,,abandonment
+uk_bot_rothery_1882#049,1,0,1877-11-10,,night,unknown,,85,steamer ran stem on […] night in question,6 a.m. avistamiento. Posible alteración del diario.,85|86,,,collision
+uk_bot_rothery_1882#050,1,1,1877-01-03,,unknown,fog,Holm Sand,87,remained fast on the Holm Sand […] weather being thick and foggj,"Tras sondar a las 10.15, bruma anterior.",87|87,,,stranding
+uk_bot_rothery_1882#051,1,0,1877-12-25,03:45,unknown,unknown,,88,At 3.45 she shipped a heavy sea,Inundación destructiva. Evacuación posterior.,88,reported,,flooding
+uk_bot_rothery_1882#052,1,1,1877-11-11,03:15,unknown,unknown,reef 2 miles ESE of Unskar,88,"3.15 a.m. of the 11th, when she grounded",Luz confundida con Ertholms.,88,reported,,stranding
+uk_bot_rothery_1882#053,1,0,1877-12-27,,unknown,unknown,off Oporto,90,left the ship adrift,"Última evacuación, tras salir la tripulación en dos fases. Destino incierto.",90,,,abandonment
+uk_bot_rothery_1882#054,1,0,1877-12-05,,day,unknown,,92,they were both taken to the Der Pommer,Última evacuación poco después de amanecer. Otra parcial el 2.,92,,,abandonment
+uk_bot_rothery_1882#055,1,0,1878-01-08,,night,clear,off Yantlet Creek,93,collision occurred […] night being clear for seeing lights,6.15 corresponde a la guardia.,93|93,,,collision
+uk_bot_rothery_1882#056,1,0,,,unknown,clear,Woolwich Reach,95,Benbow came stem on […] clear and moonlight,PDF 94 y 95. 2 de enero de 1878 frente a llegada el 20 en segunda versión. Luna matinal. Varada simultánea o posterior.,95|95,,,collision
+uk_bot_rothery_1882#057,1,1,1878-01-01,05:10,unknown,unknown,reef off Azamor Point,96,At about 10 minutes after 5 the vessel touched the ground,Salida a medianoche del 31 de diciembre.,96,approx,,stranding
+uk_bot_rothery_1882#058,1,0,1878-02-17,,unknown,fog,NE Bawdsey Buoy,98,two vessels came together […] in so thick a fog,Tras cambio de rumbo de las 9.30.,98|99,,,collision
+uk_bot_rothery_1882#059,1,0,1878-03-30,,day,unknown,,100,both boats shoved off […] By daylight of Saturday,Sábado siguiente al viernes 29. Nieve posterior.,100|100,,,abandonment
+uk_bot_rothery_1882#060,1,1,1878-04-08,,unknown,unknown,Briggs,102,in half-an-hour was aground on the Briggs,Media hora tras 22 o 22.30.,102,,,stranding
+uk_bot_rothery_1882#061,1,1,1878-04-18,,unknown,fog,2 miles E of Folkestone Harbour,102,vessel took the ground […] When the fog cleared off,"13.45 aviso, noche del reflotamiento excluida.",102|102,,,stranding
+uk_bot_rothery_1882#062,1,0,1878-04-07,,unknown,fog,upriver from Flushing,103,ran into a determined fog […] rush of steam,"Orion, explosión después de fondear. Véase 063.",103|103,,,explosion
+uk_bot_rothery_1882#063,1,0,1878-04-07,,unknown,fog,upriver from Flushing,105,ran into a determined fog […] rush of steam,"Repetición de 062, misma explosión. Fecha en copia legible.",105|105,,uk_bot_rothery_1882#062,explosion
+uk_bot_rothery_1882#064,1,0,1878-05-01,,night,unknown,near Mouse Light,107,struck the ketch […] night was intensely dark,Tras medianoche. Oscuridad sin prueba de niebla.,107|107,,,collision
+uk_bot_rothery_1882#065,1,1,1878-05-08,,unknown,fog,inner side of Long Sand,108,took the ground amidships […] weather was so foggy,Tras avistar rompientes hacia las 8.30.,108|108,,,stranding
+uk_bot_rothery_1882#066,1,1,1878-04-22,23:30,unknown,unknown,shoal NW of Ameland Island,109,"11.80 p.m. of the 22nd, when she struck",PDF 109 confirma 11.30 p.m. Diario alterado respecto al rumbo.,109,reported,,stranding
+uk_bot_rothery_1882#067,1,0,1878-05-05,,day,unknown,,110,the whole crew pulled to the stranger […] at daylight of the 5th,Abandono al ver otra nave. Pérdida nocturna conjetural.,110|110,,,abandonment
+uk_bot_rothery_1882#068,1,0,1878-05-10,,unknown,unknown,"Moville, Lough Foyle",113,a violent explosion took place,Tras relevo de las 16 h.,113,,,explosion
+uk_bot_rothery_1882#069,1,1,1878-06-06,,unknown,unknown,"Ras Hafun, E Africa",114,she struck and remained fast,"Tras las 22 h. Identificación tentativa del capitán, también en índice PDF 28.",114,,,stranding
+uk_bot_rothery_1882#070,1,0,1878-06-28,,unknown,unknown,Cardiff,114,an explosion took place,Durante la carga. Humboldt separado.,114,,,explosion
+uk_bot_rothery_1882#071,1,0,1878-07-19,,unknown,fog,near Tuskar,117,brigantine almost immediately sank […] fog was still very thick,Abordaje. Las 10 describen el rumbo.,117|117,,,collision
+uk_bot_rothery_1882#072,1,0,1878-09-20,,unknown,unknown,,118,immediately there was an explosion,Apertura a las 17 h. Oscuridad en la bodega.,118,,,explosion
+uk_bot_rothery_1882#073,1,0,1878-10-08,,unknown,unknown,,119,They then got into the boats,Tras noche de avería. Plymouth es puerto de recuperación.,119,,,abandonment
+uk_bot_rothery_1882#074,1,1,1878-07-18,,unknown,thick,near Cape St. Vincent,120,vessel struck […] weather became very thick,"Rocas o pecio, contacto tratado como varada. Despejó después.",120|120,,,stranding
+uk_bot_rothery_1882#075,1,0,1878-10-29,,unknown,unknown,,121,whole of the crew were taken on board,Abandono tras nueva galerna.,121,,,abandonment
+uk_bot_rothery_1882#076,1,1,1878-09-30,,unknown,unknown,"N side of Kyrk Point, Gottska",122,grounded on tho north side of Kyrk Point,Tras maniobras de las 2.25.,122,,,stranding
+uk_bot_rothery_1882#077,1,1,1878-09-26,,unknown,unknown,Hope Point,123,grounded at a place called Hope Point,"Rotura del remolque 4–4.30, encallamiento después.",123,,,stranding
+uk_bot_rothery_1882#078,1,0,1878-11-09,,unknown,unknown,off Gravesend,124,contact with the stern of the Westminster,"Primer abordaje, encallamiento final.",124,,,collision
+uk_bot_rothery_1882#079,1,0,1878-11-09,,unknown,unknown,vicinity of Newarp Lightship,125,running stem on into the Helena,Avistamiento hacia las 2. Deriva desde el último punto.,125,,,collision
+uk_bot_rothery_1882#080,1,0,1878-10-31,,unknown,unknown,about 3 miles from Tuskar,126,steamer struck the Fanny,3.38 a.m. avistamiento.,126,,,collision
+uk_bot_rothery_1882#081,1,0,1878-11-26,,unknown,fog,off Seacombe Ferry,128,starboard quarter collided […] intensely thick fog,9.30 salida y observación.,128|128,,,collision
+uk_bot_rothery_1882#082,1,0,1878-11-10,,unknown,unknown,"Limehouse, Cuckold's Point",130,"Morna, however struck her",Mediodía en Gravesend precede al choque.,130,,,collision
+uk_bot_rothery_1882#083,1,0,1878-11-24,07:30,unknown,unknown,,131,7.80 a.m. of the 24th an explosion,PDF 131 confirma 7.30 a.m.,131,reported,,explosion
+uk_bot_rothery_1882#084,1,1,1878-12-05,,unknown,unknown,West Nash,133,she struck the ground on the further point,Piloto despertado a las 9.30. Kate Kellock separado.,133,,,stranding
+uk_bot_rothery_1882#085,1,0,1878-12-14,,unknown,unknown,,136,"whole of the survivors, six in all",Dos días tras el temporal del 12 de diciembre.,136,,,abandonment
+uk_bot_rothery_1882#086,1,1,1878-10-19,,unknown,unknown,rocks off Dead Island,137,she struck aft twice,Luz vista 21.50. Excluido C. S. Butler.,137,,,stranding
+uk_bot_rothery_1882#087,1,1,1878-11-26,,unknown,unknown,"Cape Grisnez, French coast",138,almost immediately the vessel struck,Índice PDF 26. Después de medianoche. La luz no era Dungeness.,138,,,stranding
+uk_bot_rothery_1882#088,1,0,1878-05-28,,unknown,unknown,,139,"an explosion took place, lifting the deck",Visita del ingeniero entre las 18 y 19.,139,,,explosion
+uk_bot_rothery_1882#089,1,0,1878-11-10,22:00,unknown,unknown,,140,cabin and forecastle were found to be foil of smoke,Detección de humo. Niebla en la carga excluida.,140,approx,,fire
+uk_bot_rothery_1882#090,1,0,1879-01-01,,day,unknown,,142,At daylight of the Ist January […] were transferred to her,Abandono tras temporal de diciembre.,142|142,,,abandonment
+uk_bot_rothery_1882#091,1,1,1878-12-31,09:00,unknown,unknown,upper Bannow Bay,143,at 9 a.m. she struck the ground,Tras garrear.,143,reported,,stranding
+uk_bot_rothery_1882#092,1,0,1878-12-31,,unknown,haze,bay near Hook Point,144,impossible to get out of the bay […] weather hazy,Desarbolado para evitar varada. Bruma en la aproximación según tribunal.,144|144,,,damage
+uk_bot_rothery_1882#093,1,1,1879-01-13,05:30,unknown,unknown,¼ mile E of Blackgang Chine,145,about 5.30 a.m. of the 13th […] ran stem on to the shore,Año tras septiembre de 1878.,145|145,approx,,stranding
+uk_bot_rothery_1882#094,1,1,1878-12-18,,unknown,fog,coast of Portugal,146,took the ground directly […] thick and foggy weather,Índice PDF 28. Tras regreso al puente. Finisterre el día anterior.,146|146,,,stranding
+uk_bot_rothery_1882#095,1,1,1879-01-13,,unknown,haze,Barnard Sand,147,vessel struck on the Barnard Sand […] weather became hazy,Bruma desde las 2.30 según segundo. Impacto después de las 4. Amanecer del socorro excluido.,147|147,,,stranding
+uk_bot_rothery_1882#096,1,1,1879-01-04,05:00,unknown,unknown,2 or 3 miles W of Faraman Light,148,"until 5 a.m., when she ran ag^und",Confusión con Planier.,148,reported,,stranding
+uk_bot_rothery_1882#097,1,1,1879-01-17,03:00,unknown,unknown,Whitby Scar,149,At 3 a.m. of the 17th the vessel was aground,Hora del estado de varada.,149,reported,,stranding
+uk_bot_rothery_1882#098,1,0,1879-01-12,,unknown,unknown,Sunderland,150,struck a match than an explosion took place,Orden a las 11. Oscuridad futura.,150,,,explosion
+uk_bot_rothery_1882#099,1,1,1878-12-06,,unknown,unknown,W of Skaw Lighthouse,151,"struck, a little to the westward of the Skaw Lighthouse",Rompientes media hora tras 23.10.,151,,,stranding
+uk_bot_rothery_1882#100,1,1,1879-01-09,,day,unknown,reef at entrance to Cadiz Bay,152,ship struck […] it then being daylight,"Luz diurna ya en la aproximación, impacto tras sonda de 8.15 o 8.20.",152|152,,,stranding
+uk_bot_rothery_1882#101,1,1,1879-02-13,,unknown,unknown,SW extremity of Ridge Sand,153,struck on the S.W. extremity of the Ridge Sand,Secuencia tras las 20 h. Kingsdown posterior.,153,,,stranding
+uk_bot_rothery_1882#102,1,0,1878-12-21,11:00,unknown,unknown,,154,about 11 a.m. […] smoke was observed,Detección del incendio. Posición OCR dudosa.,154|154,approx,,fire
+uk_bot_rothery_1882#103,1,0,1879-02-23,,unknown,unknown,,155,She struck the Kewadin,Dudgeon la víspera. Las 5 aproximan maniobra anterior.,155,,,collision
+uk_bot_rothery_1882#104,1,1,1879-02-16,,unknown,unknown,"Tyne harbour, Fish Pier",157,she struck and became fast,Tras paso entre muelles.,157,,,stranding
+uk_bot_rothery_1882#105,1,1,1879-02-14,21:00,unknown,unknown,Tory Island,158,about 9 p.m. both vessels ran,Remolcador y remolcado simultáneos.,158,approx,,stranding
+uk_bot_rothery_1882#106,1,1,1879-02-16,,night,unknown,"Chaussee des Boeufs, W of Noirmoutier",159,struck heavily aft […] stopped till after dark,Primer impacto según capitán. La pérdida final fue en el extremo SO. Fuga posterior.,159|159,,,stranding
+uk_bot_rothery_1882#107,1,0,1879-03-04,,unknown,unknown,off Smith's Knoll,160,steamer struck her,Referencia de las 21 h previa.,160,,,collision
+uk_bot_rothery_1882#108,1,0,1879-03-14,00:20,night,clear,off Dungeness,162,collision occurred at 12.20 a.m. […] night dark but clear,Segundo oficial del Severn. Tras medianoche del 13.,162|162,reported,,collision
+uk_bot_rothery_1882#109,1,1,1879-03-12,,unknown,unknown,300 or 400 yards outside South Pier of Whitby,164,"vessel struck, about 300 or 400 yards",Después de las 12.30. Otra investigación en la página 165.,164,,,stranding
+uk_bot_rothery_1882#110,1,1,1879-03-20,,unknown,unknown,NW point of May Island,167,she strack with her starboard bow against the rocks,Resplandor o bruma ambiguos. Abandono posterior.,167,,,stranding
+uk_bot_rothery_1882#111,1,0,1879-04-12,,unknown,unknown,off Nash Point,170,violent explosion occurred in the after part,Situación de mediodía inmediatamente anterior.,170,,,explosion
+uk_bot_rothery_1882#112,1,1,1879-04-27,04:30,unknown,other,1½ miles N of Flamborough Head,174,stranding took place at 4.30 […] morning was so misty,PDF 174. Tribunal acepta 4.30 del oficial frente a 4.15 del capitán. Mist.,174|174,reported,,stranding
+uk_bot_rothery_1882#113,1,0,1879-04-20,,unknown,unknown,,175,Ahmaia was at once abandoned,Después de la señal de las 11.,175,,,abandonment
+uk_bot_rothery_1882#114,1,1,1879-03-19,15:04,unknown,unknown,E side of Tapley Shoal,175,At about four minutes after 3 p.m. […] east side of Tapley Shoal,Hora de notar el contacto.,175|175,approx,,stranding
+uk_bot_rothery_1882#115,1,0,1879-04-13,07:15,unknown,unknown,within about 60 miles of Cape Finisterre,176,an explosion occurred in the after part,Mañana siguiente al 12.,176,approx,,explosion
+uk_bot_rothery_1882#116,1,1,1879-06-18,00:30,unknown,unknown,Nash Sands,178,struck the ground at about 12.30 a.m.,Tras cambio de guardia de medianoche.,178,approx,,stranding
+uk_bot_rothery_1882#117,1,1,1879-06-10,,unknown,thick,2 miles N of Cushendun Coastguard Station,179,grounded on the rocks […] thick state of the weather,Relevo 4.10. Noche referida a guardia previa.,179|180,,,stranding
+uk_bot_rothery_1882#118,1,1,,,unknown,unknown,Renards Rocks,180,"she struck the rock, but without stopping","PDF 180 confirma midnight of the 8th de junio de 1879. Contacto tras las 2.45, día civil ambiguo.",180,,,stranding
+uk_bot_rothery_1882#119,1,1,1879-07-01,,unknown,unknown,E of Falmouth entrance,181,touched the ground and remained fast,Tras medianoche del 30 de junio. Tierra hacia 1.45.,181,,,stranding
+uk_bot_rothery_1882#120,1,1,1879-07-09,,unknown,unknown,Sandettie Bank,182,she suddenly struck tho ground,45 min tras 8.30. Banco probable según tribunal.,182,,,stranding
+uk_bot_rothery_1882#121,1,0,1879-06-29,16:00,unknown,unknown,off Yarmouth,183,at abont 4 p.m. was off Yarmonth,Explosión al pasar. Buen tiempo sin alcance.,183,approx,,explosion
+uk_bot_rothery_1882#122,1,1,1879-07-19,,unknown,unknown,entrance to Cymmeran Inlet,184,she struck and remained fast,Rocas reportadas hacia 21 h. Hispania separado.,184,,,stranding
+uk_bot_rothery_1882#123,1,1,1879-07-20,,unknown,thick,"Clay Head, NE of Douglas Harbour",186,vessel ran upon the rocks […] weather had become so thick,Tras cambio de día. Noche en comentario sobre mareas.,186|186,,,stranding
+uk_bot_rothery_1882#124,1,0,1879-07-22,,unknown,unknown,some miles off Folkestone,187,breaking her in half,Avería del bote al bajarlo después de caer un pasajero.,187,,,damage
+uk_bot_rothery_1882#125,1,0,1879-07-11,01:00,unknown,unknown,6 or 7 miles E of Eddystone,189,a crash was suddenly heard […] At about 1 o'clock,Tras medianoche. Hora según Bessie. Noche referida a la guardia previa.,189|189,approx,,collision
+uk_bot_rothery_1882#126,1,0,1879-07-29,06:45,unknown,unknown,,190,at about 6.45 the vessel went down,Hundimiento tras inundación a medianoche. River Lune separado.,190,approx,,foundering
+uk_bot_rothery_1882#127,1,1,1879-07-27,,unknown,thick,"N end of Bryher Island, Scilly Isles",194,struck on the north end of Bryher Island […] it was so thick,Tras oír oleaje hacia las 22.45.,194|194,,,stranding
+uk_bot_rothery_1882#128,1,1,1879-07-13,,unknown,unknown,"Hartwell Reef, Boa Vista",195,grounded was on the Hartwell Beef,Tras 1.30. Toque anterior el 4 excluido.,195,,,stranding
+uk_bot_rothery_1882#129,1,0,1879-08-20,,unknown,unknown,"Northfleet Hope, Tilbury Ness",195,steamer striking the barge at right angles,Abordaje tras pasar Tilbury.,195,,,collision
+uk_bot_rothery_1882#130,1,0,1879-08-13,,unknown,unknown,Barking Reach,197,struck the City of London amidships,Despejado al salir. Varada tras el choque para evitar hundimiento.,197,,,collision
+uk_bot_rothery_1882#131,1,1,1879-09-06,20:25,unknown,fog,"Polberro Cove, N of Lizard",199,vessel struck in a small bay […] At 8.26 they could only see a few yards,"PDF 199 confirma 8.25, Speed in Fog y mediodía del 6. Impacto al ver obstáculo.",199|199,approx,,stranding
+uk_bot_rothery_1882#132,1,1,1879-09-07,,unknown,thick,"Bickham Sand, Salcombe Bay",200,"she struck, the weather at the time being so thick",Tras 1.30 y maniobra.,200,,,stranding
+uk_bot_rothery_1882#133,1,1,1879-08-02,,unknown,unknown,mouth of River Volta,201,struck on breakers at the mouth,Dos intervalos de media hora tras consulta de las 18.30.,201,,,stranding
+uk_bot_rothery_1882#134,1,0,1879-09-18,,unknown,unknown,off Robin Hood's Bay,202,struck the lugger,Las 2 corresponden al acercamiento.,202,,,collision
+uk_bot_rothery_1882#135,1,0,1879-11-02,,unknown,unknown,,204,it was resolved to abandon her,Después de escora. Hundimiento probable.,204,,,abandonment
+uk_bot_rothery_1882#136,1,1,1879-09-27,,unknown,thick,Barrel Rock off Carnsore Point,205,"vessel struck, but cleared the rocks […] weather having become very thick","Rocas vistas hacia 22.30. Lugar atribuido retrospectivamente, índice PDF 26.",205|205,,,stranding
+uk_bot_rothery_1882#137,1,1,1879-10-19,,unknown,thick,Lydd coastguard station,207,took the ground opposite the coastguard station […] weather became thick again,Después de luces de las 2 a.m.,207|207,,,stranding
+uk_bot_rothery_1882#138,1,1,1879-11-13,01:00,unknown,unknown,Banjaard Bank,208,"about 1 a.m., when she struck",Tras deriva desde la tarde del 12.,208,approx,,stranding
+uk_bot_rothery_1882#139,1,1,1879-08-08,01:15,day,unknown,"Yugorski Straits, off Waigalch Island",209,"about a quarter past 1 o'clock, when she suddenly struck the ground […] light all through the night",Luz continua explícita durante la noche. No implica sol sobre el horizonte.,209|208,approx,,stranding
+uk_bot_rothery_1882#140,1,0,1879-10-26,13:30,unknown,unknown,about 240 miles from Cape de Verde Islands,209,At 1.30 p.m. of that day […] a puff of smoke,Detección del incendio.,209|209,reported,,fire
+uk_bot_rothery_1882#141,1,0,1880-01-04,21:30,unknown,unknown,off Slyne Head Lights,211,about 9.80 p.m. they left her,PDF 211 confirma 9.30 p.m. Varada posterior cerca de Aughros Point.,211,approx,,abandonment
+uk_bot_rothery_1882#142,1,0,,,unknown,unknown,,212,Ultimately the vessel foundered,"Agua el 1 de diciembre de 1879, preparativos el 2. Sin fecha inequívoca del hundimiento.",212,,,foundering
+uk_bot_rothery_1882#143,1,0,,,unknown,unknown,,216,consented to abandon her,"29 de noviembre, año ausente. Avistamiento entre 8 y 9.",216,,,abandonment
+uk_bot_rothery_1882#144,1,0,1879-11-29,,unknown,unknown,,218,In the morning a ship […] heard of the abandoned vessel,Abandono tras dos noches desde la avería del 27.,218|218,,,abandonment
+uk_bot_rothery_1882#145,1,0,,,unknown,unknown,,221,Gratitude bore down upon them,"Evacuación el 30, sin mes seguro. Intento fallido el 29.",221,,,abandonment
+uk_bot_rothery_1882#146,1,1,1880-01-28,,unknown,fog,"off North Sea Bay, N of Flamborough Head",223,struck on a scar […] thick fog having come on,Tras el relevo de mediodía.,223|223,,,stranding
+uk_bot_rothery_1882#147,1,unknown,,,unknown,unknown,,224,after which nothing more was heard of her,Desaparición tras dejar al práctico.,224,,,missing
+uk_bot_rothery_1882#148,1,unknown,,,unknown,unknown,,225,nothing more was heard of hfer,Solo salida. Causa incierta.,225,,,missing
+uk_bot_rothery_1882#149,1,unknown,,,unknown,unknown,,226,from that time nothing more was heard of her,Solo salida tras fondeo.,226,,,missing
+uk_bot_rothery_1882#150,1,0,1880-01-27,,unknown,unknown,Bilbao bar,228,an explosion took place in the engine room,La varada corresponde a otro barco.,228,,,explosion
+uk_bot_rothery_1882#151,1,unknown,,,unknown,unknown,,230,she was never heard of again,Nash Point marca último contacto.,230,,,missing
+uk_bot_rothery_1882#152,1,unknown,,,unknown,unknown,,232,from which time she was never heard of,Bar Light en el último contacto.,232,,,missing
+uk_bot_rothery_1882#153,1,unknown,,,unknown,unknown,,234,From that time nothing more was heard of her,Salida de Londres. Pérdida sin testigos.,234,,,missing
+uk_bot_rothery_1882#154,1,1,1880-03-08,,unknown,fog,"Bight of Castro, inside Point Maccarone",235,grounded on a flat rock […] weather had become foggy,Tras regreso al puente poco después de las 3. Despejado la víspera.,235|235,,,stranding
+uk_bot_rothery_1882#155,1,0,1880-02-13,,unknown,unknown,,236,"struck by a heavy sea, which carried away her mainmast",Primera avería mayor. Segunda el 15.,236,,,damage
+uk_bot_rothery_1882#156,1,0,1880-04-23,05:00,unknown,unknown,about 200 miles SW of Cape Palmas,238,fourth engineer heard a crash,PDF 238 confirma avería inicial. Evacuación y desaparición posteriores.,238,approx,,flooding
+uk_bot_rothery_1882#157,1,1,1880-05-21,,unknown,unknown,"Jutland, N of Agger Channel",239,Five minutes afterwards the ship struck heavily,2.30 rompientes. Cinco minutos desde la sonda.,239,,,stranding
+uk_bot_rothery_1882#158,1,unknown,,,unknown,unknown,,240,was never heard of again,Sin observaciones tras salir de Nueva York.,240,,,missing
+uk_bot_rothery_1882#159,1,unknown,,,unknown,unknown,,241,From that time she was never heard of,Sin observaciones tras salir de Nueva York.,241,,,missing
+uk_bot_rothery_1882#160,1,unknown,,,unknown,unknown,,242,nothing more was seen or heard of her,Último contacto en Nash Point. Revisión judicial posterior ajena.,242,,,missing
+uk_bot_rothery_1882#161,1,1,1880-06-18,,unknown,fog,E of Cape La Hague,244,when the vessel struck […] a fog had set in,Tras segunda sonda a 3.50.,244|244,,,stranding
+uk_bot_rothery_1882#162,1,unknown,,,unknown,unknown,,245,from that time nothing was heard of her,Avistamiento tras salida del práctico.,245,,,missing
+uk_bot_rothery_1882#163,1,unknown,,,unknown,unknown,,246,was never heard of again,Sin observación tras práctico.,246,,,missing
+uk_bot_rothery_1882#164,1,unknown,,,unknown,unknown,,247,From that time the Essex was not heard of,Intercambio de señales anterior a desaparición.,247,,,missing
+uk_bot_rothery_1882#165,1,0,1880-07-05,,unknown,unknown,Gravesend town pier,249,Duke of Cambridge ran into his vessel,Mediodía salida de Tilbury. Niebla de Hydaspes excluida.,249,,,collision
+uk_bot_rothery_1882#166,1,unknown,,,unknown,unknown,,253,from that time nothing more was heard of her,Último contacto fuera de la barra.,253,,,missing
+uk_bot_rothery_1882#167,1,1,1880-06-29,14:15,unknown,unknown,"Denham Shoal, entrance to Stockholm",254,at 2.15 she struck on Demban Shoal,"Índice PDF 26 y 28, Denham. Secuencia tras 1 p.m.",254,reported,,stranding
+uk_bot_rothery_1882#168,1,0,,,unknown,unknown,off Ryde Pier,254,two vessels came into collision,"5 de agosto, año omitido. Apelación Flos separada.",254,,,collision
+uk_bot_rothery_1882#169,1,1,1880-09-01,,unknown,unknown,S promontory of Bay of Lampaul,257,vessel struck […] thick bank of haze,"Banco visto por delante. Tribunal dice fog, sin confirmar inmersión.",257|257,,,stranding
+uk_bot_rothery_1882#170,1,0,1880-09-15,,day,unknown,,259,Aurora went down […] day beginning to break,Diez minutos después de orden de arriar a las 4.,259|259,,,foundering
+uk_bot_rothery_1882#171,1,1,,,unknown,unknown,Goodwin Sands,260,before he could reach the deck the vessel had struck […] hazy in the N.E.,"Índice PDF 27. Bruma sectorial tras 23.10 del 19 de septiembre de 1880, sin hora que descarte cambio de día. Luna y cielo despejado anteriores.",260|260,,,stranding
+uk_bot_rothery_1882#172,1,0,1880-10-08,,unknown,unknown,Channel,262,crew of the Yanikale left her,Mañana. Último punto previo St. Ives.,262,,,abandonment
+uk_bot_rothery_1882#173,1,0,1880-10-08,,night,clear,off Holyhead Bay,264,they were into her […] night being dark and stormy but clear,"Después de 1.55, segundo relato.",264|263,,,collision
+uk_bot_rothery_1882#174,1,unknown,,,unknown,unknown,,265,from that time was never seen or heard of,Último contacto el 22 de enero.,265,,,missing
+uk_bot_rothery_1882#175,1,0,1880-10-02,,unknown,unknown,near Newarp Lightship,266,struck the Taunton on the port bow,5.15 primer avistamiento.,266,,,collision
+uk_bot_rothery_1882#176,1,1,1880-10-22,,unknown,unknown,"Black Rock, Falmouth Harbour",267,keel of the vessel touched the rock,11 a.m. aproximación. Varada con vaciante.,267,,,stranding
+uk_bot_rothery_1882#177,1,0,1880-10-15,,night,clear,off Dungeness,268,struck the Actif on the port bow […] weather being clear but dark,"4.30 aproximación, luego maniobra.",268|268,,,collision
+uk_bot_rothery_1882#178,1,0,1880-10-24,,unknown,unknown,,270,crew were transferred to the Slavia,Abandono. Crookhaven el 22.,270,,,abandonment
+uk_bot_rothery_1882#179,1,unknown,,,unknown,unknown,,271,off Greenock she was never heard of,Último contacto con práctico.,271,,,missing
+uk_bot_rothery_1882#180,1,0,1880-10-10,,unknown,unknown,,272,On the 10th of October she was abandoned,Mañana. Recuperación posterior.,272,,,abandonment
+uk_bot_rothery_1882#181,1,1,1880-11-05,20:30,unknown,haze,E side of Hasborough Sands,274,"8.30, when she suddenly took the ground […] weather was thick and hazy",Haze con descriptor thick. Noche en señales posteriores.,274|274,reported,,stranding
+uk_bot_rothery_1882#182,1,0,1880-10-22,,unknown,unknown,,278,Macedonia suddenly capsized,Vuelco durante maniobra de vela.,278,,,capsizing
+uk_bot_rothery_1882#183,1,0,1880-09-01,,unknown,unknown,approaching Gibraltar,278,throwing her over on her beam ends,Primer golpe hacia 15 h. Hundimiento posterior.,278,,,foundering
+uk_bot_rothery_1882#184,1,0,1880-09-28,10:00,unknown,unknown,,279,cook observed smoke,Primer incendio. Reaparición hacia las 15 h y varada secundaria cerca de Hasle.,279,approx,,fire
+uk_bot_rothery_1882#185,1,1,1880-11-18,,unknown,unknown,near Kingsdown Coastguard Station,282,In a short time she touched,Garreo tras evitar choque. Oscuridad en transición anterior.,282,,,stranding
+uk_bot_rothery_1882#186,1,0,1880-11-16,,day,unknown,,283,At break of day they observed a vessel […] all hands were taken on board her,Abandono al amanecer tras avería de madrugada. Hundimiento inmediato.,283|283,,,abandonment
+uk_bot_rothery_1882#187,1,0,1880-11-16,,unknown,unknown,,284,"the vessel disappeared, carrying the rest of the crew",1 a.m. turbonada. 11.30 rescate.,284,,,foundering
+uk_bot_rothery_1882#188,1,0,,,unknown,unknown,5 miles from North Hinder Lightship,286,consented to abandon the vessel,Tras 23 h. Relato del 29 y referencia judicial al 30 de octubre de 1880 sin día inequívoco.,286,,,abandonment

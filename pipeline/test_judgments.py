@@ -1,0 +1,121 @@
+import json
+import unittest
+
+import pandas as pd
+
+from pipeline.judgments import FIELDS, locate, texts, ROOT, digest
+from pipeline.case_index import catalogue, classify, SOURCE, verify
+
+
+class InquiryTests(unittest.TestCase):
+    def test_exact_span(self):
+        answers = dict.fromkeys(FIELDS)
+        answers.update(impact="hit  the bar", place="Rock", light="dark", weather="Fog")
+        t = "Off Church Rock, the rock was darkened. She hit the bar in fog off Rock."
+        result = locate(json.dumps(answers), t)
+        k, i, j = result["impact"]
+        self.assertEqual((k, t[i:j]), ("literal", "hit the bar"))
+        self.assertEqual(result["place"][0], "multiple")
+        self.assertEqual(result["clock"][0], "unknown")
+        self.assertEqual(result["light"][0], "unverified")
+        self.assertEqual(result["weather"][0], "unverified")
+
+    def test_malformed_rejected(self):
+        valid = json.dumps(dict.fromkeys(FIELDS))
+        for raw in ("null", "", "[]", "{}", valid[:-1] + ',"impact":null}'):
+            self.assertTrue(
+                all(s == "invalid_json" for s, _, _ in locate(raw, "test").values())
+            )
+
+    def test_terms_without_inference(self):
+        for value in (
+            "clear of land",
+            "no fog",
+            "not clear",
+            "fog and haze",
+            "snow",
+            "thickened",
+        ):
+            self.assertIsNone(classify("weather", value))
+        self.assertIsNone(classify("light", "2 a.m."))
+        self.assertEqual(classify("light", "a dark night"), "night")
+        self.assertEqual(classify("weather", "thick weather"), "thick")
+
+    def test_clock_and_date_review(self):
+        d = catalogue(pd.read_parquet(SOURCE)).set_index("record_uid")
+        self.assertTrue(d.loc["uk_bot_rothery_1882#181", "clock_misattributed"])
+        self.assertTrue(d.loc["uk_bot_rothery_1882#025", "clock_interval"])
+        self.assertTrue(d.loc["uk_bot_titanic_1912#001", "weather_from_prior_message"])
+        self.assertTrue(d.loc["nm_1884_v53#0211", "coordinate_suspect"])
+        self.assertTrue(d.loc["nm_1880_v49#0192", "review_chronology"])
+        self.assertFalse(d.causal_eligible.any())
+
+    def test_abstain_and_exact_options(self):
+        from pipeline.evidence import candidates
+        from pipeline.case_index import ranking
+
+        text = "At noon the ship struck a reef in fog."
+        choices = candidates(text)
+        self.assertEqual(len(choices["weather"]), 1)
+        output = {f: [1.0] + [0.0] * len(v) for f, v in choices.items() if v}
+        output["weather"] = [0.0, 1.0]
+        rows = {r[0]: r[1:] for r in ranking(text, output)}
+        self.assertEqual(rows["impact"][0], "unknown")
+        self.assertEqual(rows["light"][0], "no_candidate")
+        self.assertEqual(rows["weather"][0], "literal")
+        self.assertEqual(text[slice(*rows["weather"][1:3])], "fog")
+        output["weather"] = [0.0, 0.0]
+        self.assertFalse(any(r[1] == "literal" for r in ranking(text, output)))
+        for bad in ([0.0], [0.0, float("nan")]):
+            output["weather"] = bad
+            with self.assertRaises(ValueError):
+                list(ranking(text, output))
+
+    def test_grounding(self):
+        verify(ROOT)
+        t = texts()
+        s = pd.read_parquet(ROOT / "spans.parquet")
+        self.assertEqual(set(t), set(s.record_uid))
+        self.assertEqual(set(s.field), set(FIELDS))
+        self.assertTrue(s.start.notna().equals(s.status.eq("literal")))
+        for r in s.itertuples():
+            body = t[r.record_uid]
+            self.assertEqual(r.text_sha256, digest(body))
+            if r.status == "literal":
+                self.assertEqual(digest(body[r.start : r.end]), r.quote_sha256)
+        self.assertEqual(
+            set(s[s.pilot].record_uid) & set(s[~s.pilot].record_uid), set()
+        )
+
+    def test_split_and_missed_events(self):
+        d = pd.read_parquet(ROOT / "readings.parquet").set_index("record_uid")
+        a = pd.read_parquet(ROOT / "supplements.parquet")
+        self.assertEqual(d.primary_record.sum(), 187)
+        self.assertEqual(d.evaluation.sum(), 175)
+        self.assertFalse(d[d.pilot].evaluation.any())
+        self.assertFalse(d.loc[d.duplicate_of.dropna()].evaluation.any())
+        self.assertTrue(d.loc[d.primary_stranding.eq("1"), "place"].notna().all())
+        self.assertFalse(d.causal_eligible.any() or a.causal_eligible.any())
+        self.assertTrue(a.record_uid.isin(d.index).all())
+        self.assertEqual(
+            a[a.light.eq("night") & a.visibility.eq("clear")].ship.tolist(),
+            ["Aros Bay"],
+        )
+        self.assertFalse(a.supplement_id.isin(d.index).any())
+
+    def test_wrong_page_and_unsupported_clock(self):
+        from pipeline.reading import check_quotes, agreement
+
+        d = pd.DataFrame(
+            [dict(record_uid="id", evidence_pages="1|2", evidence="A […] B")]
+        )
+        self.assertEqual(check_quotes(d, {1: "A", 2: "B"}, {"id": (1, 2)}), 2)
+        with self.assertRaises(ValueError):
+            check_quotes(d, {2: "A", 1: "B"}, {"id": (1, 2)})
+        stats = agreement(
+            pd.Series(["A", "A", None, None]), pd.Series(["A", "B", "B", None])
+        )
+        self.assertEqual(
+            [stats[k] for k in ("exact", "conflicts", "unsupported")], [1, 1, 1]
+        )
+        self.assertEqual(stats["matched_f1"], 0.4)
