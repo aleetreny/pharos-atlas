@@ -224,6 +224,24 @@ class TestChroniclesArtifactsAndIntegrity(unittest.TestCase):
         for pd_src in ("nps_gov", "uscg_cg232_gutenberg"):
             self.assertTrue(self.st.loc[self.st["source"] == pd_src, "open_redistribution_ok"].all())
 
+    def test_semantic_gate(self):
+        from pipeline.chronicles.semantics import REVIEW
+        reviewed = pd.read_csv(REVIEW)
+        lit = self.ev.loc[self.ev.event_type.eq("first_lit")]
+        self.assertEqual(len(lit),len(reviewed))
+        self.assertTrue(lit.chronicle_id.is_unique)
+        self.assertEqual(set(zip(lit.chronicle_id,lit.event_year)),set(zip(reviewed.chronicle_id,reviewed.year_first_lit)))
+        self.assertTrue(lit.review_source.notna().all())
+        for name in ("Billingsgate Island", "Kish Bank", "Inisheer"):
+            rows=self.st[self.st.station_name.str.contains(name,case=False,na=False)]
+            self.assertGreater(len(rows),0)
+            self.assertTrue(rows.year_first_lit.isna().all())
+        portland=self.cons[self.cons.pharos_name.eq("Portland Head Light")]
+        self.assertEqual(list(portland.year_first_lit),[1791])
+        self.assertTrue(self.cons.loc[self.cons.year_first_lit.isna(),"year_fresnel_upgrade"].isna().all())
+        for k in ("co_characteristic_change_at_fresnel","co_fog_signal_at_fresnel","co_fuel_change_at_fresnel"):
+            self.assertFalse(self.cons.loc[self.cons.pure_fresnel_conversion_candidate,k].any())
+
     def test_golden_benchmark_lighthouses(self) -> None:
         by_eid = self.cons.set_index("entity_id")
 

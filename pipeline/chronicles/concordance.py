@@ -586,7 +586,7 @@ def build_entity_consensus(matched_df: pd.DataFrame, pg: pd.DataFrame) -> pd.Dat
         pinfo = pg_map.get(eid, {})
         sources = sorted(grp["source"].unique().tolist())
         urls = sorted(grp["source_url"].dropna().unique().tolist())
-        open_ok = bool(grp["open_redistribution_ok"].any())
+        open_ok = bool(grp["open_redistribution_ok"].all())
 
         # 1. Reconcile year_first_lit (prefer highest-basis explicit lighting evidence; never average conflicts!)
         fl_sub = grp[grp["year_first_lit"].notna()].copy()
@@ -665,7 +665,7 @@ def build_entity_consensus(matched_df: pd.DataFrame, pg: pd.DataFrame) -> pd.Dat
                 co_fuel = bool(same_fr["co_fuel_change_at_fresnel"].any())
                 co_char = bool(same_fr["co_characteristic_change_at_fresnel"].any())
                 fr_type = "conversion_with_new_tower" if co_new else "conversion_existing_station"
-                pure_cand = bool(not co_new and not co_h and not co_rel)
+                pure_cand = not any([co_new, co_h, co_rel, co_fog, co_fuel, co_char]) and bool(same_fr["pure_fresnel_conversion_candidate"].all())
             elif year_first_lit is not None and abs(year_fr_first - year_first_lit) <= 1:
                 fr_type = "original_with_first_light"
                 year_fr_upg = None
@@ -770,6 +770,8 @@ def run_concordance() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[st
     link_cols = matched[["chronicle_id", "entity_id", "match_status"]].drop_duplicates("chronicle_id")
     events = ev_raw.merge(link_cols, on="chronicle_id", how="left")
 
+    from .semantics import reviewed
+    matched, events = reviewed(matched, events)
     consensus = build_entity_consensus(matched, pg)
 
     matched.to_parquet(PROC_DIR / "stations_chronicles.parquet", index=False, compression="zstd")

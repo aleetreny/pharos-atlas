@@ -1,5 +1,22 @@
 # Crónicas Históricas de Faros: Primer Encendido, Torres Posteriores, Conversión Fresnel y Concordancia con `PharosGlobal`
 
+## Revisión que sustituye los resultados iniciales
+
+La extracción amplia confundía la fundación de una estación, la construcción de una torre y la primera exhibición de una luz. También incluía menciones de otros lugares. Las cifras de 695 fechas y 52 conversiones del análisis inicial quedan retiradas. Los extractos automáticos se conservan como pistas en `service_proxy_year` y `optic_proxy_year`.
+
+[La revisión](validation/dated_lights.csv) fija la identidad de la crónica, su hash y la entidad. Es una lectura por agente de pasajes seleccionados por su precisión textual y de contexto adicional donde había dudas. No es una muestra aleatoria ni una validación humana independiente. [El filtro](../pipeline/chronicles/semantics.py) falla si cambia la evidencia. Se revisaron 112 registros de encendido para 108 entidades de 747 enlazadas. Las cuatro coincidencias entre crónicas pueden compartir fuente. Se conservaron 19 fechas de instalación óptica, siete originales y doce posteriores. Tres de estas últimas coinciden con torres nuevas y dos con cambios de característica. Las otras siete requieren comprobar tráfico, obras y las fuentes de la variación temporal antes de servir de tratamiento.
+
+- En Portland Head, la torre se terminó en 1790 y el primer encendido registrado fue en 1791. En Ocracoke se usa el emplazamiento del NPS de 1823 y se guarda por separado la referencia a Shell Castle. Se excluyeron las referencias cruzadas a Bird Island en Billingsgate y a Inishmore en Inisheer, así como el buque faro de Kish Bank.
+- Las fichas de construcción de Trinity House se contrastaron con [National Transport Trust](https://www.nationaltransporttrust.org.uk/heritage-sites/heritage-detail/eddystone-lighthouse) para Eddystone y [Historic England](https://historicengland.org.uk/listing/the-list/list-entry/1309148) para Hartland Point. En Flamborough se verificó en la narración la mención de diciembre de 1806.
+- De 89 comparaciones con P571, 73 coinciden, 7 difieren un año, 6 son anteriores por más de uno y 3 posteriores por más de uno. Dos de estas últimas coinciden con torres posteriores con tolerancia de un año. No se extrapola esta discrepancia al mundo.
+- La capa de crónicas abiertas se limita a 42 afirmaciones revisadas de fuentes federales, sin citas literales. El consenso y las evidencias no abiertas están separados. La categoría de conversión sin cointervenciones detectadas no implica exogeneidad.
+
+Reproducir con `python -m pipeline.chronicles.run_all`, `python -m unittest discover -s pipeline/chronicles` y `python -m pipeline.nearby`. Las métricas vigentes están en `data/processed/chronicles/chronicles_metrics.json`.
+
+---
+
+## Registro anterior a la corrección · métricas archivadas
+
 **Fecha de ejecución verificada:** 15 de diciembre de 2026  
 **Alcance estricto:** `pipeline/chronicles/`, `data/raw/chronicles/`, `data/processed/chronicles/`, `research/chronicles.md`.  
 **No duplicación verificada:** No se ha descargado, re-parseado ni duplicado `data/raw/history/us1994.pdf` (NPS *Inventory of Historic Light Stations*, 1994), `data/raw/history/chls.html` (Cape Hatteras), ninguna página de Cape Hatteras en `nps.gov`, ni ninguna fuente previamente ingerida en `pipeline/national/` / `data/processed/national/`. Sin causalidad, sin Modal, sin publicación y sin commits.
