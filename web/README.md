@@ -49,6 +49,8 @@ python web/tools/check_atlas.py
 
 La última orden solo requiere Python estándar. Comprueba las claves, todos los ciclos y contornos, enlaces a los créditos, los tres escenarios y todas las celdas de costa. No descarga imágenes ni lanza trabajos en la nube.
 
+Para comprobar los recorridos de usuario, ejecutar `node web/tools/check_browser.mjs` con `playwright-core`, Chromium y WebKit disponibles. La prueba local intercepta las peticiones sin levantar un servidor. Para probar la publicación, usar `node web/tools/check_browser.mjs https://aleetreny.github.io/pharos-atlas/`. Incluye selección con ratón y toque, búsqueda por país y nombres locales, comparación de altura, visibilidad, sonido, recuperación de un enlace mal formado y recarga de una ficha. El teléfono se simula en WebKit.
+
 ## Despliegue
 
 Con los cambios confirmados en `main`, `python web/tools/pages.py` construye y comprueba un árbol estático con un índice Git temporal. Tras subir `main`, `python web/tools/pages.py --push` lo publica en la raíz de la rama `gh-pages`, conservando su historial. Solo se copian el HTML, JS, estilos, tipografías, datos públicos y `.nojekyll`. Pages debe estar configurado para servir esa raíz. Comprobar el sitio público y una ficha tras cada publicación.
