@@ -12,6 +12,60 @@ from .escarpments import find_edge, bearing_estimate
 
 
 class Tests(unittest.TestCase):
+    def test_usgs_alignment_and_dates(self):
+        from .usgs import summarize
+
+        lines = pd.DataFrame(
+            {
+                "site_id": ["a"] * 5 + ["b"] * 3,
+                "USAorder": range(8),
+                "gap_m": [10, 20, 30, 255, 20, 80, 80, 120],
+                "axis_gap_deg": [10, 15, 30, 5, 31, 5, 1, 0],
+                "LRR": [-1, -2, -0.3, 5, 9, 0.2, 2, 4],
+                "LCI90": [0.4] * 8,
+                "DateRange": ["1850-2016"] * 7 + ["1850-2017"],
+            }
+        )
+        sites = pd.DataFrame(index=pd.Index(["a", "b"], name="site_id"))
+        result = summarize(lines, sites, 250)
+        self.assertEqual(result.transects.tolist(), [3, 3])
+        self.assertEqual(result.long_rate_m_yr.tolist(), [-1, 2])
+        self.assertEqual(result.nonoverlap.tolist(), [True, False])
+        self.assertAlmostEqual(result.retreat_share.iloc[0], 2 / 3)
+        self.assertEqual(summarize(lines, sites, 100).site_id.tolist(), ["a"])
+
+    def test_reference_selection(self):
+        from .support import labelled
+        from .transfer import benchmark
+
+        aid = pd.DataFrame(
+            dict(
+                id=["a", "b"],
+                lat=[0.0, 1.0],
+                lon=[0.0, 0.0],
+                qid=[None, None],
+                core=[True, False],
+                extended=[True, False],
+                pred=[True, False],
+                weak_label=[-1, -1],
+            )
+        )
+        refs = pd.DataFrame(
+            dict(
+                source=["p", "q", "p"],
+                source_id=["1", "2", "3"],
+                station_type=["lighthouse", "buoy", "range_light"],
+                lat=[0.0, 0.0, 1.0],
+                lon=[0.0, 0.0, 0.0],
+                country=["XX"] * 3,
+            )
+        )
+        rows, counts = benchmark(refs, aid, {"b"})
+        self.assertEqual(counts["conflicts"], 1)
+        self.assertEqual(rows.id.tolist(), ["b"])
+        self.assertTrue(rows.seen.all())
+        self.assertEqual(labelled(aid, refs).index.tolist(), [1])
+
     def test_directional(self):
         from .optics.photometry import sectors
 

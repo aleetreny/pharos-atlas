@@ -136,6 +136,42 @@ def stats(d):
     )
 
 
+def sensitivity(sites, pairs):
+    # One comparison per cluster sharing a USGS line. Otherwise nearby lights reuse evidence.
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    m = pairs[
+        (pairs.gap_m <= 250)
+        & (pairs.axis_gap_deg <= 30)
+        & pairs.site_id.isin(sites.site_id)
+    ]
+    i = pd.Index(sites.site_id).get_indexer(m.site_id)
+    j = pd.factorize(m.USAorder)[0]
+    links = csr_matrix((np.ones(len(i)), (i, j)))
+    groups = connected_components(links @ links.T, directed=False)[1]
+    unique = (
+        sites.assign(group=groups)
+        .sort_values(["min_gap_m", "site_id"])
+        .drop_duplicates("group")
+    )
+    remove = []
+    for _, g in unique.groupby(["cell_x", "cell_y"]):
+        remove.append(stats(unique.drop(g.index)))
+    return dict(
+        disjoint=stats(unique),
+        excluding_position_flags=stats(unique[~unique.check_position]),
+        leave_cell_out={
+            k: [
+                min(t[k] for t in remove if t[k] is not None),
+                max(t[k] for t in remove if t[k] is not None),
+            ]
+            for k in ["rho", "auc"]
+        },
+        counts_above_30m=int(unique.shift_m.abs().gt(30).sum()),
+    )
+
+
 def build():
     t, inputs = read_usgs()
     inputs.extend([IN / "coast.parquet", IN / "annual.parquet"])
@@ -181,6 +217,7 @@ def build():
         max_degrees=30,
         min_transects=3,
         radii=summary,
+        posthoc=sensitivity(result[result.radius_m.eq(250)], pairs),
         calibrated=False,
         outputs={k: sha(ROOT / (k + ".parquet")) for k in ["pairs", "sites"]},
     )

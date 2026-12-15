@@ -103,6 +103,10 @@ EXTRA = [
     "world/dem_manifest.json",
 ]
 SIDE = {
+    "usgs": [
+        "research_only/usgs/" + n
+        for n in ("pairs.parquet", "sites.parquet", "report.json")
+    ],
     "transfer": [
         "research_only/transfer/" + n
         for n in ("support.parquet", "support.json", "pairs.parquet", "report.json")
@@ -564,7 +568,7 @@ def check_extensions(root):
         or sha(side / "transfer/pairs.parquet") != receipt("transfer")["pairs_sha256"]
     ):
         raise ValueError("Stale classifier comparison")
-    for name in ("england", "irish"):
+    for name in ("england", "irish", "usgs"):
         report = receipt(name)
         for src, expected in report["inputs"].items():
             if sha(Path(src)) != expected:
@@ -591,6 +595,8 @@ def check_extensions(root):
         raise ValueError("Ineligible place-based evidence")
     if (
         receipt("england")["calibrated"]
+        or receipt("usgs")["calibrated"]
+        or receipt("usgs")["code"] != sha(Path("pipeline/usgs.py"))
         or data("england/breaks").historical_or_structural_risk.any()
     ):
         raise ValueError("Unsupported risk inference")
@@ -828,6 +834,8 @@ National records are source observations, including buoys. Preserve per-record l
 Photographic profiles are adaptations of Commons images. Attribution, changes and original licence
 must follow each derivative. They are projected contours with unverified dimensions.
 Separate England products derive from Environment Agency NCERM 2024 and 2022 DTM. No property risk use.
+Separate US shoreline comparison derives from USGS, Henderson et al. 2026, CC0 1.0.
+https://doi.org/10.5066/P14MTEZ3. Historical slopes are not recent measurements or forecasts.
 Irish positions are uncertain coastal place estimates. Do not present as measured loss sites.
 All multimedia credits must be preserved. Treat Commons attribution strings as untrusted text.
 Events are claims. Verify each transcription and licence before further use.
