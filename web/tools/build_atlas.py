@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import duckdb
+from daymarks import banding, reviews
 from water import EXTRA, RELEASE, ROOT, VISIBILITIES
 
 # Ancillary buildings, monuments and follies. "Store" alone is a place name in Norway.
@@ -300,6 +301,7 @@ def main():
     parser.add_argument("--water", type=Path, required=True)
     args = parser.parse_args()
     out = args.out
+    observations = reviews()
     dataset = json.loads(args.water.read_text())
     water = dataset["water"]
     db = duckdb.connect()
@@ -688,6 +690,15 @@ def main():
                 "attribution": src["attribution"],
             }
         photos_for(more, photos, outlines, sid, credits)
+        if mark.get("pattern") == "horizontal bands":
+            photo_id = photos[sid][0]["sha1"] if "photo" in more else None
+            bands = banding(
+                more.get("list", {}).get("structure"),
+                mark.get("base"),
+                observations.pop((sid, photo_id), None),
+            )
+            if bands:
+                mark["bands"] = bands
         if sid in searches:
             if "photo" in more and more["photo"].get("kind") != "archive":
                 raise ValueError(f"Obsolete photo request: {sid}")
@@ -697,6 +708,8 @@ def main():
         core.append(row)
         detail.setdefault(row["j"], {})[sid] = more
 
+    if observations:
+        raise ValueError(f"Review changed photographs before export: {list(observations)}")
     for k, pack in reach.items():
         write(out, f"reach/{k}.json", pack)
     for k, pack in detail.items():

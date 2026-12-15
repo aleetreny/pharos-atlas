@@ -24,8 +24,8 @@ try {
   });
   await page.goto(site);
   const stats = await page.evaluate(async () => {
-    const { lightSheet } = await import("./js/leaf.js?ed=folio");
-    const { supplement, cells } = await import("./js/extra.js?ed=folio");
+    const { lightSheet } = await import("./js/leaf.js?ed=paint");
+    const { supplement, cells } = await import("./js/extra.js?ed=paint");
     const { clockwork } = await import("./js/rhythm.js");
     const data = name => fetch("data/" + name + ".json").then(r => r.json());
     const [{lights}, meta, lenses] = await Promise.all([data("lights"), data("extra/extra"), data("extra/lenses")]);
@@ -59,6 +59,21 @@ try {
         plate.dispatchEvent(new Event("toggle"));
         require(plate.querySelectorAll(".tower-study, .site-study svg").length === 1, "missing drawing");
         if (d.list?.structure) require(sheet.entries.querySelector(".quote"), "missing original description");
+        if (d.mark?.pattern === "horizontal bands") {
+          const b = d.mark.bands, count = b?.spans?.length ?? 0;
+          const tower = sheet.entries.querySelector('[data-k="tower"]');
+          if (tower && tower !== plate) {
+            tower.open = true;
+            tower.dispatchEvent(new Event("toggle"));
+          }
+          require(sheet.entries.querySelectorAll(".shaft-band").length === count, "wrong number of bands");
+          if (b && !b.held && !count) require(tower.querySelector(".paint-detail"), "unspecified band count");
+          if (b?.disputed) require(tower.querySelector("figcaption").textContent.includes("differs"), "hidden discrepancy");
+          const front = sheet.body.find(node => node.classList?.contains("front"));
+          const sketch = front.querySelector('.elevation[aria-label^="Sketch"]');
+          const expected = sketch && d.mark.shape !== "skeletal" ? count : 0;
+          require(front.querySelectorAll(".shaft-band").length === expected, "incorrect preview");
+        }
         plate.open = false;
         if (card) {
           const old = sheet.entries.childElementCount;

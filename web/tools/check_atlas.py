@@ -7,6 +7,8 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from daymarks import banding, reviews
+
 DATA = Path(__file__).resolve().parents[1] / "data"
 
 
@@ -142,6 +144,12 @@ def verify_supplements(lights, details):
     assert [r[1] for r in rows] == sorted((r[1] for r in rows), reverse=True)
     assert len(heights["outlines"]) == totals["outlines"]
     assert heights["credits"].keys() == heights["outlines"].keys()
+    assert heights["bands"] == {
+        sid: bands["spans"]
+        for sid, _, kind, *_ in rows
+        if kind == "s"
+        and (bands := details[sid][1].get("mark", {}).get("bands", {})).get("spans")
+    }
     for sid, m, kind, *_ in rows:
         assert m == details[sid][1]["tower"]["m"], sid
         assert (kind == "o") == (sid in heights["outlines"]), sid
@@ -173,6 +181,13 @@ def check():
     verify_supplements(lights, details)
     reach = packs("reach", 256)
     credits = read("image-credits.json")
+    by_page = {v["descriptionurl"]: key for key, v in credits.items()}
+    observations = reviews()
+    assert banding("White tower, red bands; 33.", "white") == {"colour": "red"}
+    assert len(banding("White tower, three red bands.", "white")["spans"]) == 3
+    assert len(banding("White tower, 3 black bands.", "white")["spans"]) == 3
+    assert len(banding("Tower with 6 foot green band.", "white")["spans"]) == 1
+    assert banding("White dayboard, red band.", "white") is None
     archived = {v["descriptionurl"] for v in credits.values()}
     images = set()
     used_photos = set()
@@ -187,6 +202,19 @@ def check():
     for l in lights:
         sid = l["i"]
         index, d = details.pop(sid)
+        mark = d.get("mark", {})
+        if mark.get("pattern") == "horizontal bands":
+            sha = by_page.get(d.get("photo", {}).get("page"))
+            observation = observations.pop((sid, sha), None)
+            expected = banding(
+                d.get("list", {}).get("structure"), mark.get("base"), observation
+            )
+            assert mark.get("bands") == expected, sid
+            if observation:
+                assert d["photo"].get("kind") != "archive" and expected["photo"], sid
+                assert expected["spans"] == observation, sid
+        else:
+            assert "bands" not in mark, sid
         assert index == l["j"] and d["country"] == l["c"] and d["name"] and l["n"], sid
         assert -90 < l["y"] < 90 and -180 <= l["x"] <= 180
         for field in ("tower", "photo", "outline", "reach", "lit", "fog"):
@@ -284,6 +312,7 @@ def check():
                         )
                         assert distance < 2.5, (sid, distance)
     assert not details and not reach and images == archived
+    assert not observations, observations
     for k, v in total.items():
         assert counts[k] == v, (k, counts[k], v)
     tiles = read("tiles.json")

@@ -1,6 +1,6 @@
 // Detail sheets and the catalogue use the same stable station identifiers.
 import { makeIndex, plain } from "./search.js";
-import { elevation, profile, towerStudy } from "./elevation.js?ed=folio";
+import { elevation, profile, towerStudy } from "./elevation.js?ed=paint";
 import { apart, dms } from "./geo.js";
 import { phrase, seconds, timingNote, plays, word } from "./rhythm.js";
 
@@ -264,14 +264,20 @@ export function lightSheet(l, d, act) {
     body.push(h("div", { class: "range" }, set));
   } else if (l.r) body.push(h("p", { class: "listed" }, `Listed range · ${l.r} NM`));
 
+  const bands = d.mark?.bands;
   const drawTower = Boolean(m || profile(d) === "Sketch");
   if (!drawTower) entries.append(keyed("site", siteStudy(l, act)));
   if (drawTower || stuff || d.mark || d.lens || d.list?.structure) {
-    const shape = readable[d.mark?.shape], look = [d.mark?.base, shape, d.mark?.pattern && d.mark.pattern !== "plain" && d.mark.pattern !== "unknown" ? `with ${d.mark.pattern}` : null].filter(Boolean).join(" ");
+    const illustrate = drawTower || (bands && !bands.held);
+    const shape = readable[d.mark?.shape], pattern = d.mark?.pattern;
+    const paint = pattern === "horizontal bands"
+      ? (!bands || bands.held ? null : bands.spans?.length === 1 ? "a horizontal band" : "horizontal bands")
+      : pattern && !["unknown", "plain"].includes(pattern) ? pattern : null;
+    const look = [bands?.held ? null : d.mark?.base, shape, paint ? `with ${paint}` : null].filter(Boolean).join(" ");
     const order = orderOf(d.lens);
     const study = h("figure", { class: "tower-figure" });
     const record = keyed("tower", fold("The tower", [m ? metres(m) : null, stuff ?? null].filter(Boolean).join(", ") || look || (d.lens ? "its optic" : "listed description"),
-      drawTower ? study : null,
+      illustrate ? study : null,
       d.list?.structure ? sourceNote("Original description", h("p", { class: "quote" }, `“${d.list.structure.replace(/\s+/g, " ").replace(/\.$/, "")}.”`, d.source === "nga" && /;\s*\d/.test(d.list.structure) ? " Height in feet." : null)) : !drawTower && look ? h("p", {}, `${cap(look)}.`) : null,
       stuff ? h("p", {}, `Built of ${stuff}.`) : null,
       d.lens ? h("p", {}, `${cap(d.lens.join(", "))}.`) : null,
@@ -279,10 +285,16 @@ export function lightSheet(l, d, act) {
       m && act.stair || order && act.lens ? h("p", { class: "onward" },
         m && act.stair ? h("button", { class: "link", type: "button", "aria-haspopup": "dialog", onclick: () => act.stair(l) }, "Compare with every tower") : null,
         order && act.lens ? h("button", { class: "link", type: "button", "aria-haspopup": "dialog", onclick: () => act.lens(order) }, `How a ${ORDER_NAME[order]} lens works`) : null) : null));
-    if (drawTower) record.addEventListener("toggle", () => {
-      if (record.open && !study.childElementCount) study.append(towerStudy(d),
-        h("figcaption", {}, d.outline ? "Photographic outline · Height to scale" : !m ? "Type sketch · Height unknown" :
-          profile(d) === "Height only" ? "Scale only · Form unrecorded" : "Schematic elevation · Only height to scale"));
+    if (illustrate) record.addEventListener("toggle", () => {
+      if (!record.open || study.childElementCount) return;
+      const art = towerStudy(d);
+      const caption = bands?.held ? "Paint unclear in the photograph" :
+        bands?.disputed ? "Bands as photographed · The list differs" :
+        bands?.photo ? "Band layout from the photograph" :
+        art.classList.contains("paint-detail") ? bands.spans ? "Paint layout from the list" : "Paint detail · Band count unrecorded" :
+        d.outline ? "Photographic outline · Height to scale" : !m ? "Type sketch · Height unknown" :
+        profile(d) === "Height only" ? "Scale only · Form unrecorded" : "Schematic elevation · Only height to scale";
+      study.append(art, h("figcaption", {}, caption));
     });
     entries.append(record);
   }

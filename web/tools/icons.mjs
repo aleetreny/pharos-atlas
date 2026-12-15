@@ -13,7 +13,7 @@ try {
   let offset = head.length;
   for (const size of [...sizes, 180]) {
     await page.setViewportSize({width: size, height: size});
-    await page.setContent('<style>*{margin:0}body{background:#302c26}svg{display:block}</style>' + readFileSync(icon('beacon.svg'), 'utf8'));
+    await page.setContent('<style>*{margin:0}svg{display:block}</style>' + readFileSync(icon('beacon.svg'), 'utf8'));
     const buf = await page.screenshot({omitBackground: size !== 180});
     if (size === 32 || size === 180) writeFileSync(icon(size === 32 ? 'beacon.png' : 'apple-touch-icon.png'), buf);
     if (size === 180) break;

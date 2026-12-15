@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <title>Pharos Atlas</title>
-  <rect width="32" height="32" rx="5" fill="#302c26"/>
-  <path fill="#ffd15c" d="M2 6l9 3v2l-9 3zm28 0-9 3v2l9 3z"/>
-  <path fill="#fff2cf" d="M10 7l6-5 6 5zm-1 6h14v2H9zm3 3h8l2 12H10zm-4 12h16v2H8z"/>
-  <path fill="#ce4435" d="M11.5 19h9l.7 4H10.8z"/>
-  <path fill="#ffce49" d="M13 8h6v4h-6z"/>
-  <path fill="#302c26" d="M15 28v-2a1 1 0 1 1 2 0v2z"/>
+  <rect width="32" height="32" fill="#ebdcb7"/>
+  <circle cx="15" cy="17" r="11" fill="#f7c325"/>
+  <circle cx="16" cy="16" r="4" fill="#37322a"/>
 </svg>

@@ -16,7 +16,12 @@ async function folios(page, leaf, press, phone) {
   const icons = await page.locator('link[rel="icon"]').evaluateAll(nodes => nodes.map(n => n.href));
   assert.deepEqual(icons.map(url => new URL(url).pathname.split("/").pop()),
     ["favicon.ico", "beacon.png", "beacon.svg"]);
-  for (const [id, key] of [["wd:Q2753005", "tower"], ["wd:Q28465920", "told"], ["flan_fr:FLAN_1863_138", "site"]]) {
+  for (const [id, key, bands] of [
+    ["wd:Q2753005", "tower", 1], ["wd:Q5034949", "tower", 2],
+    ["wd:Q5652375", "tower", 3], ["wd:Q3376557", "tower", 3],
+    ["wd:Q141259667", "tower", 0], ["wd:Q38124814", "tower", 2],
+    ["wd:Q28465920", "told"], ["flan_fr:FLAN_1863_138", "site"],
+  ]) {
     await page.evaluate(id => location.hash = "light=" + encodeURIComponent(id), id);
     await page.waitForFunction(id => window.pharos.chart.selected?.i === id, id);
     await leaf.locator(".where").waitFor();
@@ -39,7 +44,10 @@ async function folios(page, leaf, press, phone) {
       await press(more);
       assert.equal(await item.locator("li button").count(), 15);
     } else if (key === "tower") {
-      assert.match(await item.locator("svg").getAttribute("aria-label"), /41 m.*Red band.*1.75 m/);
+      assert.equal(await item.locator(".shaft-band").count(), bands);
+      if (id === "wd:Q2753005") assert.match(await item.locator("svg").getAttribute("aria-label"), /41 m.*Red band.*1.75 m/);
+      if (id === "wd:Q3376557") assert.match(await item.locator("figcaption").innerText(), /list differs/);
+      if (!bands) assert.match(await item.locator("figcaption").innerText(), /count unrecorded/);
     } else {
       await press(leaf.locator(".contribute button"));
       const target = await leaf.locator(".contribute a").last().getAttribute("href");

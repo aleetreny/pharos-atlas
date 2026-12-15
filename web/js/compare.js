@@ -3,9 +3,9 @@
 // The scale follows the tallest tower in view, so the shortest can still be read.
 // The lens: how Fresnel's rings of glass gather a flame, and the orders of the
 // reference table drawn to scale. Both lead back to the sheets of the chart.
-import { h, link, ORDER_NAME } from "./leaf.js?ed=folio";
+import { h, link, ORDER_NAME } from "./leaf.js?ed=paint";
 import { plain } from "./search.js";
-import { PERSON } from "./elevation.js?ed=folio";
+import { PERSON } from "./elevation.js?ed=paint";
 
 const INK = "#37322a", SOFT = "#5d5443", SLIP = "#f3e9cf", STONE = "#e6d9b8", GAMBOGE = "#f7c325", WASH = "rgba(247, 195, 37, .2)";
 const NS = "http://www.w3.org/2000/svg";
@@ -72,7 +72,7 @@ async function show(which, options = {}) {
 async function showTowers(options) {
   if (!stair) {
     panes.towers.replaceChildren(h("p", { class: "note", role: "status" }, "Setting out the towers…"));
-    try { towers ??= await get("data/extra/towers.json"); }
+    try { towers ??= await get("data/extra/towers.json?ed=paint"); }
     catch {
       panes.towers.replaceChildren(h("p", { class: "note", role: "alert" }, "The towers could not be loaded. ",
         h("button", { type: "button", class: "link", onclick: () => showTowers(options) }, "Try again")));
@@ -121,6 +121,7 @@ class Stair {
     this.rows = data.rows;
     this.N = this.rows.length;
     this.outlines = data.outlines ?? {};
+    this.bands = data.bands ?? {};
     this.credits = data.credits ?? {};
     this.shapes = data.shapes ?? [];
     this.at = new Map(this.rows.map((r, i) => [r[0], i]));
@@ -386,7 +387,7 @@ class Stair {
     if (cls === "b" || cls === "r") this.block(c, x, hp, max, cls === "b");
     else if (cls === "e") this.ghost(c, x, hp, max);
     else if (kind === "o" && this.outlines[id]) this.outline(c, this.outlines[id], x, hp, max);
-    else if (kind === "s") this.sketch(c, x, hp, m, this.shapes[shape - 1], flags, max);
+    else if (kind === "s") this.sketch(c, x, hp, m, this.shapes[shape - 1], flags, max, this.bands[id]);
     else this.bar(c, x, hp, max);
     c.restore();
     c.fillStyle = on ? INK : SOFT;
@@ -486,10 +487,10 @@ class Stair {
   }
 
   // The type drawing of the sheets, at the width a slot allows. Only height is to scale.
-  sketch(c, x, hp, m, shape, flags, max) {
+  sketch(c, x, hp, m, shape, flags, max, bands) {
     const y0 = this.base - hp;
     if (hp < 4) { c.fillStyle = INK; c.fillRect(x - 1, y0, 2, hp); return; }
-    const post = flags & 2, bands = flags & 1, house = shape === "house", open = shape === "skeletal";
+    const post = flags & 2, house = shape === "house", open = shape === "skeletal";
     const angular = shape === "square or rectangular" || shape === "polygonal" || house;
     const half = Math.min(max / 2, (Math.min(house ? 37 : 24, Math.max(12, 290 / m + 6)) / 145) * hp);
     const gallery = Math.min(half * 0.88, hp * 0.16), neck = gallery * 0.5, top = gallery * 1.9, lo = hp, bottom = half * (post ? 0.24 : 0.89);
@@ -519,9 +520,13 @@ class Stair {
       }
       c.lineWidth = 0.55;
       c.stroke();
-      if (bands) {
+      if (bands && span >= 4 * bands.length) {
         c.beginPath();
-        c.moveTo(x - X(0.35), Y(0.35)); c.lineTo(x + X(0.35), Y(0.35)); c.lineTo(x + X(0.52), Y(0.52)); c.lineTo(x - X(0.52), Y(0.52)); c.closePath();
+        for (const [start, end] of bands) {
+          const a = start / 100, b = end / 100;
+          c.moveTo(x - X(a), Y(a)); c.lineTo(x + X(a), Y(a));
+          c.lineTo(x + X(b), Y(b)); c.lineTo(x - X(b), Y(b)); c.closePath();
+        }
         c.fillStyle = INK;
         c.fill();
       }

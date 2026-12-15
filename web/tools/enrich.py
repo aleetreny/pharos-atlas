@@ -901,6 +901,7 @@ def ended(lights):
 
 def towers(lights, details):
     rowsout, outlines, credits, tally = [], {}, {}, Counter()
+    bands = {}
     ends = ended(lights)
     for sid, d in details.items():
         t = d.get("tower")
@@ -928,7 +929,9 @@ def towers(lights, details):
         else:
             kind = "h"
         shape = SHAPES.index(mark["shape"]) + 1 if mark.get("shape") in SHAPES else 0
-        flags = (1 if mark.get("pattern") == "horizontal bands" else 0) | (
+        if kind == "s" and (spans := mark.get("bands", {}).get("spans")):
+            bands[sid] = spans
+        flags = (1 if sid in bands else 0) | (
             2
             if re.match(
                 r"^(?:\w+ )?(column|pillar|post|mast)\b", structure, re.IGNORECASE
@@ -951,6 +954,7 @@ def towers(lights, details):
     return {
         "shapes": SHAPES,
         "rows": rowsout,
+        "bands": bands,
         "outlines": outlines,
         "credits": credits,
         "classes": dict(sorted(tally.items())),
