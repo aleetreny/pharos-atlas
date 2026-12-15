@@ -28,6 +28,11 @@ def elevation(day, lat, local_minutes):
         / year
         * (day.timetuple().tm_yday - 1 + (np.asarray(local_minutes) - 720) / 1440)
     )
+    return fractional_elevation(gamma, lat, local_minutes)
+
+
+def fractional_elevation(gamma, lat, local_minutes):
+    """Solar elevation for the NOAA fractional year and local mean solar minutes."""
     c, s = np.cos, np.sin
     correction = 229.18 * (
         0.000075

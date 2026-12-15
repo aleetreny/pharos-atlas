@@ -35,6 +35,11 @@ def write(path, obj):
     tmp.replace(path)
 
 
+def _html_response(path):
+    with path.open("rb") as stream:
+        return stream.read(100).strip().lower().startswith((b"<!doctype html", b"<html"))
+
+
 def fetch(key, url, license_id, field=None, *, attempts=3, timeout=120):
     path = RAW / key
     meta = path.with_name(path.name + ".meta.json")
@@ -73,9 +78,7 @@ def fetch(key, url, license_id, field=None, *, attempts=3, timeout=120):
                     raise ValueError(
                         f"Incomplete response {key}: {str(data.get('remark'))[:150]}"
                     )
-            elif tmp.read_bytes()[:100].strip().lower().startswith(
-                (b"<!doctype html", b"<html")
-            ) and not key.endswith(".html"):
+            elif not key.endswith(".html") and _html_response(tmp):
                 raise ValueError("HTML instead of data")
             tmp.replace(path)
             write(
