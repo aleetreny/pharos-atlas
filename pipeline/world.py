@@ -40,6 +40,50 @@ def plan():
     return rows
 
 
+def potentials():
+    """Geometry-only supplement for unmatched P2923 or historical station positions."""
+    import pandas as pd
+
+    root = OUT / "potential"
+    root.mkdir(exist_ok=True)
+    opt = pd.read_parquet(ROOT / "optics.parquet")
+    members = pd.read_parquet(OUT / "global/membership.parquet")
+    wd = pd.read_parquet(OUT / "wikidata.parquet")
+    wd["entity_id"] = "wd:" + wd.source_id
+    d = wd.merge(members, on="entity_id", validate="1:1")
+    d = d[
+        ~d.station_id.isin(opt[opt.samples.notna()].station_id)
+        & d.focal_m.between(1, 500)
+        & d.lat.between(-84, 84)
+        & d.lon.between(-180, 180)
+    ].copy()
+    d["range_nm"] = d.range_nm.where(d.range_nm.between(0.1, 60))
+    d["light_id"] = "potential:" + d.source_id
+    d["historical_flag"] = d.p576_all.map(len) > 0
+    d["has_range"] = d.range_nm.notna()
+    d = d.sort_values(
+        ["representative", "has_range", "light_id"], ascending=[False, False, True]
+    ).drop_duplicates("station_id")
+    d = d.assign(y=d.lat // 1, x=d.lon // 1).sort_values(
+        ["y", "x", "lat", "lon", "light_id"]
+    )
+    cols = [
+        "light_id",
+        "entity_id",
+        "station_id",
+        "lat",
+        "lon",
+        "focal_m",
+        "range_nm",
+        "historical_flag",
+    ]
+    d[cols].to_parquet(root / "selection.parquet", index=False)
+    todo = d[cols].assign(potential=True)
+    rows = todo.astype(object).where(todo.notna(), None).to_dict("records")
+    write(root / "requests.json", rows)
+    return rows
+
+
 def world(payload):
     import io
     import sys
@@ -80,10 +124,16 @@ def world(payload):
 
     def compute(row):
         lat, lon, h = row["lat"], row["lon"], row["focal_m"]
-        arcs, flags = sectors(row["remarks"], row["characteristic"])
-        edges, colors = angular_grid(720, arcs, row["characteristic"])
-        if "?" in colors or not colors.any():
-            raise ValueError("unresolved sector")
+        potential = row.get("potential", False)
+        if potential:
+            edges = np.linspace(0, 360, 721)
+            colors = np.full(720, "?", dtype="<U1")
+            flags = ["wd_focal", "unrestricted_geometry_only"]
+        else:
+            arcs, flags = sectors(row["remarks"], row["characteristic"])
+            edges, colors = angular_grid(720, arcs, row["characteristic"])
+            if "?" in colors or not colors.any():
+                raise ValueError("unresolved sector")
         if not math.isfinite(z := terrain.sample(lon, lat)) or z >= h:
             raise ValueError("source clearance")
         n = math.ceil(
@@ -100,7 +150,8 @@ def world(payload):
             ms=elapsed,
             missing=int(np.count_nonzero(state == 4)),
             flags=flags,
-            photometry=photometry(row, colors),
+            photometry=photometry(row, colors) if row["range_nm"] else {},
+            potential=potential,
             n=state.size,
             visible=int(np.count_nonzero(state == 1)),
         )
@@ -156,16 +207,19 @@ def world(payload):
                 )
 
 
-def launch(job, limit, timeout):
-    rows = plan()
+def launch(job, limit, timeout, potential=False, pilot=False):
+    root = OUT / "potential" if potential else ROOT
+    if potential != job.startswith("potential-"):
+        raise ValueError("Check target")
+    rows = potentials() if potential else plan()
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         for f in ["__init__.py", "dem.py", "engine.py", "radial.cu", "photometry.py"]:
             z.write("pipeline/optics/" + f, "optics/" + f)
-    dest = ROOT / job
+    dest = root / job
     dest.mkdir(exist_ok=False)
     prior = set()
-    for file in ROOT.glob("*/batch-*.json"):
+    for file in root.glob("*/batch-*.json"):
         for r in json.loads(file.read_text())["rows"]:
             if r.get("error") in (None, "source clearance"):
                 prior.add(r["light_id"])
@@ -207,7 +261,7 @@ def launch(job, limit, timeout):
         payload,
         packages=("cupy-cuda12x[ctk]>=14,<15", "pyproj", "rasterio", "requests"),
         timeout=timeout,
-        pilot=False,
+        pilot=pilot,
         consume=consume,
     )
 
@@ -217,8 +271,10 @@ if __name__ == "__main__":
     parser.add_argument("job")
     parser.add_argument("--limit", type=int, default=30000)
     parser.add_argument("--timeout", type=int, default=6800)
+    parser.add_argument("--potential", action="store_true")
+    parser.add_argument("--pilot", action="store_true")
     args = parser.parse_args()
     if args.job == "plan":
         plan()
     else:
-        launch(args.job, args.limit, args.timeout)
+        launch(args.job, args.limit, args.timeout, args.potential, args.pilot)

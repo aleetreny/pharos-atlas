@@ -38,6 +38,9 @@ def decode(item, path):
         raise ValueError("Grid missing or corrupt")
     distance = (np.arange(raw.shape[1]) + 0.5) * step
     masks = [("shadow", "", 0, raw == SHADOW)]
+    potential = item.get("potential", False)
+    if potential:
+        masks.append(("line_of_sight", "?", 0, raw == VISIBLE))
     for c, spec in item["photometry"].items():
         base = (raw == VISIBLE) & (colour == c)[:, None]
         prev = np.inf
@@ -45,7 +48,14 @@ def decode(item, path):
             limit = spec["luminous_nm"][str(v)] * NM
             if not 0 < limit <= prev:
                 raise ArithmeticError("Range inversion")
-            masks.append(("visible", c, v, base & (distance <= limit)))
+            masks.append(
+                (
+                    "potential" if potential else "visible",
+                    c,
+                    v,
+                    base & (distance <= limit),
+                )
+            )
             prev = limit
     rows = []
     for kind, c, v, mask in masks:
@@ -86,7 +96,7 @@ def decode(item, path):
 
 
 def export(batch):
-    dest = VECTORS / batch.parent.name / batch.stem
+    dest = batch.parent.parent / "vectors" / batch.parent.name / batch.stem
     if (dest / "manifest.json").exists():
         info = json.loads((dest / "manifest.json").read_bytes())
         if info["batch_sha256"] != sha(batch):
@@ -106,7 +116,9 @@ def export(batch):
             try:
                 rows = decode(item, grid)
                 diag["features"] = len(rows)
-                diag["visible"] = any(r["kind"] == "visible" for r in rows)
+                diag["visible"] = any(
+                    r["kind"] in ("visible", "line_of_sight") for r in rows
+                )
                 features.extend(rows)
             except (ValueError, ArithmeticError) as exc:
                 diag["error"] = str(exc)
@@ -157,9 +169,30 @@ def export(batch):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument(
+        "--follow",
+        help="Consume completed batches from this streaming job through its final receipt",
+    )
+    parser.add_argument("--potential", action="store_true")
     args = parser.parse_args()
-    files = sorted(ROOT.glob("*/batch-*.json"))
+    root = ROOT.with_name("potential") if args.potential else ROOT
+    import time
+
+    seen = set()
     with ProcessPoolExecutor(args.workers) as pool:
-        for r in pool.map(export, files):
-            if r:
-                print(r, flush=True)
+        while True:
+            jobs = json.loads(Path("pipeline/MODAL_BUDGET_LEDGER.json").read_bytes())[
+                "jobs"
+            ]
+            active = any(
+                r["job"] == args.follow and r["status"] == "reserved" for r in jobs
+            )
+            files = sorted(set(root.glob("*/batch-*.json")) - seen)
+            for r in pool.map(export, files):
+                if r:
+                    print(r, flush=True)
+            seen.update(files)
+            if not active:
+                break
+            if not files:
+                time.sleep(8)

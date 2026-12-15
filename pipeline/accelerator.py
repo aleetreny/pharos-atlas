@@ -18,6 +18,10 @@ def run(
 ):
     if os.environ.get("MODAL_PROFILE") != PROFILE:
         raise ValueError("Set the project Modal profile explicitly")
+    if worker.__module__ != "__main__":
+        raise ValueError(
+            "Run the defining worker module with python -m to serialize it by value."
+        )
     import modal
 
     rates = {"L4": 206, "L40S": 553, "A10": 275}
