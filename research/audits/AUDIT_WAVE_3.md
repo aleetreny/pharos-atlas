@@ -85,6 +85,32 @@ Los lotes adicionales [par](../validation/outline_east.md) e [impar](../validati
 
 Con la selección final hay 1.967 entradas de segmentación, contando los controles de escala. Las 1.279 que pasan los filtros y tienen una altura de referencia se han revisado. Se conservan **507 siluetas**. Se verifica la correspondencia con la foto principal, la escala vertical normalizada y los datos de atribución de la obra derivada. En Cape Hatteras y Bodie Island la anchura proyectada supera en 56,79 % y 40,45 % la referencia respectivamente. El contrato excluye expresamente medir anchuras físicas con estos perfiles.
 
+## Segunda reserva de 500 estaciones
+
+**El patrón sigue por debajo del criterio de 0,90.** El [protocolo de la segunda reserva](../validation/blind_protocol.md) se fijó en `ad154a6`. Hay 500 estaciones de 62 códigos de país con 347 registros NGA y 153 USCG. Se excluyeron los grupos de ajuste y evaluación de atributos, las plantillas de texto ya revisadas y las fotografías con píxeles idénticos tras orientación. La distancia mediana entre las posiciones de lista y de catálogo es 17,10 m. En la revisión de solapamientos se identificaron 898 grupos de estación previos y 881 con posición. Una de las 900 imágenes anteriores carecía de grupo identificable. La separación mínima respecto a los grupos con posición es 138,46 m.
+
+Las tres lecturas, de [texto](../validation/blind_text.md), [foto](../validation/blind_photo.md) y [presencia de color](../validation/blind_tint.md), se hicieron por agentes de IA en órdenes distintos y con claves separadas. Los agentes de texto e imagen utilizaron el mismo modelo de revisión. El de imagen tuvo acceso durante la consulta del vocabulario al inicio de las instrucciones del modelo. No vio predicciones ni otras etiquetas. Se ampliaron 304 fotos. El material de validación humana está [disponible sin respuestas](../../pipeline/README.md#segunda-reserva-emparejada-de-texto-e-imagen). Ningún dato nuevo de esta evaluación se usó para entrenar, elegir portadas o completar atributos.
+
+| Predictor y referencia | Color P/R/F1 | Motivo P/R/F1 | Forma P/R/F1 |
+|---|---|---|---|
+| LLM frente a texto | 0,882 / 0,807 / 0,843 | 0,802 / 0,739 / 0,769 | 0,840 / 0,870 / 0,855 |
+| Política congelada frente a texto | 0,981 / 0,950 / 0,965 | 0,793 / 0,754 / 0,773 | 0,953 / 0,881 / 0,916 |
+| VLM frente a texto | 0,540 / 0,503 / 0,521 | 0,523 / 0,472 / 0,496 | 0,237 / 0,319 / 0,272 |
+| VLM frente a foto | 0,665 / 0,694 / 0,679 | 0,656 / 0,656 / 0,656 | 0,310 / 0,331 / 0,320 |
+
+La [comparación emparejada](BLIND_CONTRASTS.csv) de F1 del LLM menos el VLM, usando el texto como referencia, arroja intervalos percentiles de 0,262–0,389 en color, 0,170–0,358 en motivo y 0,475–0,644 en forma. Las 4.000 réplicas por país conservan cada pareja. El aumento de F1 de la regla léxica sobre el LLM en motivo es 0,003, intervalo −0,016 a 0,026. Solo hay dos códigos de país en USCG y se omiten sus intervalos. De las 18 referencias con patrón en USCG, la regla acierta ocho de sus 13 respuestas, F1 0,516. En NGA acierta 99 de 122 con 124 referencias y F1 0,805. La sensibilidad exploratoria excluyendo las 15 estaciones a menos de un kilómetro de otra ya examinada da F1 de 0,968, 0,768 y 0,915 respectivamente para la política congelada. El resultado del patrón se analiza por convención más abajo.
+
+El filtro de color independiente permitió 434 casos y el de píxeles 378. Se pidió color al VLM en las 368 coincidencias y este emitió 352 valores específicos. Ninguna de las 54 imágenes marcadas como monocromas por el lector de atributos entró en esa consulta. Las abstenciones se contabilizan sobre el total. El triaje previo a la selección editorial conserva 241 candidatas y acierta 226 de las 367 referencias exteriores, precisión 0,938, exhaustividad 0,616 y F1 0,743.
+
+| Atributo visual | Observables | Propuestas | Aciertos | Precisión | Exhaustividad | F1 | F1 con margen 2 | F1 con margen 4 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Material | 135 | 474 | 90 | 0,190 | 0,667 | 0,296 | 0,418 | 0,188 |
+| Entorno | 319 | 462 | 213 | 0,461 | 0,668 | 0,545 | 0,468 | 0,192 |
+| Estado aparente | 408 | 451 | 360 | 0,798 | 0,882 | 0,838 | 0,661 | 0,015 |
+| Sistema constructivo | 232 | 462 | 68 | 0,147 | 0,293 | 0,196 | 0,194 | 0,102 |
+
+El margen es la diferencia entre las dos puntuaciones más altas de las opciones admitidas. De 474 propuestas de material, 341 corresponden a casos en que el lector no pudo reconocerlo. El corte de 2 conserva 90, con 47 aciertos. El de 4 acierta las 14 que conserva y deja sin identificar 121 materiales observables. De 408 estados reconocibles, 379 fueron codificados como exterior intacto. El F1 agregado no acredita sensibilidad a daños. Ver [métricas y huellas](BLIND_EVALUATION.json) y [evaluador reproducible](../../pipeline/blind_score.py). Se mantiene el veto a la promoción automática de estos atributos.
+
 ## Convenciones de las listas y aspecto observable
 
 El desacuerdo más frecuente en las nuevas 500 descripciones fue el término inglés *stripe*. En 25 casos la [lectura de texto](../validation/blind_text.md) supuso que indicaba verticalidad y el predictor congelado reconoció un motivo de orientación desconocida. La interpretación de la persona o agente que lee el texto importa. La [columna 7 de NGA](https://msi.nga.mil/api/publications/download?key=16694312%2FSFH00000%2FUpdatedPub113bk.pdf&type=download#page=12) reserva *bands* para bandas horizontales y *stripes* para franjas verticales salvo que indique diagonales. El [diccionario de IALA](https://www.iala.int/wiki/dictionary/index.php/Stripes) admite además otras orientaciones. La regla de NGA se aplica como interpretación del vocabulario de esa serie.
@@ -105,4 +131,4 @@ La mejora de 0,773 a 0,935 en la última lectura depende del criterio del lector
 
 - El [control de 190 imágenes](../validation/pattern_photo.md) incluye 95 con *stripe* o *stripes* en el texto, 55 con *band* o *bands* y 40 controles, correspondientes a 188 QID. Se solapan 46 fotos con la nueva reserva. Un agente de IA clasificó las imágenes sin las descripciones ni predicciones. En las 67 sujetas a la regla NGA se reconocieron 27 motivos verticales, nueve horizontales, uno diagonal, 26 cuerpos lisos y cuatro casos inciertos. Entre las 45 ajenas a la nueva reserva hay 18 verticales. Influyen la fecha de la toma, la cara visible de la torre y la posibilidad de que una fotografía represente otro edificio.
 - El enlace con el [catálogo canadiense](../national.md) reúne siete casos con convención NGA y contraparte confirmada. Se excluye `nga:20119` por conflicto de código. En cinco de los seis restantes aparece la verticalidad explícita en la descripción canadiense. El sexto indica colores sin orientación. Estos inventarios pueden compartir fuentes. Las etiquetas canadienses no se incorporaron a la tabla de patrones.
-- Les corresponde un [resultado reproducible](../validation/pattern_check.json) mediante [pattern_probe.py](../../pipeline/pattern_probe.py). Las referencias de las fichas y los votos se conservan por separado. Las fotografías no se redistribuyen.
+- El contraste deja un [resultado reproducible](../validation/pattern_check.json) mediante [pattern_probe.py](../../pipeline/pattern_probe.py). Las referencias de las fichas y los votos se conservan por separado. Las fotografías no se redistribuyen.

@@ -1,16 +1,17 @@
 {
   "summary": {
-    "tests": 343,
+    "tests": 359,
     "skipped": 1,
-    "modules": 30,
-    "manifest_sha256": "a1336edd6f7b4d18d93cc8a8a30cc2ee283e7d188f18a7c3ae3384f012786df6",
+    "modules": 32,
+    "manifest_sha256": "355d3a3555e0a0f634d638f78cc079d5eda4ed9e9308b4f90e220dd72c076e6e",
     "archives": 21,
-    "contract": "fc0dbb34bc28a1bef0d87a7fd7e5a777d605db65e00867417696d7f51536d35c",
+    "contract": "24ceb2eb3d6174e8a9fcccf12687ac795b0c7d3890bf845f25aa4b08af6f8e15",
+    "blind_evaluation": "b307212a751745266de0c00c53950d3166a30b48ab218440e39bf0060d774695",
     "budget": {
-      "jobs": 81,
-      "micro_usd": 11601288,
-      "available": 23398712,
-      "ledger": "e9d5de268a510c87fb5f6954320bc2c0af6e0e9bbc1ba9872884cce46095cd10"
+      "jobs": 84,
+      "micro_usd": 11906140,
+      "available": 23093860,
+      "ledger": "0bfdf81dd26dd7186ee875173f25eae652e693fc4d6e7483f6728933d553ee25"
     },
     "cuda": {
       "receipt": "8978e868840eebb49c94aca20dd7930fcf22fbe2cc46c67058efa881ff34a20a",
@@ -93,8 +94,16 @@
       "tests": 15,
       "skipped": []
     },
+    "pipeline/test_blind_pairs.py": {
+      "tests": 9,
+      "skipped": []
+    },
     "pipeline/test_canadian_screen.py": {
       "tests": 5,
+      "skipped": []
+    },
+    "pipeline/test_daymarks.py": {
+      "tests": 7,
       "skipped": []
     },
     "pipeline/test_dea.py": {
@@ -159,7 +168,8 @@
         10,
         25,
         1,
-        16
+        16,
+        17
       ],
       "side_queries.sql": [
         27,
@@ -178,7 +188,7 @@
       ]
     },
     "query_sha256": {
-      "queries.sql": "cf91afdee33d47a742c73ec0ee86367659b6817147a69f0377e4846294281c29",
+      "queries.sql": "5e250f41d8c61ab698aba33d6667c01a36a981bf8e510fc71aa3415c0fec68c2",
       "side_queries.sql": "4c2eb730a4921346de3d442723c5bcaeb1abf8fe5f011f93ad8826606782a8b4"
     },
     "coverage": {
