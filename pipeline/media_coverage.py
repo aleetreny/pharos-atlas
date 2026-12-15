@@ -125,6 +125,9 @@ def build():
         eligible_encoded=len(available),
         covered_qids=available.qid.nunique(),
         pending_files=len(eligible) - len(available),
+        eligible_by_origin=eligible.origin.value_counts().to_dict(),
+        encoded_by_origin=available.origin.value_counts().to_dict(),
+        target_station_count=int(choices.station_id.nunique()),
         first_choice_missing=int(
             (~eligible.sha1.isin(enc) & eligible["rank"].eq(0)).sum()
         ),
