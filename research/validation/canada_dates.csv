@@ -1,0 +1,6 @@
+inquiry_uid,register_uid,inquiry_pdf_page,register_pdf_page,inquiry_mmdd,register_mmdd,ship
+ca_marine_1913_p21:inq:022,ca_marine_1913_p21:wreck:p207:r06,196,207,07-06,07-07,Guide
+ca_marine_1913_p21:inq:026,ca_marine_1914_p21:wreck:p206:r03,197,206,03-20,03-21,Malmstad / Malstad
+ca_marine_1913_p21:inq:041,ca_marine_1913_p21:wreck:p214:r03,197,214,10-23,10-22,Noname
+ca_marine_1915_p21:inq:013,ca_marine_1915_p21:wreck:p206:r03,184,206,07-12,07-13,Kenora
+ca_marine_1915_p21:inq:029,ca_marine_1915_p21:wreck:p207:r12,185,207,07-06,07-07,St. Laurent
