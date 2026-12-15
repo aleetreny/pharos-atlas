@@ -63,7 +63,7 @@ See data/extra/extra.json for the sources of the architectural and historical no
 
 Pictures and drawings
 
-Photographs and archive images are credited on Wikimedia Commons and requested
+Wikimedia Commons photographs and archive images are credited and requested
 directly as thumbnails. The caption links to the source and individual terms.
 The separate file image-credits.json lists authors, sources, credits, licences
 and modifications by original file hash. Some outlines are traced, simplified
@@ -71,6 +71,14 @@ and scaled from these images. Where share-alike applies the outline carries
 the same licence as its source. Other drawings are schematic interpretations
 of reported height, colour or construction. The human reference is 1.75 m.
 https://commons.wikimedia.org/  https://creativecommons.org/licenses/
+
+Additional photographs © OLL · Alexander Trabas, Online List of Lights.
+The chart links directly to photographs served by their publisher. OLL images
+are outside the Wikimedia Commons collection and its licences. The source
+entry and author credit accompany each view. Matches use Admiralty numbers
+and positions or, where indicated, reviewed names and positions. Historical
+appearances and nearby structures may differ. See the publisher's terms.
+https://listoflights.org/site/copyright#OLL  https://listoflights.org/site/imprint
 
 Archive views may include drawings, postcards or earlier towers. A landscape
 shows the surroundings. Additional illustrations were checked by AI and may

@@ -1,15 +1,35 @@
 # Cobertura fotográfica de la carta mundial
 
-Corte del 15 de diciembre de 2026. Las 14.612 estaciones de la web son el denominador fijo. Se admite una foto por estación. La extracción y los créditos permanecen separados del paquete científico 0.5.6. No se utilizó Modal.
+Corte del 15 de diciembre de 2026 sobre las 14.612 estaciones de la web. Cada fuente aporta como máximo una vista por ficha. Los enlaces y los créditos permanecen separados del paquete científico 0.5.6. No se utilizó Modal.
 
-| Medida | Inicial | Actual |
-| --- | ---: | ---: |
-| Exterior o contexto fotográfico | 3.991 | 4.267 |
-| Archivo, que puede incluir ilustraciones | 268 | 283 |
-| Fichas con imagen | 4.259 | 4.550 |
-| Fichas sin fotografía de exterior o contexto | 10.621 | 10.345 |
+| Estaciones únicas | Inicial | Tras Commons | Con OLL |
+| --- | ---: | ---: | ---: |
+| Fotografía sin contar el archivo por sí solo | 3.991 | 4.267 | 5.856 |
+| Archivo, que puede incluir ilustraciones | 268 | 283 | 283 |
+| Cualquier imagen | 4.259 | 4.550 | 6.120 |
+| Sin fotografía de exterior o contexto | 10.621 | 10.345 | 8.756 |
 
-El 90 % requiere 13.151 fotos. Faltan 8.884 para ese umbral. Las 503 siluetas, las láminas, los álbumes externos y las consultas por código aportan cero al recuento fotográfico. El 29,2 % mide disponibilidad de una selección, con revisión visual por IA. No hay certificación humana de identidad y no se ha comprobado la disponibilidad permanente de las URL.
+El 90 % requiere 13.151 estaciones con fotografía. Faltan 7.295. Las siluetas, láminas, enlaces a álbumes y búsquedas por código quedan fuera del recuento. El 40,1 % actual mide disponibilidad en la ficha. La identidad de los motivos carece de certificación humana y los enlaces externos pueden cambiar.
+
+## Fotografías de Online List of Lights
+
+Se incorporan 2.375 enlaces directos de OLL en 41 países y territorios. Cubren 1.570 fichas vacías, 19 que solo tenían archivo y 786 que ya contaban con fotografía. Se mantienen las 4.550 imágenes de Commons. Entre las fichas sin imagen destacan Suecia (814), Japón (251) y Finlandia (169).
+
+1. La [lista de créditos OLL](https://listoflights.org/copyright?id=80) contiene 18.674 registros. El [KML de entradas con imagen](https://listoflights.org/band) contiene también imágenes de otros autores. El cruce exige el mismo código, página individual, ruta de imagen y crédito OLL en ambos. El KML aporta 48.270 posiciones identificadas por código tras colapsar diez entradas repetidas. Se conservan todas como posibles competidoras, incluidas las de otros autores.
+2. El [cruce](../pipeline/photography/oll.py) excluye estaciones con conflicto o varios miembros. Exige que la estación y el punto del directorio sean vecinos más próximos en ambos sentidos. En 2.168 casos coinciden además el código único del registro completo y la posición a 250 m o menos. La siguiente estación debe estar al menos a 1,5 veces esa distancia más 50 m.
+3. La [revisión por IA de nombres y funciones](../pipeline/photography/oll_pairs.csv) permite usar 78 coincidencias por código en grupos próximos con distancia menor de 20 m y 129 por nombre a menos de 50 m cuando la estación carece de código y ninguna otra lo reclama. En ambos casos hay una separación adicional respecto a las demás luces. Cada decisión está vinculada a una huella del nombre, la descripción, la ruta y la posición. Las otras 16.299 imágenes del índice quedan fuera del visor por falta de correspondencia suficiente o por conflicto.
+4. La [verificación de enlaces](../pipeline/photography/oll_verify.py) solicita los primeros 2.048 bytes de cada JPEG para comprobar respuesta, tipo, firma y longitud. Solo guarda recibos y huellas del prefijo. Este control no acredita por sí mismo el contenido visual ni la integridad del resto del archivo. Hay pruebas separadas de carga completa, ampliación y error de red en el visor.
+5. La ficha solicita la imagen original a OLL cuando se abre el apartado y acredita la fuente en la ficha y al ampliar. No se alojan las fotos en GitHub ni se les asignan licencias de Commons. El [índice](https://listoflights.org/site/copyright) permite enlazar imágenes y páginas. El [aviso](https://listoflights.org/site/imprint) contempla las publicaciones hidrográficas. Este atlas usa enlaces al servidor de origen, sin distribuir copias ni extender ese permiso a otras obras. Revisar las condiciones antes de cualquier uso comercial o redistribución.
+
+Para la primera adquisición de metadatos y la comprobación de enlaces, ejecutar desde la raíz con el Python científico. Los índices están fechados y una edición distinta exige revisar los cambios. La última orden es reproducible sin red con el inventario guardado y sus recibos.
+
+```sh
+python -m pipeline.photography.oll --fetch --prepare
+python -m pipeline.photography.oll_verify data/processed/oll/paths.txt
+python -m pipeline.photography.oll
+```
+
+En `data/processed/oll/`, `audit.parquet` conserva las decisiones, `linked.json` aporta las referencias al exportador y `report.json` registra las huellas de las entradas y salidas. Los archivos brutos y recibos se guardan en `data/raw/oll/`. Las pruebas se ejecutan con `python -m unittest pipeline.photography.test_oll`.
 
 ## Búsqueda a escala mundial
 
@@ -21,11 +41,9 @@ El 90 % requiere 13.151 fotos. Faltan 8.884 para ese umbral. Las 503 siluetas, l
 
 ## Escalar con colecciones completas
 
-El inventario local `data/processed/photography/requests.parquet` separa cada ausencia por país, nombre, posición, identificadores y enlace permanente. Suecia tiene 2.181 huecos y Finlandia 702. Hay 334 identidades pendientes de revisión. Solo se ofrecen búsquedas para 8.332 códigos del Almirantazgo de formato válido, únicos en el catálogo completo y sin identidad conflictiva. La correspondencia de código debe contrastarse con la torre, la época y la posición. Aun obteniendo una foto válida en todos esos casos harían falta otras 552 por vías distintas.
+El inventario anterior a OLL, `data/processed/photography/requests.parquet`, separa cada ausencia por país, nombre, posición, identificadores y enlace permanente. En ese corte Suecia tenía 2.181 huecos y Finlandia 702. Había 334 identidades pendientes de revisión. Se ofrecían búsquedas para 8.332 códigos del Almirantazgo de formato válido, únicos en el catálogo completo y sin identidad conflictiva. La correspondencia de código debe contrastarse con la torre, la época y la posición. Tras incorporar OLL permanecen 6.780 búsquedas en las fichas. Para obtener los huecos actuales se deben excluir de ese inventario todas las estaciones de `linked.json`.
 
 El [directorio Online List of Lights](https://listoflights.org/) permite consultar estos códigos. Se comprobó el enlace en [A Guía](https://listoflights.org/site/search?q=D1901.5), [Alborán](https://listoflights.org/site/search?q=E0086) y [Cabo Vicos](https://listoflights.org/site/search?q=D1888). Una consulta puede carecer de foto. Los [créditos por autor](https://listoflights.org/site/copyright) y las [condiciones de Svenska Fyrsällskapet](https://fyr.org/copyright.html) impiden asumir que todas las imágenes admiten la misma reutilización. Se enlazan las colecciones sin alojar sus archivos. No se contactó a terceros.
-
-El [aviso de Online List of Lights](https://listoflights.org/site/imprint) permite usar en publicaciones hidrográficas las imágenes con código OLL. El [índice por autor](https://listoflights.org/site/copyright) atribuye 18.674 imágenes a ese código y permite enlazar al archivo. El recuento incluye posibles vistas de la misma estación. Queda por confirmar si ese permiso cubre el atlas web divulgativo de Pharos.
 
 Para cotejar un inventario cedido, `python -m pipeline.photography.catalogue ruta.csv` prepara una cola local, sin descargar imágenes. Campos CSV en UTF-8 `admiralty,lat,lon,photo_url,source_url,author,license,license_url`. La posición debe ser la de la estación. Se contrastan los dos vecinos, la distancia, los códigos, las URL repetidas y las licencias. Incluso una coincidencia completa exige comprobar el motivo y los derechos antes de incluir la foto.
 

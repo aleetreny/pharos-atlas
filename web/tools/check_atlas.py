@@ -192,6 +192,8 @@ def check():
     images = set()
     used_photos = set()
     search_codes = set()
+    directory_ids = set()
+    directory_codes = set()
     sites = {
         "Wikimedia Commons": "https://commons.wikimedia.org/wiki/Category:",
         "Fyrwiki": "https://wiki.fyr.org/index.php?curid=",
@@ -249,6 +251,22 @@ def check():
                 and len(o["xy"]) % 2 == 0
             ), sid
         total["gallery"] += int("gallery" in d)
+        total["with_image"] += int("photo" in d or "oll" in d)
+        total["with_photograph"] += int(
+            "oll" in d or ("photo" in d and d["photo"].get("kind") != "archive")
+        )
+        if "oll" in d:
+            ref = d["oll"]
+            assert set(ref) in ({"code", "id", "file"}, {"code", "id", "file", "named"})
+            assert "named" not in ref or ref["named"] is True
+            assert "photo_search" not in d and ref["id"] not in directory_ids, sid
+            assert re.fullmatch(r"[1-9]\d*", ref["id"]), sid
+            assert re.fullmatch(r"[A-Z]\d{4}(?:\.\d+)?", ref["code"]), sid
+            assert re.fullmatch(r"[A-Za-z0-9_-]+\.(?:jpg|JPG)", ref["file"]), sid
+            assert ref["code"] not in directory_codes, sid
+            directory_codes.add(ref["code"])
+            directory_ids.add(ref["id"])
+            total["oll"] += 1
         if "photo_search" in d:
             code = d["photo_search"]
             assert code not in search_codes and re.fullmatch(r"[A-Z]\d{4}(?:\.\d+)?", code), sid
@@ -313,6 +331,9 @@ def check():
                         assert distance < 2.5, (sid, distance)
     assert not details and not reach and images == archived
     assert not observations, observations
+    assert directory_ids and directory_codes.isdisjoint(search_codes)
+    assert len(directory_ids) == counts["oll"]
+    assert "listoflights.org/site/copyright#OLL" in (DATA / "credits.txt").read_text()
     for k, v in total.items():
         assert counts[k] == v, (k, counts[k], v)
     tiles = read("tiles.json")

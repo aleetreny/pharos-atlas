@@ -64,6 +64,7 @@ async function illustrations(page, leaf, press, phone) {
   for (let j = 0; j < 128 && cases.size < 6; j++) {
     const batch = JSON.parse(readFileSync(new URL(`data/details/${j}.json`, web)));
     for (const [id, d] of Object.entries(batch)) {
+      if (d.oll) continue; // Dual-source and OLL-only entries have separate tests below.
       const type = d.gallery?.by ?? d.photo?.kind;
       if (type && !cases.has(type)) cases.set(type, {id, ...d});
     }
@@ -108,6 +109,69 @@ async function illustrations(page, leaf, press, phone) {
       }
       assert(fetched.includes(item.photo.thumb));
     }
+    await press(leaf.locator(".back"));
+    await page.waitForFunction(() => !window.pharos.chart.selected);
+  }
+}
+
+async function directory(page, leaf, press, phone) {
+  const cases = new Map();
+  for (let j = 0; j < 128 && cases.size < 5; j++) {
+    const batch = JSON.parse(readFileSync(new URL(`data/details/${j}.json`, web)));
+    for (const [id, d] of Object.entries(batch)) {
+      if (!d.oll) continue;
+      const type = d.photo ? (d.photo.kind === "archive" ? "archive" : "pair")
+        : d.gallery ? "gallery" : d.oll.named ? "name" : "only";
+      if (!cases.has(type)) cases.set(type, { id, ...d });
+    }
+  }
+  assert.equal(cases.size, 5);
+  const requests = [];
+  let fail = true;
+  await page.route("https://listoflights.org/**", route => {
+    requests.push(route.request().url());
+    if (fail) { fail = false; return route.abort(); }
+    return route.fulfill({ contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="920"/>' });
+  });
+  for (const [kind, item] of cases) {
+    const { code, id, file } = item.oll;
+    const source = "https://listoflights.org/leuchtfeuer/detail?id=" + id;
+    const url = `https://listoflights.org/images/leuchtfeuer/${code}/${file}`;
+    const previous = requests.length;
+    await page.evaluate(id => location.hash = "light=" + encodeURIComponent(id), item.id);
+    await page.waitForFunction(id => window.pharos.chart.selected?.i === id, item.id);
+    await leaf.locator(".where").waitFor();
+    if (phone && await leaf.locator(".unfold").isVisible()) await press(leaf.locator(".unfold"));
+    const fold = leaf.locator('details[data-k="photo"]');
+    const photo = fold.locator(".directory");
+    assert.equal(await fold.locator("figure").count(), item.photo ? 2 : 1);
+    assert.equal(requests.length, previous);
+    await press(fold.locator("summary"));
+    if (!previous) {
+      await photo.getByText(/unavailable/).waitFor();
+      assert(await photo.isDisabled());
+      assert(await fold.locator(`a[href="${source}"]`).isVisible());
+      await press(fold.locator("summary"));
+      await press(fold.locator("summary"));
+    }
+    await photo.locator("img").waitFor();
+    assert.equal(requests.at(-1), url);
+    assert.equal(await photo.locator("img").getAttribute("src"), url);
+    assert.equal(await photo.locator("img").evaluate(i => getComputedStyle(i).objectFit), "contain");
+    assert(await fold.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+    if (item.gallery) assert(await fold.locator(`a[href="${item.gallery.url}"]`).isVisible());
+    if (item.photo) assert(await fold.locator(`a[href="${item.photo.page}"]`).first().isVisible());
+    if (kind === "archive") assert(await fold.locator("figure").first().locator(".directory").count());
+    if (item.oll.named) assert.match(await fold.innerText(), /name and position/);
+    await press(photo);
+    const dialog = page.locator("#plate[open]");
+    await dialog.locator("img").waitFor();
+    assert.equal(await dialog.locator("img").getAttribute("src"), url);
+    assert(await dialog.locator(`a[href="${source}"]`).isVisible());
+    assert.match(await dialog.innerText(), /Alexander Trabas/);
+    assert(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+    await press(dialog.locator("button"));
     await press(leaf.locator(".back"));
     await page.waitForFunction(() => !window.pharos.chart.selected);
   }
@@ -308,6 +372,7 @@ async function check(engine, phone) {
     assert.equal(await page.locator("#compare[open]").count(), 0);
     await back();
     await illustrations(page, leaf, press, phone);
+    await directory(page, leaf, press, phone);
     await folios(page, leaf, press, phone);
     // The longest labels must still leave room for the return and zoom buttons.
     if (await page.locator("#whole").isHidden()) await press(page.locator("#in"));

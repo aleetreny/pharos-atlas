@@ -430,6 +430,8 @@ def main():
         r["station_id"]: r["admiralty"]
         for r in rows(f"SELECT station_id, admiralty FROM '{survey.parent}/requests.parquet' WHERE match_by_code")
     }
+    # Keep OLL remote references out of Commons image rights and drawing inputs.
+    oll = json.loads((ROOT / "data/processed/oll/linked.json").read_bytes())
     galleries = {
         r["station_id"]: {"by": r["by"], "url": r["url"]}
         for r in rows(f"SELECT * FROM '{album}/galleries.parquet' WHERE {here}")
@@ -699,7 +701,12 @@ def main():
             )
             if bands:
                 mark["bands"] = bands
-        if sid in searches:
+        if sid in oll:
+            ref = oll.pop(sid)
+            if sid in searches and searches[sid] != ref["code"]:
+                raise ValueError(f"Conflicting Admiralty numbers for {sid}")
+            more["oll"] = ref
+        elif sid in searches:
             if "photo" in more and more["photo"].get("kind") != "archive":
                 raise ValueError(f"Obsolete photo request: {sid}")
             more["photo_search"] = searches[sid]
@@ -708,6 +715,8 @@ def main():
         core.append(row)
         detail.setdefault(row["j"], {})[sid] = more
 
+    if oll:
+        raise ValueError(f"OLL photographs without sheets: {list(oll)}")
     if observations:
         raise ValueError(f"Review changed photographs before export: {list(observations)}")
     for k, pack in reach.items():
@@ -728,6 +737,11 @@ def main():
         ),
         "photos_archive": sum(
             d.get("photo", {}).get("kind") == "archive" for d in docs
+        ),
+        "with_image": sum("photo" in d or "oll" in d for d in docs),
+        "with_photograph": sum(
+            "oll" in d or ("photo" in d and d["photo"].get("kind") != "archive")
+            for d in docs
         ),
         "fog_timed": sum("p" in d.get("fog", {}) for d in docs),
         **dict(Counter(k for d in docs for k in d)),

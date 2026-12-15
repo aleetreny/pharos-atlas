@@ -109,16 +109,67 @@ const PICTURE = {
   context: ["In the landscape", "Photograph", "The tower is seen in its setting."],
   archive: ["Archive view", "Archive picture", "A historic view or illustration. It may show an earlier tower."],
 };
-function photo(p, act) {
-  const [term, noun, about] = PICTURE[p.kind] ?? ["Photograph", "Photograph", null];
-  const img = h("img", { alt: `${noun}: ${p.title}`, referrerpolicy: "no-referrer", decoding: "async" });
-  const wait = h("span", { class: "wait" }, `Fetching the ${noun.toLowerCase()} from Wikimedia Commons…`);
-  const print = h("button", { class: "print", "aria-label": p.kind === "archive" ? "See the archive picture larger" : "See the photograph larger and in colour", onclick: () => act.plate(p) }, wait);
-  img.onload = () => wait.replaceWith(img);
-  img.onerror = () => { wait.textContent = `The ${noun.toLowerCase()} could not be fetched. It can be seen on Commons, below.`; };
-  const el = fold(term, p.by ? `by ${p.by.length > 24 ? `${p.by.slice(0, 22)}…` : p.by}` : "Wikimedia Commons",
-    h("figure", {}, print, h("figcaption", {}, credit(p), about ? h("span", {}, ` ${about}`) : null, p.alt ? h("span", {}, " Alternative picture. Nobody has yet confirmed that it shows this tower.") : null)));
-  el.addEventListener("toggle", () => { if (el.open && !img.src) img.src = p.thumb; });
+// Only the credits and links travel with the sheet. The photograph is requested
+// from its publisher when the visitor opens the entry, never during map travel.
+const OLL = "https://listoflights.org";
+function directoryPicture(d) {
+  const { code, id, file, named } = d.oll;
+  return {
+    code, named, title: d.name, by: "Alexander Trabas",
+    thumb: `${OLL}/images/leuchtfeuer/${code}/${file}`,
+    page: `${OLL}/leuchtfeuer/detail?id=${id}`,
+  };
+}
+
+export function pictureCredit(p) {
+  return p.code
+    ? h("span", {}, "© ", link(OLL + "/site/copyright#OLL", "OLL · Alexander Trabas"), " · ",
+        h("a", { href: p.page, target: "_blank", rel: "noopener", "aria-label": "Online List of Lights " + p.code },
+          p.code + " ↗"), p.named ? ". Matched by name and position." : "")
+    : credit(p);
+}
+
+function pictures(d, act) {
+  const p = d.photo;
+  const pair = p && d.oll;
+  const term = pair ? (p.kind === "archive" ? "Two views" : "Photographs")
+    : PICTURE[p?.kind]?.[0] ?? "Photograph";
+  const gist = pair ? (p.kind === "archive" ? "Including archive" : "Two views")
+    : d.oll ? "Online List of Lights"
+    : p.by ? `by ${p.by.length > 24 ? `${p.by.slice(0, 22)}…` : p.by}` : "Wikimedia Commons";
+  const el = fold(term, gist);
+  const content = el.querySelector(".fold");
+  const views = p ? [p] : [];
+  if (d.oll) {
+    const other = directoryPicture(d);
+    if (p?.kind === "archive") views.unshift(other);
+    else views.push(other);
+  }
+  for (const view of views) {
+    const [, noun, about] = PICTURE[view.kind] ?? [null, "Photograph", null];
+    const source = view.code ? "Online List of Lights" : "Wikimedia Commons";
+    let img;
+    const wait = h("span", { class: "wait", role: "status" }, `Fetching the ${noun.toLowerCase()} from ${source}…`);
+    const print = h("button", { type: "button", class: view.code ? "print directory" : "print", disabled: true,
+      "aria-label": `Enlarge ${noun.toLowerCase()} from ${source}`,
+      onclick: () => act.plate(view.code ? { ...view, w: img.naturalWidth, h: img.naturalHeight } : view) }, wait);
+    el.addEventListener("toggle", () => {
+      if (!el.open || img) return;
+      img = h("img", { alt: `${noun}: ${view.title}`, referrerpolicy: view.code ? "origin" : "no-referrer", decoding: "async" });
+      wait.textContent = `Fetching the ${noun.toLowerCase()} from ${source}…`;
+      img.onload = () => { wait.replaceWith(img); print.disabled = false; };
+      img.onerror = () => {
+        wait.textContent = `Image unavailable. Open the entry on ${source} below.`;
+        img = null;
+      };
+      img.src = view.thumb;
+    });
+    content.append(h("figure", {}, print, h("figcaption", {}, pictureCredit(view),
+      about ? h("span", {}, ` ${about}`) : null,
+      view.alt ? h("span", {}, " Alternative picture. Nobody has yet confirmed that it shows this tower.") : null)));
+  }
+  if (d.gallery) content.append(h("p", { class: "credit more-views" },
+    link(d.gallery.url, `More photographs at ${d.gallery.by} ↗`)));
   return el;
 }
 
@@ -317,11 +368,11 @@ export function lightSheet(l, d, act) {
       t.architect_or_engineer ? h("p", {}, `Architect or engineer: ${t.architect_or_engineer.replaceAll(";", "; ")}.`) : null,
       h("p", { class: "credit" }, link(t.url, "See the register"), t.attribution ? `. ${t.attribution}` : ""))));
   }
-  if (d.photo) entries.append(keyed("photo", photo(d.photo, act)));
+  if (d.photo || d.oll) entries.append(keyed("photo", pictures(d, act)));
   else if (d.gallery) entries.append(keyed("photo", gallery(d.gallery)) ?? "");
 
   body.push(entries);
-  if (!d.photo || d.photo.kind === "archive") body.push(contribute(l, d.photo_search));
+  if (!d.oll && (!d.photo || d.photo.kind === "archive")) body.push(contribute(l, d.photo_search));
   const from = given(d.license), tune = a && GIVERS[d.source];
   if (from || tune) body.push(h("p", { class: "credit source" }, tune && tune !== from ? `Rhythm: ${tune}. ` : "", from ? `Entry: ${from}.` : ""));
   return { body, hear, turn, horn, entries };
@@ -385,7 +436,8 @@ export function aboutSheet(stats, act = {}) {
     h("p", {}, "The rhythms come from lists of 2022 and 2026 and from other sources of different dates. Lamps are changed and put out every year: a light on this chart may no longer burn, and some towers are unlit, demolished or of uncertain identity. Positions, timings and ranges may be approximate. Nobody has checked the chart by hand. Never use it to navigate."),
     h("h3", {}, "Sources"),
     h("p", {}, "PharosGlobal 0.5.6 and its supplements, joined by station. Rhythms, sectors and towers: List of Lights, publications 110–116, National Geospatial-Intelligence Agency, 2022, and Light List, U.S. Coast Guard, 2026, both works of the U.S. Government. Names, positions and some rhythms: Wikidata, CC0. National lists and registers, among them the Commissioners of Irish Lights, Väylävirasto, Kystverket, the Canadian Coast Guard and SHOM, are credited on each sheet that uses them, under their own terms."),
-    h("p", {}, "First lightings, protection and other records: the sources linked on each sheet. Photographs and tower outlines: Wikimedia Commons, each under the licence shown beside it."),
+    h("p", {}, "First lightings, protection and other records: the sources linked on each sheet. Wikimedia Commons photographs and traced outlines carry their individual credits."),
+    h("p", {}, "Additional photographs © OLL · Alexander Trabas. ", link(OLL + "/site/imprint", "Online List of Lights"), " serves them directly when you open the entry. Matches use the light number and position or, where indicated, a review of the name and position. A photograph may show an earlier appearance."),
     h("p", {}, "Days of fog: ", link("https://www.ncei.noaa.gov/data/global-summary-of-the-day/archive/", "Global Surface Summary of the Day"), ", NOAA National Centers for Environmental Information, 2015–2024. Some data from outside the United States may not be used commercially (WMO Resolution 40). Waves: ", link("https://registry.opendata.aws/noaa-gfs-bdp-pds/", "NOAA GFS-Wave"), " analyses, 2022–2025. The water’s edge: ", link("https://livingatlas.arcgis.com/landcover/", "10 m annual land cover"), " by Esri, Impact Observatory and Microsoft, CC BY 4.0, made from modified Copernicus Sentinel-2 data, 2017–2025. Lens orders: ", link("https://uslhs.org/node/1427", "U.S. Lighthouse Society"), "."),
     h("p", {}, "Lit water: computed over Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved."),
     h("p", {}, "Coast and great lakes: ", link("https://www.soest.hawaii.edu/pwessel/gshhg/", "GSHHG 2.3.7"), " by Wessel and Smith, LGPL 3, simplified for this chart. Type by Igino Marini (IM Fell English), Alexey Kryukov (Old Standard) and Cadson Demak (Chonburi), all under the SIL Open Font License."),

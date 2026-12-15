@@ -24,8 +24,8 @@ try {
   });
   await page.goto(site);
   const stats = await page.evaluate(async () => {
-    const { lightSheet } = await import("./js/leaf.js?ed=paint");
-    const { supplement, cells } = await import("./js/extra.js?ed=paint");
+    const { lightSheet } = await import("./js/leaf.js?ed=oll");
+    const { supplement, cells } = await import("./js/extra.js?ed=oll");
     const { clockwork } = await import("./js/rhythm.js");
     const data = name => fetch("data/" + name + ".json").then(r => r.json());
     const [{lights}, meta, lenses] = await Promise.all([data("lights"), data("extra/extra"), data("extra/lenses")]);
@@ -44,7 +44,15 @@ try {
         const sheet = lightSheet(l, d, actions);
         const require = (result, why) => { if (!result) throw Error(sid + " " + why); };
         const upload = sheet.body.find(node => node.classList?.contains("contribute"));
-        require(Boolean(upload) === (!d.photo || d.photo.kind === "archive"), "unexpected contribution link");
+        require(Boolean(upload) === (!d.oll && (!d.photo || d.photo.kind === "archive")), "unexpected contribution link");
+        const images = sheet.entries.querySelectorAll('details[data-k="photo"] button.print');
+        require(images.length === Number(!!d.oll) + Number(!!d.photo), "missing or repeated photograph");
+        if (d.oll) {
+          const frame = sheet.entries.querySelector("button.directory")?.closest("figure");
+          require(frame?.querySelector('a[href="https://listoflights.org/site/copyright#OLL"]'), "missing OLL credit");
+          require(frame.querySelector(`a[href="https://listoflights.org/leuchtfeuer/detail?id=${d.oll.id}"]`)?.innerText.includes(d.oll.code), "wrong OLL source");
+          if (d.gallery) require([...sheet.entries.querySelectorAll("a")].some(a => a.getAttribute("href") === d.gallery.url), "lost gallery link");
+        }
         if (upload) {
           const links = upload.querySelectorAll("a");
           require(links.length === 1 + Number(Boolean(d.photo_search)), "wrong number of photo resources");
