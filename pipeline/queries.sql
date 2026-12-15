@@ -48,3 +48,10 @@ SELECT count(*) AS positioned,
        count(example_light_id) FILTER (WHERE embedding_row IS NOT NULL AND dated_first_light) AS also_dated,
        count(listed_example_light_id) FILTER (WHERE embedding_row IS NOT NULL) AS also_listed_constrained
 FROM station_assets WHERE count_default AND has_coordinates;
+
+-- Encendidos con precisión diaria documentados en las listas impresas
+SELECT e.station_id, s.name, e.exhibition_date, e.source_url, e.census_id,
+       e.evidence_sha256, e.treatment_eligible
+FROM event_claims e JOIN counted_stations s USING (station_id)
+WHERE e.source='fr_enpc' AND e.exhibition_date IS NOT NULL
+ORDER BY e.exhibition_date, e.station_id;

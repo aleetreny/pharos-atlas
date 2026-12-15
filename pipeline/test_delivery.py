@@ -416,7 +416,8 @@ class BundleTests(unittest.TestCase):
         t = pd.read_parquet(DEST / "global/stations.parquet").set_index("station_id")
         self.assertEqual(t.loc["wd:Q4286368", "year_first_lit"], 1823)
         self.assertEqual(t.loc["wd:Q4286368", "year_fresnel_upgrade"], 1854)
-        self.assertEqual(t.loc["wd:Q7995888", "year_fresnel_upgrade"], 1857)
+        # The previously used Whitefish Point source credits third parties.
+        # A projected date now requires an independent review, tested separately.
         self.assertTrue(
             t.loc[["wd:Q5451374", "wd:Q7207938"], "year_first_lit"].isna().all()
         )

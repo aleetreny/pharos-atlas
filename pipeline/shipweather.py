@@ -11,7 +11,7 @@ import pandas as pd
 from .episodes import CANONICAL
 from .incident_context import fractional_elevation
 from .shiplogs import LICENCE, ROOT
-from .shiptracks import RADIUS, SITES
+from .shiptracks import RADIUS, SITES, site_pool, PREFIXES
 from .sources import sha, write
 
 SELECT = """
@@ -86,6 +86,8 @@ def run():
     ) != meta["reference"]:
         raise ValueError("Incomplete shiplog inventory")
     relaxed = []
+    if sha(PREFIXES) != meta["prefixes"]:
+        raise ValueError("Rerun geographic matching")
     sparse = []
     days = []
     totals = Counter()
@@ -254,7 +256,7 @@ def stage(root):
             copyfile(path, output / path.name)
     s = pd.read_parquet(root / "global/stations.parquet")
     cols = ["station_id", "lat", "lon", "has_coordinates", "count_default"]
-    if not s[cols].equals(pd.read_parquet(SITES, columns=cols)):
+    if not s[cols].equals(site_pool()[cols]):
         raise ValueError("Updated station locations")
     series = pd.read_parquet(output / "series.parquet")
     stats["windows"] = support(series, s)

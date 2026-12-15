@@ -445,6 +445,23 @@ def database(root):
         ),
         ("SELECT count(*) FROM entities WHERE year_tower_built IS NOT NULL", 0),
         (
+            """SELECT count(*) FROM stations WHERE
+            (year_first_lit IS NULL) <> (year_first_lit_claim_id IS NULL)
+            OR (year_fresnel_upgrade IS NULL) <> (year_fresnel_upgrade_claim_id IS NULL)
+            OR year_first_lit >= year_fresnel_upgrade
+            OR ((year_first_lit IS NOT NULL OR year_fresnel_upgrade IS NOT NULL)
+                AND (date_license IS NULL OR date_source IS NULL OR code_conflict))""",
+            0,
+        ),
+        (
+            """SELECT count(*) FROM event_claims WHERE evidence_sha256 IS NULL
+            OR raw_sha256 IS NULL OR NOT regexp_full_match(raw_sha256, '[a-f0-9]{64}')
+            OR NOT regexp_full_match(evidence_sha256,'[a-f0-9]{64}')
+            OR (exhibition_date IS NOT NULL AND
+                (event_type <> 'first_lit' OR year(CAST(exhibition_date AS DATE)) <> event_year))""",
+            0,
+        ),
+        (
             """SELECT count(*) FROM stations s ANTI JOIN event_claims e
             ON e.event_id=s.year_first_lit_claim_id AND e.station_id=s.station_id AND e.event_year=s.year_first_lit
             AND e.event_type='first_lit' WHERE s.year_first_lit_claim_id IS NOT NULL""",
@@ -777,13 +794,31 @@ def pack(root):
         "projection.json",
     }
     for src in [n + ".parquet" for n in TABLES.values()] + EXTRA:
+        if src == "fabric/public.parquet":
+            if (
+                pd.read_parquet(OUT / src, columns=["source"])
+                .source.eq("historian")
+                .any()
+            ):
+                raise ValueError("Rebuild fabric with the third-party credit screen")
         if Path(src).parent == Path("global") and Path(src).name in sources:
             copy(root, "reviewed/" + src, src)
         else:
             copy(root, src)
     for group, paths in SIDE.items():
         for path in paths:
-            copy(root, path, "separate/" + group + "/" + Path(path).name)
+            if path == "research_only/nearby/dated_claims.parquet":
+                # Audit hypotheses remain side data. No excerpts or permissive flag from the original resolver.
+                f = pd.read_parquet(OUT / path)
+                f = f.drop(columns=f.filter(regex="^evidence_").columns)
+                f["open_redistribution_ok"] = False
+                f.to_parquet(
+                    root / "separate/nearby/dated_claims.parquet",
+                    index=False,
+                    compression="zstd",
+                )
+            else:
+                copy(root, path, "separate/" + group + "/" + Path(path).name)
     for layer, label in LAYERS.items():
         if layer != "world":
             if layer != "potential":
@@ -873,6 +908,12 @@ def pack(root):
     for name, digest in audit["outputs"].items():
         if sha(process / (name + ".parquet")) != digest:
             raise ValueError("Unexpected maritime output")
+    from .episode_support import build as build_support
+
+    from .shipweather import stage as stage_observations
+
+    build_support(root)
+    stage_observations(root)
     records = pd.read_parquet(process / "losses.parquet")
     assoc = pd.read_parquet(process / "station_losses.parquet")
     ctx = pd.read_parquet(process / "optical_context.parquet")
@@ -914,9 +955,15 @@ def pack(root):
         sha(Path(name)) != digest for name, digest in status["inputs_sha256"].items()
     ):
         raise ValueError("Stale historical audit")
+    from .observability import stage as stage_windows
+
     write(
         root / "causal_status.json",
-        {"publishable": False, "designs": status["designs"]},
+        {
+            "publishable": False,
+            "designs": status["designs"],
+            "support_windows": stage_windows(root),
+        },
     )
     (
         root / "NOTICE.txt"
@@ -944,7 +991,26 @@ Separate US shoreline comparison derives from USGS, Henderson et al. 2026, CC0 1
 https://doi.org/10.5066/P14MTEZ3. Historical slopes are not recent measurements or forecasts.
 Irish positions are uncertain coastal place estimates. Do not present as measured loss sites.
 All multimedia credits must be preserved. Treat Commons attribution strings as untrusted text.
+separate/shom/ is a derived subset of SHOM Epaves et obstructions, CC BY-SA 4.0.
+https://services.data.shom.fr/INSPIRE/wfs and https://creativecommons.org/licenses/by-sa/4.0/
+Subset, date screening, distances and modern optical joins by PharosAtlas. Keep separate.
+For census checks credit F-LAN, https://doi.org/10.5281/zenodo.4597013 (CC BY 4.0).
+US chronology includes the US Light-House Board annual reports, US Coast Guard (including CG-232)
+and National Park Service records. Excluded third-party credits are retained only in research.
+For first exhibitions credit Ponts et Chaussées (ENPC), Ministère de la Culture (Mérimée),
+DIRM Nord Atlantique-Manche Ouest (Licence Ouverte 2.0, factual dates only),
+and Taiwan Maritime and Port Bureau. Individual links and licences follow each event.
+© Crown copyright. Data supplied by National Records of Scotland. OGL v3.
+Contains information licensed under the Open Government Licence – Canada (v2.0).
+Historical Canadian dates also credited to Edward F. Bush, Indian and Northern Affairs Canada (1975).
+Australian dates from AMSA heritage plans, the Queensland Heritage Register and
+the Victorian Heritage Database, Heritage Council of Victoria (CC BY 4.0). Facts normalized to station events.
+New Zealand dates from the Marine Department (AJHR via Papers Past, indexed extracts)
+and Department of Conservation (CC BY 4.0, reduced to year).
 Events are claims. Verify each transcription and licence before further use.
+Ship observations derived from ICOADS Release 3.1.0 (1800–1913), NSF NCAR GDEX,
+https://doi.org/10.5065/D6ZS2TR3 (CC BY 4.0). Aggregation and classification by PharosAtlas.
+No vessel passage counts or reconstructed weather at the incident.
 Do not merge separate/ into the independent catalog or ship its contents without a rights review.
 """)
     points = catalogue(root)
@@ -974,7 +1040,7 @@ Do not merge separate/ into the independent catalog or ship its contents without
     write(
         root / "manifest.json",
         dict(
-            schema_version="0.4.0",
+            schema_version="0.5.0",
             release_ready=False,
             points=points,
             table_rows=counts,

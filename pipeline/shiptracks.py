@@ -17,6 +17,21 @@ from .shiplogs import BASE, LICENCE, PERIODS, ROOT
 from .sources import OUT, sha, write
 
 SITES = OUT / "reference_040/global/stations.parquet"
+PREFIXES = Path("research/validation/admiralty_prefixes.csv")
+
+
+def site_pool():
+    pool = pd.read_parquet(SITES)
+    review = pd.read_csv(PREFIXES)
+    if (
+        not review.station_wd.isin(pool.station_id).all()
+        or not review.station_aid.isin(pool.station_id).all()
+    ):
+        raise ValueError("Unresolved station review")
+    pool.loc[pool.station_id.isin(review.station_wd), "count_default"] = False
+    return pool
+
+
 RADIUS = 15 * 1852
 GEOD = Geod(ellps="WGS84")
 
@@ -107,7 +122,7 @@ def one(raw, year, month, stations, tree):
 
 
 def pool():
-    table = pd.read_parquet(SITES)
+    table = site_pool()
     return table[table.has_coordinates & table.count_default].reset_index(drop=True)
 
 
@@ -125,6 +140,7 @@ def batch(args):
                     cached.get("pipeline") == sha(Path(__file__))
                     and cached.get("input") == archive_digest
                     and cached.get("sites") == site_digest
+                    and cached.get("prefixes") == sha(PREFIXES)
                     and sha(target) == cached["sha256"]
                 ):
                     continue
@@ -148,6 +164,7 @@ def batch(args):
                     pipeline=sha(Path(__file__)),
                     input=archive_digest,
                     sites=site_digest,
+                    prefixes=sha(PREFIXES),
                     sha256=sha(target),
                     **total,
                 ),
@@ -211,6 +228,7 @@ def run():
         dict(
             archives=archives,
             reference=sha(SITES),
+            prefixes=sha(PREFIXES),
             license=LICENCE,
             years=reports,
             total=total,
