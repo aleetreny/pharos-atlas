@@ -3,7 +3,7 @@
 // The scale follows the tallest tower in view, so the shortest can still be read.
 // The lens: how Fresnel's rings of glass gather a flame, and the orders of the
 // reference table drawn to scale. Both lead back to the sheets of the chart.
-import { h, link, ORDER_NAME } from "./leaf.js?ed=oll";
+import { h, link, ORDER_NAME } from "./leaf.js?ed=zenodo1";
 import { plain } from "./search.js";
 import { PERSON } from "./elevation.js?ed=paint";
 
