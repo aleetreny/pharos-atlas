@@ -1,0 +1,64 @@
+PHAROS ATLAS
+A chart of lights by Alejandro Treny · 15 December 2026
+
+For exploration and historical study only. Never use this chart for navigation.
+Some towers are unlit, demolished or of uncertain identity. Incomplete records
+are left blank. Positions, timing, weather and visibility may be approximate.
+A listed signal describes an observation, not current operation. The sound
+is a musical interpretation of the light. Fog calls are synthesized separately.
+
+Catalogue and light characteristics
+
+This web edition adapts selected records from PharosGlobal 0.5.6 and its
+supplements. It combines sources of different dates. Items have been linked,
+selected, translated, abridged, converted to consistent units and, where
+indicated, modelled. Automated and AI-assisted checks are fallible.
+The providers below do not endorse this work. Their terms apply individually.
+
+• Wikidata contributors, structured statements and identifiers, CC0 1.0
+  https://www.wikidata.org/  https://creativecommons.org/publicdomain/zero/1.0/
+• National Geospatial-Intelligence Agency, List of Lights, publications
+  110–116, historical Marlin snapshot (2022). U.S. Government data.
+  https://github.com/ngageoint/marlin-android
+• U.S. Coast Guard, NAVCEN Light List (2026), U.S. Government data.
+  https://www.navcen.uscg.gov/light-lists
+• Commissioners of Irish Lights, station data, CC BY 4.0
+  https://www.irishlights.ie/  https://creativecommons.org/licenses/by/4.0/
+• Litvine & Dunn, French Lights and Navigational Aids (F-LAN), 2021, CC BY 4.0
+  https://doi.org/10.5281/zenodo.4597013  https://creativecommons.org/licenses/by/4.0/
+
+First-light dates are factual observations. Individual source links and terms
+are in each dated record under lit. Sources include U.S. Light-House Board,
+National Park Service and Coast Guard reports, Canadian and New Zealand
+Crown reports, the National Records of Scotland (© Crown copyright, OGL v3),
+Ponts et Chaussées, DIRM NAMO, Japanese Coast Guard (Public Data License 1.0),
+Taiwan MOTC, the Queensland Heritage Register, Heritage Council of Victoria
+and Australian Maritime Safety Authority (Australian sources CC BY 4.0).
+First lighting is distinct from construction, reconstruction and lens changes.
+
+Pictures and drawings
+
+Photographs remain with their authors on Wikimedia Commons and are requested
+directly as thumbnails. The caption links to the source and individual terms.
+The separate file image-credits.json lists authors, sources, credits, licences
+and modifications by original file hash. Some outlines are traced, simplified
+and scaled from these images. Where share-alike applies the outline carries
+the same licence as its source. Other drawings are schematic interpretations
+of reported height, colour or construction. The human reference is 1.75 m.
+https://commons.wikimedia.org/  https://creativecommons.org/licenses/
+
+Chart and type
+
+Inspired by J. & A. Walker's chart of the lights of the British Isles.
+Coastline adapted from GSHHG 2.3.7, P. Wessel & W. H. F. Smith,
+University of Hawaii and NOAA. Distributed under LGPL v3 or later.
+The coastlines have been simplified, divided into cells and delta encoded.
+Original data https://www.soest.hawaii.edu/pwessel/gshhg/gshhg-shp-2.3.7.zip
+Notices and terms in licenses/GSHHG-LICENSE.txt, licenses/COPYING.LESSERv3
+and licenses/COPYINGv3. Corresponding conversion source in licenses/coast.py.txt.
+Extract GSHHS_shp from the original archive. With Python, NumPy, Pyogrio,
+GeoPandas and Shapely installed, run python coast.py.txt --gshhg . --out data.
+The coast files in data/ can be replaced independently of the viewer.
+Font licences and copyright notices accompany each face in ../fonts/OFL-*.txt.
+
+Additional sources and terrain notices
