@@ -264,6 +264,41 @@ def packets():
 MODEL = ["Qwen/Qwen2.5-VL-7B-Instruct", "cc594898137f460bfe9f0759e9844b3ce807cfb5"]
 
 
+def verify_packets(d):
+    receipt = json.loads((DEST / "tasks.json").read_bytes())
+    if not receipt.get("local_only") or receipt["sample_sha256"] != sha(FREEZE):
+        raise ValueError("Packets not tied to frozen sample")
+    paths = {"local_credits.csv", "photo/tasks.csv", "text/tasks.csv", "tint/tasks.csv"}
+    for role in ("text", "photo", "tint"):
+        entries = pd.read_csv(DEST / role / "tasks.csv", keep_default_na=False)
+        if entries.case.tolist() != sorted(d[role + "_id"]):
+            raise ValueError("Packet key differs")
+        baseline = d.set_index(role + "_id").loc[entries.case]
+        if role == "text":
+            texts = json.loads((OUT / "structures.json").read_bytes())
+            if entries.description.tolist() != [texts[k].strip() for k in baseline.key]:
+                raise ValueError("Text mismatch")
+        else:
+            for f, key, h in zip(entries.file, entries.case, baseline.thumb_sha256):
+                if (
+                    f not in (key + ".jpg", key + ".png")
+                    or receipt["inputs"][role + "/" + f] != h
+                ):
+                    raise ValueError("Thumbnail mismatch")
+                paths.add(role + "/" + f)
+        if (
+            entries.drop(columns=["description", "case", "file"], errors="ignore")
+            .ne("")
+            .any()
+            .any()
+        ):
+            raise ValueError("Expected blank form")
+    if set(receipt["inputs"]) != paths or any(
+        sha(DEST / p) != receipt["inputs"][p] for p in paths
+    ):
+        raise ValueError("Input or credit receipt invalid")
+
+
 def readings(role, *, folder=REVIEW):
     jobs = pd.read_csv(DEST / role / "tasks.csv", keep_default_na=False)
     votes = pd.read_csv(folder / f"blind_{role}.csv", keep_default_na=False, dtype=str)
@@ -305,6 +340,46 @@ def partition(stage, d):
     allow = readings("tint").colour_evident.eq("1")
     chroma = d.sha1.map(lambda k: multichromatic((THUMBS / (k + ".img")).read_bytes()))
     return d[d.tint_id.isin(allow[allow].index) & chroma]
+
+
+def read_stage(stage, d):
+    import math
+    from .attributes import CORE, DETAIL
+
+    data = json.loads((DEST / (stage + ".json")).read_bytes())
+    reference = json.loads((OUT / "vision/paired-02.json").read_bytes())
+    fields = CORE | DETAIL
+    if stage == "colour":
+        fields = {"base": CORE["base"]}
+    else:
+        fields.pop("base")
+    requested = set(partition(stage, d).sha1)
+    if (
+        not requested
+        or set(data["items"]) != requested
+        or set(data["margins"]) != requested
+    ):
+        raise ValueError("Mismatch in visual records")
+    if (
+        MODEL != data["model"]
+        or MODEL != reference["model"]
+        or sha(FREEZE) != data["sample_sha256"]
+        or data["prompts"] != {k: reference["prompts"][k] for k in fields}
+    ):
+        raise ValueError("Unexpected sample, model or prompt")
+    for k in requested:
+        values = data["items"][k]
+        margin = data["margins"][k]
+        if (
+            set(values) != fields.keys()
+            or set(margin) != fields.keys()
+            or not all(
+                values[f] in vocab and math.isfinite(margin[f]) and margin[f] >= 0
+                for f, vocab in fields.items()
+            )
+        ):
+            raise ValueError("Invalid answer or letter margin")
+    return data
 
 
 def infer(stage, job, predict, run, packages):

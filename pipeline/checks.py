@@ -164,6 +164,7 @@ def main():
         "manifest_sha256": before,
         "archives": len(vectors),
         "contract": sha(Path("docs/FRONTEND_DATA_CONTRACT.md")),
+        "blind_evaluation": sha(OUT / "research_only/blind_pairs/evaluation.json"),
         "budget": ledger_check(),
         "cuda": compare_cuda_receipt(),
     }
