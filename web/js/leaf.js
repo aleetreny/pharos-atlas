@@ -226,7 +226,7 @@ export function indexSheet(lights, seen, act) {
     const head = roll.children.length;
     for (const l of next) {
       const alias = q && !plain(l.n).includes(q) && l.z?.find(v => plain(v).includes(q));
-      const text = [alias || null, l.land, l.words ?? "Rhythm not recorded"].filter(Boolean).join(" · ");
+      const text = [alias || null, l.land, phrase(l.a) ?? "Rhythm not recorded"].filter(Boolean).join(" · ");
       roll.append(h("li", {}, h("button", { onclick: () => act.go(l) }, h("span", { class: "n", dir: "auto" }, l.n),
         h("span", { class: "p" }, text))));
     }

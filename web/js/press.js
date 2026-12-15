@@ -1,85 +1,47 @@
 import { decodeCoast } from "./geo.js";
 
-// Only one full-resolution print in flight. If the view changes before
-// delivery the receiver closes the old bitmap and prints the latest view.
-// Keep the compact bytes for the synchronous fallback, never refetch them.
+// The first chart and the station index load in parallel. Retain the bytes
+// only until decoding succeeds, even on long journeys through many tiles.
 export class Press {
-  constructor(chart) {
-    this.chart = chart;
-    this.sources = new Map();
+  constructor() {
     this.pending = new Map();
-    if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return;
+    this.sequence = 0;
+    if (typeof Worker === "undefined") return;
     try {
       this.worker = new Worker(new URL("./engraver.js", import.meta.url), { type: "module" });
       this.worker.onerror = e => { e.preventDefault(); this.stop(); };
       this.worker.onmessageerror = () => this.stop();
-      this.worker.onmessage = e => this.receive(e.data);
+      this.worker.onmessage = ({ data: { id, cells, error } }) => {
+        const request = this.pending.get(id);
+        if (!request) return;
+        this.pending.delete(id);
+        if (error) request.reject(new Error(error));
+        else request.resolve(cells);
+      };
     } catch { this.stop(); }
   }
 
   stop() {
     this.worker?.terminate();
     this.worker = null;
-    this.chart.mask?.close();
-    this.chart.mask = null;
-    this.busy = false;
-    for (const [id, { bytes, cells }] of this.sources) {
-      const full = decodeCoast(bytes);
-      if (cells) {
-        for (let i = 0; i < cells.length; i++) Object.assign(cells[i], full[i]);
-      } else this.pending.get(id)?.(full);
+    for (const { bytes, resolve, reject } of this.pending.values()) {
+      try { resolve(decodeCoast(bytes)); } catch (e) { reject(e); }
     }
-    this.sources.clear();
     this.pending.clear();
-    this.chart.dirty = true;
   }
 
-  async load(url) {
+  async load(url, { initial = false } = {}) {
     const response = await fetch(url);
     if (!response.ok) throw new Error(url);
     const bytes = await response.arrayBuffer();
-    if (!this.worker) return decodeCoast(bytes);
-    this.sources.set(url, { bytes });
-    return new Promise(resolve => {
-      this.pending.set(url, resolve);
-      this.worker.postMessage({ id: url, bytes });
+    // The small world outline can be ready before the worker's modules
+    // have arrived. Never put that second network round trip on startup.
+    if (initial || !this.worker) return decodeCoast(bytes);
+    const id = ++this.sequence;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { bytes, resolve, reject });
+      try { this.worker.postMessage({ id, bytes }); }
+      catch { this.stop(); }
     });
-  }
-
-  forget(id) {
-    this.sources.delete(id);
-    this.worker?.postMessage({ forget: id });
-  }
-
-  print(serial, land) {
-    const { view, dpr, W, H, cx, cy, home, cover, small, slip, title, grow, selected, seen } = this.chart;
-    const dots = new Float32Array(seen.length * 3);
-    for (let i = 0; i < seen.length; i++) {
-      const l = seen[i];
-      dots[3*i] = l.sx;
-      dots[3*i+1] = l.sy;
-      dots[3*i+2] = l.a ? l.size : -l.size;
-    }
-    this.busy = true;
-    this.worker.postMessage({
-      serial, dots, land, mask: !!selected,
-      state: { view, dpr, W, H, cx, cy, home, cover, small, slip, title, grow, in: this.chart.in },
-    }, [dots.buffer]);
-  }
-
-  receive(msg) {
-    if (msg.error) return this.stop();
-    if (msg.cells) {
-      this.sources.get(msg.id).cells = msg.cells;
-      this.pending.get(msg.id)(msg.cells);
-      this.pending.delete(msg.id);
-      return;
-    }
-    this.busy = false;
-    const c = this.chart;
-    if (c.dirty || c.serial !== msg.serial) {
-      msg.bitmap.close();
-      msg.mask?.close();
-    } else c.finishPrint(msg);
   }
 }

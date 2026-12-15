@@ -1,17 +1,17 @@
-import { Press } from "./press.js";
-import { MovingInk } from "./underway.js";
+import { Engraving } from "./underway.js";
 import { my, lat, wrap, near, stretch } from "./geo.js";
 import { INK, WATER, ROMAN, FAT, grain, toning, dab, letters, wide, fleur } from "./ink.js";
 import { OCEANS, CONTINENTS, COUNTRIES, SEAS, LAKES, ISLANDS, CIRCLES, CIRCLE_NAMES, TOWNS, ROSES } from "./places.js";
-import { phrase, clockwork, level } from "./rhythm.js";
+import { clockwork, level } from "./rhythm.js";
 
 // The sheet stops short of the poles, where Mercator runs away.
 const NORTH = my(85), SOUTH = my(-85);
 // What the first glance should hold: from the Arctic lights to Cape Horn.
 const TOP = my(81), FOOT = my(-57.5);
 const DEEP = 2600;
-// Scale (pixels per degree) at which each cut of the coast takes over.
-const SHARP = 16, FINE = 90;
+// The regional coast is simplified to .006 degrees. Switch at .78 CSS
+// pixels of projected tolerance. Start fetching ahead of that transition.
+const SHARP = 16, PREFETCH = 68, FINE = 130;
 // Fine coast tiles kept at once, and fetched at once.
 const KEEP = 24, BUSY = 4;
 const RAYS = Array.from({ length: 8 }, (_, i) => {
@@ -28,19 +28,19 @@ const hits = (b, o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1];
 const TALL = { full: 0.74, narrow: 0.56 };
 
 export class Chart {
-  constructor(root, lights) {
+  constructor(root, lights, press, coast) {
     this.root = root;
     [this.base, this.washes, this.lamps] = [...root.querySelectorAll("canvas")];
+    this.paper = document.createElement("canvas");
+    this.paper.setAttribute("aria-hidden", "true");
+    this.base.before(this.paper);
+    this.p = this.paper.getContext("2d", { alpha: false });
     this.b = this.base.getContext("2d");
-    this.motion = document.createElement("canvas");
-    this.motion.hidden = true;
-    this.motion.setAttribute("aria-hidden", "true");
-    this.base.after(this.motion);
-    this.live = this.motion.getContext("2d", { alpha: false });
+    // Composite the clipped water in the lamps' existing multiply pass.
+    // The geometry is cached independently of the changing light level.
+    this.washes.hidden = true;
     this.w = this.washes.getContext("2d");
     this.l = this.lamps.getContext("2d");
-    this.seaCanvas = document.createElement("canvas");
-    this.s = this.seaCanvas.getContext("2d");
     this.view = { x: 15, y: my(20), k: 4 };
     this.cover = null; // the part of the chart hidden under a sheet
     this.selected = this.hovered = null;
@@ -50,27 +50,33 @@ export class Chart {
     this.ports = [];
     this.cut = [];
     this.fleurs = [];
-    this.shore = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     this.wash = { now: null, was: null, mix: 1 };
-    this.coast = [null, null];
+    this.coast = [coast, null];
     this.tiles = new Map();
     this.tileSet = null;
+    this.retryList = this.retryRegion = 0;
     this.wanted = new Set();
     this.loading = 0;
     this.tick = 0;
     this.version = 0;
     this.serial = 0;
-    this.press = new Press(this);
-    this.tone = toning(640, 640);
+    this.press = press;
+    this.saveData = navigator.connection?.saveData;
+    // Fetch the 3 KB directory without blocking the opening view.
+    if (!this.saveData) this.listTiles();
+    this.tone = toning();
     this.lights = lights.map((d) => {
       const clock = clockwork(d);
       const rank = (d.r ?? 0) + (clock ? 5 : 0) + (d.a ? 2 : 0) + (d.v ? 2 : 0);
-      const tints = d.a ? [...new Set([...d.a.k].map((c) => (WATER[c] ? c : "W")))] : [];
-      const first = tints.includes("W") ? "W" : tints[0];
-      const other = tints.find(t => t !== first);
+      const key = d.a?.k;
+      const first = key ? (key.includes("W") || !WATER[key[0]] ? "W" : key[0]) : null;
+      let other;
+      if (key?.length > 1) {
+        for (const code of key) if (code !== first && WATER[code]) { other = code; break; }
+      }
       return {
         i: d.i, n: d.n, x: d.x, y: d.y, a: d.a, c: d.c, j: d.j, r: d.r, h: d.h, v: d.v, o: d.o, z: d.z,
-        first, other, wy: my(clamp(d.y, -84.9, 84.9)), clock, rank, tints, words: phrase(d.a),
+        first, other, wy: my(clamp(d.y, -84.9, 84.9)), clock, rank,
         size: d.r >= 18 ? 1 : d.r >= 9 ? 0.78 : 0.6, sx: 0, sy: 0,
       };
     }).sort((a, b) => b.rank - a.rank);
@@ -86,29 +92,76 @@ export class Chart {
     this.resize();
   }
 
-  async load() {
-    this.coast[0] = await this.press.load("data/coast-0.bin");
-    this.dirty = true;
+  get detail() {
+    const k = this.coastScale();
+    return k >= FINE && this.tileSet ? 2 : k >= SHARP && this.coast[1] ? 1 : 0;
   }
 
-  // The finer cuts of the coast are fetched only when the scale asks for them.
   // Mercator stretches northern coastlines. Bound the extra detail so a
   // pole-to-pole view never downloads the entire Arctic at local resolution.
-  coastScale() {
-    return this.view.k * Math.min(3, stretch(lat(this.view.y)));
+  coastScale(view = this.view) {
+    return view.k * Math.min(3, stretch(lat(view.y)));
   }
-  deepen() {
-    const k = this.coastScale();
-    if (k >= SHARP * 0.75 && !this.fetching) {
-      this.fetching = this.press.load("data/coast-1.bin").then((c) => { this.coast[1] = c; this.version++; this.dirty = true; }).catch(() => {});
-    }
-    if (k >= FINE * 0.8 && !this.listing) {
-      this.listing = fetch("data/tiles.json").then((r) => (r.ok ? r.json() : [])).catch(() => [])
-        .then((list) => { this.tileSet = new Set(Array.isArray(list) ? list : []); this.dirty = true; });
+  listTiles() {
+    if (this.listing || performance.now() < this.retryList) return;
+    this.listing = fetch("data/tiles.json").then(r => r.ok ? r.json() : null).then(list => {
+      if (!Array.isArray(list)) throw Error("Missing tile index");
+      this.tileSet = new Set(list);
+      if (this.coastScale(this.flight?.destination ?? this.view) >= FINE) this.dirty = true;
+    }).catch(() => {
+      this.listing = null;
+      this.retryList = performance.now() + 5000;
+    });
+  }
+
+  deepen(k, zooming = false) {
+    if (k < SHARP && (!zooming || this.saveData)) return;
+    this.listTiles();
+    if (!this.fetching && performance.now() >= this.retryRegion) {
+      this.fetching = this.press.load("data/coast-1.bin").then(c => {
+        this.coast[1] = c;
+        if (this.coastScale() >= SHARP) { this.version++; this.dirty = true; }
+      }).catch(() => {
+        this.fetching = null;
+        this.retryRegion = performance.now() + 5000;
+      });
     }
   }
 
-  // Tiles are asked for once the hand has settled, so that a flight across an ocean fetches nothing.
+  async anticipate(light) {
+    this.deepen(FINE);
+    await this.listing;
+    if (this.selected !== light || this.flight) return;
+    this.queueTiles({ x: light.x, y: light.wy, k: DEEP }, true);
+    this.fetchTiles();
+  }
+
+  // Give the destination a head start during a flight. On free zoom,
+  // warm just the central cell before the local scale, then cover the
+  // viewport. Avoid fetching every island a flight crosses en route.
+  queueTiles(view, centreOnly = false) {
+    this.wanted.clear();
+    const k = this.coastScale(view);
+    if (!this.tileSet?.size || k < (this.saveData ? FINE : PREFETCH)) return;
+    const add = (i, j) => {
+      const key = `${((i % 36) + 36) % 36}-${j}`;
+      if (!this.tileSet.has(key)) return;
+      const tile = this.tiles.get(key);
+      if (tile && (!tile.failed || performance.now() < tile.retry)) tile.used = this.tick;
+      else {
+        if (tile) this.tiles.delete(key);
+        this.wanted.add(key);
+      }
+    };
+    const col = x => Math.floor((x + 180) / 10), row = y => Math.floor((lat(y) + 90) / 10);
+    add(col(view.x), row(view.y));
+    if (centreOnly || k < FINE) return;
+    const x0 = col(view.x - this.cx/view.k), x1 = col(view.x + (this.W - this.cx)/view.k);
+    const y0 = row(view.y + (this.H - this.cy)/view.k), y1 = row(view.y - this.cy/view.k);
+    for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) add(i, j);
+  }
+
+  // Limit concurrent network transfers and evict the least recently seen cells.
   fetchTiles() {
     for (const key of this.wanted) {
       if (this.loading >= BUSY) break;
@@ -118,52 +171,52 @@ export class Chart {
       this.tiles.set(key, tile);
       this.loading++;
       this.press.load(`data/coast/${key}.bin`)
-        .then((c) => { tile.cells = c; this.version++; this.dirty = true; })
-        .catch(() => { tile.cells = []; tile.failed = true; })
+        .then(c => {
+          tile.cells = c;
+          if (this.detail === 2) {
+            this.version++;
+            this.dirty = true;
+          }
+        })
+        .catch(() => { tile.cells = []; tile.failed = true; tile.retry = performance.now() + 5000; })
         .finally(() => { this.loading--; });
     }
     if (this.tiles.size <= KEEP) return;
     const old = [...this.tiles].filter(([, t]) => t.cells && t.used < this.tick - 2).sort((a, b) => a[1].used - b[1].used);
     for (const [key] of old.slice(0, this.tiles.size - KEEP)) {
       this.tiles.delete(key);
-      this.press.forget(`data/coast/${key}.bin`);
     }
   }
 
   resize() {
     const { width: W, height: H } = this.root.getBoundingClientRect();
     const whole = this.W && this.whole;
-    this.printed = null;
     this.W = W;
     this.H = H;
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    // Limit how much transparent ink has to be blended every frame on a
+    // large display. Keep small lettering sharp on dense mobile screens.
+    const device = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(device, Math.max(1, Math.sqrt(2_660_000 / (W * H))));
     this.base.width = Math.round(W * this.dpr);
     this.base.height = Math.round(H * this.dpr);
     this.lampRatio = Math.min(this.dpr, Math.max(0.8, Math.sqrt(1_250_000 / (W * H))));
     this.lamps.width = Math.round(W * this.lampRatio);
     this.lamps.height = Math.round(H * this.lampRatio);
-    this.seaCanvas.width = W;
-    this.seaCanvas.height = H;
-    // Limit transient fill rate on high-density external displays. The
-    // settled print always uses the display ratio, up to the original 2×.
-    this.liveRatio = Math.min(1, Math.max(.67, Math.sqrt(1_300_000 / (W * H))));
-    this.motion.width = Math.round(W * this.liveRatio);
-    this.motion.height = Math.round(H * this.liveRatio);
-    this.sketch = new MovingInk(Math.round(W), Math.round(H));
+    this.paperRatio = Math.min(this.dpr, Math.max(.75, Math.sqrt(1_080_000 / (W * H))));
+    this.paper.width = Math.round(W * this.paperRatio);
+    this.paper.height = Math.round(H * this.paperRatio);
+    this.sketch = new Engraving(Math.round(W), Math.round(H), device);
     this.small = W < 700;
     const m = this.small ? { l: 13, t: 13, r: 13, b: 57 } : { l: 34, t: 32, r: 34, b: 56 };
     this.in = { x0: m.l, y0: m.t, x1: W - m.r, y1: H - m.b };
     this.cx = (this.in.x0 + this.in.x1) / 2;
     this.cy = (this.in.y0 + this.in.y1) / 2;
-    if (this.grainDpr !== this.dpr) {
-      this.grainDpr = this.dpr;
-      const stock = grain(this.dpr);
-      this.tile = this.b.createPattern(stock, "repeat");
-      const low = document.createElement("canvas");
-      low.width = low.height = 420;
-      low.getContext("2d").drawImage(stock, 0, 0, 420, 420);
-      this.liveTile = this.live.createPattern(low, "repeat");
-      this.dabs = Object.fromEntries(["W", "R", "G", "Y", "B", "O"].map((c) => [c, dab(WATER[c], this.dpr)]));
+    const ratio = this.paperRatio > 1.25 ? 2 : 1;
+    if (this.grainDpr !== ratio) {
+      this.grainDpr = ratio;
+      const stock = grain(ratio);
+      this.paperTile = this.p.createPattern(stock, "repeat");
+      this.dabs = Object.fromEntries(["W", "R", "G", "Y", "B", "O"].map((c) => [c, dab(WATER[c], ratio)]));
     }
     this.slip = this.slip ?? { x: 0, y: 0 };
     this.compose();
@@ -231,7 +284,14 @@ export class Chart {
     this.slip.y -= (v.y - oy) * v.k;
     this.dirty = true;
     this.restless = performance.now();
-    this.deepen();
+    const scale = this.coastScale();
+    this.deepen(scale, v.k > ok);
+    // Direct jumps can start the transfer a frame before drawing. During
+    // continuous gestures the queue is coalesced in frame() instead.
+    if (!this.flight && scale >= FINE && v.k > ok * 1.5) {
+      this.queueTiles(v);
+      this.fetchTiles();
+    }
   }
 
   pan(dx, dy) { this.moveTo(this.view.x - dx / this.view.k, this.view.y - dy / this.view.k, this.view.k); }
@@ -248,6 +308,7 @@ export class Chart {
     b.k = clamp(b.k, this.minK, DEEP);
     b.x = near(b.x, a.x);
     b.y = this.fit(b.y, b.k);
+    this.deepen(this.coastScale(b), b.k > a.k);
     const span = Math.hypot(this.W, this.H), w0 = span / a.k, w1 = span / b.k, d = Math.hypot(b.x - a.x, b.y - a.y), rho = 1.25;
     let S, path;
     if (d < 1e-6) {
@@ -271,8 +332,10 @@ export class Chart {
       if (t === 1) {
         this.moveTo(b.x, b.y, b.k);
         this.flight = null;
+        this.dirty = true;
       }
     };
+    this.flight.destination = b;
   }
 
   home_() { this.fly(this.home, 1300); }
@@ -293,9 +356,9 @@ export class Chart {
 
   // ---- the sheet -----------------------------------------------------------
 
-  world(c, extra = 0, turn = 0, r = this.dpr) {
+  world(c, turn, r) {
     const { x, y, k } = this.view;
-    c.setTransform(k * r, 0, 0, k * r, (this.cx + (turn * 360 - x) * k + extra) * r, (this.cy - y * k + extra) * r);
+    c.setTransform(k * r, 0, 0, k * r, (this.cx + (turn * 360 - x) * k) * r, (this.cy - y * k) * r);
   }
   flat(c, r = this.dpr) { c.setTransform(r, 0, 0, r, 0, 0); }
 
@@ -321,22 +384,11 @@ export class Chart {
               t.used = this.tick;
               covered.add(key);
               for (const c of t.cells) if (c.x1 > a && c.x0 < b && c.y1 > y0 && c.y0 < y1) yield [c, n];
-            } else if (!t) this.wanted.add(key);
+            }
           }
       }
       for (const c of base) if (c.x1 > a && c.x0 < b && c.y1 > y0 && c.y0 < y1 && !covered?.has(c.key)) yield [c, n];
     }
-  }
-
-  cutLand(c) {
-    c.globalCompositeOperation = "destination-out";
-    c.fillStyle = "#000";
-    for (const [cell, n] of this.land()) {
-      this.world(c, 0, n);
-      c.fill(cell.fill, "evenodd");
-    }
-    this.flat(c);
-    c.globalCompositeOperation = "source-over";
   }
 
   titleBox() {
@@ -349,13 +401,11 @@ export class Chart {
   get titled() { return 1 - smooth(1.5, 2.1, this.view.k / this.home.k); }
 
   drawRhumbs() {
-    const c = this.moving ? this.live : this.s, k = this.view.k;
-    this.flat(c);
-    if (!this.moving) c.clearRect(0, 0, this.W, this.H);
-    else c.save();
+    const c = this.b, k = this.view.k;
+    c.save();
     c.strokeStyle = c.fillStyle = INK;
     this.fleurs = [];
-    if (this.moving && this.titled >= 0.5) {
+    if (this.titled >= .5) {
       const [x0, y0, x1, y1] = this.titleBox(), p = new Path2D();
       p.rect(0, 0, this.W, this.H);
       p.rect(x0 - 12, y0 - 12, x1 - x0 + 24, y1 - y0 + 24);
@@ -387,43 +437,18 @@ export class Chart {
         }
         const from = main ? 0 : half ? gap : gap * 3;
         c.beginPath();
-        c.moveTo(x + dx * from, y + dy * from);
-        c.lineTo(x + dx * far, y + dy * far);
-        if (main) {
-          const o = 2.1;
-          c.moveTo(x + dy * o + dx * 3, y - dx * o + dy * 3);
-          c.lineTo(x + dy * o + dx * far, y - dx * o + dy * far);
-        }
+        this.sketch.ray(c, x, y, dx, dy, from, far);
+        if (main) this.sketch.ray(c, x + dy * 2.1, y - dx * 2.1, dx, dy, 3, far);
         c.stroke();
       }
       c.strokeStyle = c.fillStyle = INK;
       c.globalAlpha = 0.92 * shown;
       const size = clamp(k * 0.95, 22, 170), up = Math.max(k * 3.35, size * 1.9);
-      if (!this.moving) {
-        c.globalCompositeOperation = "destination-out";
-        c.fillRect(x - size * 0.2, y - up - size * 1.02, size * 0.4, size * 1.0);
-        c.globalCompositeOperation = "source-over";
-      }
+      if (!this.sketch.water(x, y - up)) continue;
       fleur(c, x - 1, y - up, size);
       this.fleurs.push([x - size * 0.4, y - up - size, x + size * 0.4, y - up]);
     }
-    c.globalAlpha = 1;
-    if (this.moving) return c.restore();
-    // the lines give way to the title
-    if (this.titled >= 0.5) {
-      const [x0, y0, x1, y1] = this.titleBox(), pad = 12;
-      c.globalCompositeOperation = "destination-out";
-      for (let i = 0; i < 8; i++) {
-        c.globalAlpha = 0.34;
-        const p = pad + 22 - i * 4;
-        c.beginPath();
-        c.roundRect(x0 - p, y0 - p, x1 - x0 + 2 * p, y1 - y0 + 2 * p, 60);
-        c.fill();
-      }
-      c.globalAlpha = 1;
-      c.globalCompositeOperation = "source-over";
-    }
-    this.cutLand(c);
+    c.restore();
   }
 
   // The Equator, the tropics and the polar circles, fine and unbroken across land and sea.
@@ -467,7 +492,7 @@ export class Chart {
     this.seen = seen;
     const g = this.small ? 11 : 9, used = new Set(), lively = [];
     for (const l of seen) {
-      if (!l.tints.length) continue;
+      if (!l.first) continue;
       const key = Math.floor((l.x * k) / g) * 1e6 + Math.floor((l.wy * k) / g);
       if (used.has(key)) continue;
       used.add(key);
@@ -479,110 +504,48 @@ export class Chart {
     this.grow = (this.small ? 0.86 : 1) * (0.86 + 0.55 * smooth(30, 500, k)) * (0.58 + 0.42 * smooth(3, 30, k));
   }
 
-  // Paint through the frame in chart coordinates. A worker can use this
-  // very same engraving without a DOM or its own copies of the typefaces.
+  // Paper and ink move together. Only the paper uses the lower fill budget.
   ground(c) {
     const { k } = this.view, { x0, y0, x1, y1 } = this.in;
-    this.flat(c);
-    const m = new DOMMatrix().translate(this.slip.x * this.dpr, this.slip.y * this.dpr);
-    const tile = this.moving ? this.liveTile : this.tile;
-    tile.setTransform(m);
+    const r = this.paperRatio;
+    this.paperTile.setTransform(new DOMMatrix().translate(Math.round(this.slip.x*r), Math.round(this.slip.y*r)));
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = tile;
+    c.fillStyle = this.paperTile;
     c.fillRect(0, 0, c.canvas.width, c.canvas.height);
-    this.flat(c);
+    this.flat(c, r);
     c.save();
     c.beginPath();
     c.rect(x0, y0, x1 - x0, y1 - y0);
     c.clip();
-    c.imageSmoothingQuality = this.moving ? "low" : "high";
     for (const n of [-1, 0, 1]) {
       const tx = this.cx + (n * 360 - 180 - this.view.x) * k, ty = this.cy + (NORTH - this.view.y) * k;
       if (tx > this.W || tx + 360 * k < 0) continue;
       c.drawImage(this.tone, tx, ty, 360 * k, (SOUTH - NORTH) * k);
     }
     this.creases(c);
-
-    this.drawRhumbs();
-    if (!this.moving) {
-      c.save();
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.drawImage(this.seaCanvas, 0, 0);
-      c.restore();
-    }
-    this.drawCircles(c);
+    c.restore();
   }
 
   drawBase() {
-    const c = this.moving ? this.live : this.b;
-    if (!this.moving && (this.seaCanvas.width !== c.canvas.width || this.seaCanvas.height !== c.canvas.height)) {
-      this.seaCanvas.width = c.canvas.width;
-      this.seaCanvas.height = c.canvas.height;
-    }
-    this.ground(c);
-    if (this.moving) this.sketch.trace(this, c);
-    else this.shorelines(c);
-    this.drawTitle(c);
-    this.lettering(c);
-    if (!this.moving) {
-      this.layout();
-      this.drawPorts(c);
-    }
-    if (!this.moving) this.marks(c);
-    c.restore();
-    this.drawFrame(c);
-  }
-
-  finishPrint({ bitmap, mask, fleurs, tally }) {
     const c = this.b, { x0, y0, x1, y1 } = this.in;
+    this.sketch.prepare(this);
+    this.ground(this.p);
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(bitmap, 0, 0);
-    bitmap.close();
+    c.clearRect(0, 0, c.canvas.width, c.canvas.height);
     this.flat(c);
     c.save();
     c.beginPath();
     c.rect(x0, y0, x1 - x0, y1 - y0);
     c.clip();
-    this.fleurs = fleurs;
+    this.drawRhumbs();
+    this.drawCircles(c);
+    this.sketch.trace(this, c);
     this.drawTitle(c);
     this.lettering(c);
-    this.layout(tally);
+    this.layout();
     this.drawPorts(c);
     c.restore();
-    this.moving = false;
     this.drawFrame(c);
-    this.motion.hidden = true;
-    this.printed = { ...this.view };
-    this.mask?.close();
-    this.mask = mask;
-    this.washDirty = true;
-  }
-
-  shorelines(c) {
-    const k = this.view.k;
-    // The burin leans: the shore that faces south-east is cut a little heavier.
-    c.lineJoin = "round";
-    c.save();
-    if (this.titled >= 0.5) {
-      // the cartouche covers whatever islands lie beneath it
-      const [a, b, d, e] = this.titleBox(), p = new Path2D();
-      p.rect(0, 0, this.W, this.H);
-      p.rect(a - 8, b - 8, d - a + 16, e - b + 16);
-      c.clip(p, "evenodd");
-    }
-    const fine = (0.72 + 0.28 * smooth(3, 24, k)) * (1 + 0.35 * smooth(60, 600, k));
-    for (const [shift, width, alpha] of [[0.42, 0.95, 0.55], [0, this.small ? 0.8 : 0.9, 0.95]]) {
-      c.strokeStyle = INK;
-      c.globalAlpha = alpha;
-      c.lineWidth = (width * fine) / k;
-      for (const [cell, n] of this.land()) {
-        this.world(c, shift, n);
-        c.stroke(cell.line);
-      }
-    }
-    this.flat(c);
-    c.restore();
-    c.globalAlpha = 1;
   }
 
   // The sheet was folded in four.
@@ -712,30 +675,6 @@ export class Chart {
     else c.stroke();
   }
 
-  // Every lamp in view as a point of ink: one path for the known, one for the unrecorded.
-  marks(c) {
-    const known = new Path2D(), open = new Path2D(), grow = this.grow;
-    let thin = 0.6;
-    for (const l of this.seen) {
-      const s = l.size * grow;
-      if (l.a) {
-        const r = 2.1 * s + 0.35;
-        known.moveTo(l.sx + r, l.sy);
-        known.arc(l.sx, l.sy, r, 0, 7);
-      } else {
-        const r = (1.5 * s + 0.4) * 0.86;
-        thin = Math.max(thin, r * 0.28);
-        open.moveTo(l.sx + r, l.sy);
-        open.arc(l.sx, l.sy, r, 0, 7);
-      }
-    }
-    c.globalAlpha = 1;
-    c.fillStyle = c.strokeStyle = INK;
-    c.fill(known);
-    c.lineWidth = Math.min(thin, 0.75);
-    c.stroke(open);
-  }
-
   // Names on the sheet, in order of precedence. A name that would touch one already cut,
   // the title, the sheet laid over the chart or a north point is left out at this scale.
   lettering(c) {
@@ -793,30 +732,9 @@ export class Chart {
 
   // ---- the ports ---------------------------------------------------------
 
-  // A coarse tally of where the coast runs, so that no name is written across it.
-  // Returns the length of shore, in pixels, that a box would cover.
-  tally() {
-    const c = this.shore, q = 3, w = Math.ceil(this.W / q), h = Math.ceil(this.H / q), { x, y, k } = this.view;
-    if (c.canvas.width !== w || c.canvas.height !== h) { c.canvas.width = w; c.canvas.height = h; }
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, w, h);
-    c.lineWidth = (1.2 * q) / k;
-    for (const [cell, n] of this.land()) {
-      c.setTransform(k / q, 0, 0, k / q, (this.cx + (n * 360 - x) * k) / q, (this.cy - y * k) / q);
-      c.stroke(cell.line);
-    }
-    const d = c.getImageData(0, 0, w, h).data, sum = new Uint32Array((w + 1) * (h + 1));
-    for (let j = 0; j < h; j++)
-      for (let i = 0, row = 0; i < w; i++) {
-        row += d[(j * w + i) * 4 + 3] > 96;
-        sum[(j + 1) * (w + 1) + i + 1] = sum[j * (w + 1) + i + 1] + row;
-      }
-    return { w, h, q, sum };
-  }
-
-  crossing({ w, h, q, sum }) {
-    const at = (X, Y) => sum[clamp(Math.round(Y / q), 0, h) * (w + 1) + clamp(Math.round(X / q), 0, w)];
-    return (b) => (at(b[2], b[3]) - at(b[0], b[3]) - at(b[2], b[1]) + at(b[0], b[1])) * q;
+  hasTowns() {
+    return this.view.k >= RANK[1] && TOWNS.some(([, x, la, rank]) =>
+      this.view.k >= RANK[rank] && this.inside(...this.px(x, my(la))));
   }
 
   // Ports, where the coast and the lamps leave room. Nothing is written beside a lamp:
@@ -826,11 +744,11 @@ export class Chart {
       this.view.k >= RANK[rank] && this.inside(...this.px(x, my(la))));
   }
 
-  layout(tally) {
+  layout() {
     this.ports = [];
     if (!this.hasTowns()) return;
     const k = this.view.k;
-    const c = this.b, taken = [...this.fleurs], soft = this.cut, crossed = this.crossing(tally ?? this.tally());
+    const c = this.b, taken = [...this.fleurs], soft = this.cut;
     if (this.titled > 0.5) { const [a, b, d, e] = this.titleBox(); taken.push([a - 12, b, d + 12, e + 9]); }
     if (this.cover) taken.push([this.cover.x, this.cover.y, this.cover.x + this.cover.w, this.cover.y + this.cover.h]);
     // the lamps, sorted into squares of 16 pixels so that each name asks only its neighbours
@@ -855,7 +773,7 @@ export class Chart {
       for (const s of side === "e" ? [1, -1] : [-1, 1]) {
         const b = [s > 0 ? sx + 5 : sx - 5 - w, sy - px * 0.55, s > 0 ? sx + 5 + w : sx - 5, sy + px * 0.55];
         if (b[0] < this.in.x0 + 3 || b[2] > this.in.x1 - 3 || b[1] < this.in.y0 + 2 || b[3] > this.in.y1 - 2) continue;
-        if (taken.some((o) => hits(b, o)) || soft.some((o) => hits(b, o)) || near_(b) || crossed(b) > 14) continue;
+        if (taken.some((o) => hits(b, o)) || soft.some((o) => hits(b, o)) || near_(b) || this.sketch.crossing(b) > 14) continue;
         taken.push(b);
         this.ports.push({ name, x, y: my(la), s });
         break;
@@ -887,17 +805,14 @@ export class Chart {
     c.rect(0, 0, W, H);
     c.rect(x0, y0, x1 - x0, y1 - y0);
     c.clip("evenodd");
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = this.moving ? this.liveTile : this.tile;
-    c.fillRect(0, 0, c.canvas.width, c.canvas.height);
-    this.flat(c);
     // handling: the margins of the sheet are a shade browner
     const edge = (a, b, d, e) => {
       const g = c.createLinearGradient(a, b, d, e);
       g.addColorStop(0, "rgba(140,98,44,.20)");
       g.addColorStop(1, "rgba(140,98,44,0)");
       c.fillStyle = g;
-      c.fillRect(0, 0, W, H);
+      if (a === d) c.fillRect(0, Math.min(b,g), W, Math.abs(g-b));
+      else c.fillRect(Math.min(a,d), 0, Math.abs(d-a), H);
     };
     const e = this.small ? 16 : 34;
     edge(0, 0, e, 0); edge(W, 0, W - e, 0); edge(0, 0, 0, e); edge(0, H, 0, H - e);
@@ -965,9 +880,7 @@ export class Chart {
     this.washDirty = true;
   }
 
-  // During motion use the lamps' existing multiply layer. A second
-  // full-screen blend is expensive on Retina displays, even for a tiny bay.
-  paintWater(c, now, ratio, opacity) {
+  paintWater(c, now, ratio) {
     const { x0, y0, x1, y1 } = this.in, w = this.wash;
     if (!w.now && !w.was) return;
     this.flat(c, ratio);
@@ -980,12 +893,12 @@ export class Chart {
     for (const [set, a] of [[w.was, 1 - w.mix], [w.now, w.mix]]) {
       if (!set || a <= 0) continue;
       for (const { colour, path } of set) {
-        this.world(c, 0, n, ratio);
+        this.world(c, n, ratio);
         c.fillStyle = c.strokeStyle = WATER[colour] ?? WATER.W;
-        c.globalAlpha = opacity * a * (colour === "W" ? 0.42 : 0.36);
+        c.globalAlpha = a * (colour === "W" ? 0.42 : 0.36);
         c.fill(path, "evenodd");
         // pigment gathers where the brush stopped
-        c.globalAlpha = opacity * a * 0.4;
+        c.globalAlpha = a * 0.4;
         c.lineWidth = 2.4 / k;
         c.stroke(path);
       }
@@ -1001,20 +914,15 @@ export class Chart {
       this.washes.width = this.washes.height = 1;
       return;
     }
-    if (this.base.width !== c.canvas.width || this.base.height !== c.canvas.height) {
-      c.canvas.width = this.base.width;
-      c.canvas.height = this.base.height;
+    if (this.lamps.width !== c.canvas.width || this.lamps.height !== c.canvas.height) {
+      c.canvas.width = this.lamps.width;
+      c.canvas.height = this.lamps.height;
     }
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, c.canvas.width, c.canvas.height);
-    this.paintWater(c, now, this.dpr, 1);
-    c.save();
-    if (this.mask) {
-      c.globalCompositeOperation = "destination-in";
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.drawImage(this.mask, 0, 0);
-    } else if (!this.press.worker) this.cutLand(c);
-    c.restore();
+    this.paintWater(c, now, this.lampRatio);
+    this.flat(c, this.lampRatio);
+    this.sketch.clipSea(c);
   }
 
   // ---- every frame ---------------------------------------------------------
@@ -1044,7 +952,11 @@ export class Chart {
     const c = this.l, { x0, y0, x1, y1 } = this.in, k = this.view.k;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, c.canvas.width, c.canvas.height);
-    if (this.moving) this.paintWater(c, now, this.lampRatio, 0.26 + 0.74 * this.glow(now));
+    if (this.wash.now || this.wash.was) {
+      c.globalAlpha = .26 + .74 * this.glow(now);
+      c.drawImage(this.washes, 0, 0);
+      c.globalAlpha = 1;
+    }
     this.flat(c, this.lampRatio);
     c.save();
     c.beginPath();
@@ -1161,45 +1073,23 @@ export class Chart {
 
   frame(now) {
     if (this.flight) this.flight(now);
-    const moving = !!this.flight || now - this.restless < 110;
     const refresh = this.dirty;
     if (refresh) {
       this.dirty = false;
       this.serial++;
       this.tick++;
-      this.wanted.clear();
+      this.queueTiles(this.flight?.destination ?? this.view);
+    }
+    if (this.wanted.size || this.tiles.size > KEEP) this.fetchTiles();
+    if (refresh) {
       this.look();
-      this.moving = !!this.press.worker || moving;
-      // A sheet or finer tile can change without moving the camera. Keep
-      // the crisp print in place while the next one is being prepared.
-      const a = this.printed, b = this.view;
-      const keep = !moving && this.press.worker && a && a.x === b.x && a.y === b.y && a.k === b.k;
-      this.motion.hidden = !this.moving || !!keep;
-      if (!keep) {
-        const ratio = this.dpr;
-        if (this.moving) this.dpr = this.liveRatio;
-        try { this.drawBase(); } finally { this.dpr = ratio; }
-      }
+      this.drawBase();
       this.washDirty = this.washDirty || !!(this.wash.now || this.wash.was);
     }
-    if (this.moving && !moving && !this.press.busy && this.requested !== this.serial) {
-      this.requested = this.serial;
-      if (this.press.worker) {
-        this.wanted.clear();
-        const land = Array.from(this.land(), ([cell, n]) => [cell.id, cell.index, n]);
-        this.press.print(this.serial, land);
-      } else this.dirty = true;
-    }
-    if (this.wanted.size && now - this.restless > 160) this.fetchTiles();
     const refreshWater = this.washDirty;
     if (refreshWater) {
       this.washDirty = false;
-      this.washes.hidden = this.moving;
-      if (!this.moving) this.drawWash(now);
-    }
-    if (!this.moving && this.wash.now) {
-      const opacity = (0.26 + 0.74 * this.glow(now)).toFixed(3);
-      if (this.opacity !== opacity) this.washes.style.opacity = this.opacity = opacity;
+      this.drawWash(now);
     }
     if (refresh || refreshWater || !this.still || !this.pausedFrame || this.lastHover !== this.hovered ||
         this.lastSelection !== this.selected || this.lastArcs !== this.arcs || this.lastHeard !== this.audible) {

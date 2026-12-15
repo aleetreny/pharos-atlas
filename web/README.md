@@ -53,7 +53,9 @@ Para comprobar los recorridos de usuario, ejecutar `node web/tools/check_browser
 
 ## Fluidez de la carta
 
-Durante el arrastre, el zoom y los vuelos, la carta reutiliza un trazado ligero de la costa. Al detenerse la vista, un trabajador en segundo plano prepara el grabado a resolución completa. Si el navegador no admite ese proceso o falla, el hilo principal recupera las costas desde los mismos datos. Las luces conservan su reloj durante el movimiento. El audio sigue hasta seis faros a la vez y suspende el contexto al terminar de silenciarse.
+El índice de luces, la costa mundial, los módulos y las fuentes se descargan en paralelo. El papel y la tinta se dibujan por separado. El mismo grabado se mantiene durante el movimiento y al detenerse, sin esperar una segunda pasada. La costa y el recorte del agua comparten una proyección con margen para reutilizarla en desplazamientos cortos. La resolución de cada capa se ajusta al tamaño de pantalla y a la densidad de píxeles. En pantallas grandes de alta densidad el trazo puede verse algo más suave.
+
+El primer gesto de acercamiento inicia la descarga regional. Los viajes anticipan las celdas de destino. Hay hasta cuatro transferencias de detalle en paralelo y una caché de 24 celdas con expulsión por antigüedad. Un trabajador decodifica los datos regionales y locales. Si falla, el hilo principal recupera la geometría. Con ahorro de datos indicado por el navegador se evitan las precargas por cursor y por proximidad al siguiente nivel de zoom. Las luces conservan su reloj y el audio sigue hasta seis faros a la vez.
 
 Con las mismas dependencias que la prueba de navegación, ejecutar desde la raíz en un entorno de 60 Hz.
 
@@ -64,6 +66,16 @@ STRICT=1 TARGET=https://aleetreny.github.io/pharos-atlas/ node web/tools/benchma
 ```
 
 La prueba reproduce seis recorridos con el audio activo y comprueba que la cámara responde. Exige que al menos el 95 % de los intervalos de `requestAnimationFrame` duren 20 ms o menos **en cada recorrido**. El JSON incluye los fps medios, percentiles, retrasos y el máximo de los 24 intervalos posteriores. Para comparar versiones locales, apuntar `WEB_DIR` a otra copia de `web/` y mantener iguales `FRAMES`, `WIDTH`, `HEIGHT` y `DPR`. Ejecutar las pruebas de una en una. Miden la cadencia del navegador con gestos simulados. La latencia física de la pantalla y de los altavoces requiere una prueba en el dispositivo.
+
+Para medir la carga de gráficos, ejecutar por separado estas pruebas de cinco aperturas con contextos de navegador nuevos.
+
+```sh
+STRICT=1 N=5 node web/tools/latency.mjs
+STRICT=1 N=5 ENGINE=webkit PHONE=1 node web/tools/latency.mjs
+N=3 TARGET=https://aleetreny.github.io/pharos-atlas/ node web/tools/latency.mjs
+```
+
+Cada línea JSON recoge la apertura y ocho cambios de cámara. `firstMs` mide hasta el primer dibujo, `fullMs` hasta disponer del detalle visible y `tailMs` la diferencia. Los seis movimientos `cached` usan datos disponibles. `region` espera la costa regional y `tile` exige la celda escocesa 17-14. Las descargas especulativas que aún no intervienen en la imagen se excluyen de la espera visible. El modo estricto exige un único fotograma para cada movimiento en memoria y ninguna segunda pasada al abrir. Para comparar con la versión anterior, usar `WEB_DIR` sin `STRICT`. Los tiempos locales incluyen la entrega de los archivos por Playwright. En Pages influyen también la conexión y la caché de la red de distribución.
 
 ## Despliegue
 

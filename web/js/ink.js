@@ -7,36 +7,45 @@ export const WATER = { W: "#f7c325", R: "#c9363c", G: "#3d8f6c", Y: "#f7c325", B
 export const ROMAN = '"Old Standard", "Times New Roman", serif';
 export const FAT = '"Chonburi", "Old Standard", serif';
 
-const canvas = (w, h) => typeof document === "undefined"
-  ? new OffscreenCanvas(w, h)
-  : Object.assign(document.createElement("canvas"), { width: w, height: h });
+const canvas = (width, height) => Object.assign(document.createElement("canvas"), { width, height });
 
-function noise(seed, n = 64) {
-  const g = new Float32Array(n * n);
-  let s = seed;
-  for (let i = 0; i < g.length; i++) g[i] = (s = (s * 16807) % 2147483647) / 2147483647;
-  const f = (t) => t * t * (3 - 2 * t);
-  return (x, y) => {
-    const xi = Math.floor(x), yi = Math.floor(y), u = f(x - xi), v = f(y - yi);
-    const at = (i, j) => g[(((j % n) + n) % n) * n + (((i % n) + n) % n)];
-    return (at(xi, yi) * (1 - u) + at(xi + 1, yi) * u) * (1 - v) + (at(xi, yi + 1) * (1 - u) + at(xi + 1, yi + 1) * u) * v;
-  };
+// All three scales of the paper use the same periodic patches. Interpolate
+// along one axis at a time: the lattice weights repeat on every scanline.
+function texture(n, seed, cells, scales) {
+  const grid = new Float32Array(cells * cells);
+  for (let i = 0; i < grid.length; i++) grid[i] = (seed = seed * 16807 % 2147483647) / 2147483647;
+  const out = new Float32Array(n*n), row = new Float32Array(cells);
+  const weight = new Float32Array(n), left = new Uint8Array(n), mask = cells - 1;
+  for (const [freq, strength, ox, oy] of scales) {
+    for (let i = 0; i < n; i++) {
+      const v = i * freq / n, t = v - Math.floor(v);
+      left[i] = (v + ox) & mask;
+      weight[i] = t*t*(3 - 2*t);
+    }
+    for (let j = 0; j < n; j++) {
+      const a = Math.floor(j * freq / n) + oy;
+      const top = (a & mask)*cells, bottom = ((a+1) & mask)*cells;
+      for (let i = 0; i < cells; i++) row[i] = strength*(grid[top+i] + weight[j]*(grid[bottom+i]-grid[top+i]));
+      for (let i = 0; i < n; i++) {
+        const x = left[i];
+        out[j*n+i] += row[x] + weight[i]*(row[(x+1) & mask]-row[x]);
+      }
+    }
+  }
+  return out;
 }
 
 // The tooth of the sheet, as a tile that moves with the hand.
 export function grain(dpr) {
-  const n = 420 * dpr, c = canvas(n, n), x = c.getContext("2d"), im = x.createImageData(n, n), d = im.data;
-  const a = noise(11), cells = [64, 32, 16];
-  const tile = (px, py, size) => a((px / n) * size, (py / n) * size);
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++) {
-      const v = (tile(i, j, cells[0] * 3) - 0.5) * 7 + (tile(i, j, cells[1] * 2) - 0.5) * 5 + (Math.random() - 0.5) * 7;
-      const p = (j * n + i) * 4;
-      d[p] = 235 + v;
-      d[p + 1] = 220 + v;
-      d[p + 2] = 183 + v * 1.15;
-      d[p + 3] = 255;
-    }
+  const n = Math.round(420*dpr), c = canvas(n,n), x = c.getContext("2d"), im = x.createImageData(n,n), d = im.data;
+  const grain = texture(n, 11, 64, [[192, 7, 0, 0], [64, 5, 0, 0]]);
+  for (let i = 0; i < grain.length; i++) {
+    const v = grain[i] - 6 + (Math.random() - .5)*7, p = i*4;
+    d[p] = 235 + v;
+    d[p+1] = 220 + v;
+    d[p+2] = 183 + v*1.15;
+    d[p+3] = 255;
+  }
   x.putImageData(im, 0, 0);
   x.scale(dpr, dpr);
   x.lineWidth = 0.5;
@@ -53,18 +62,16 @@ export function grain(dpr) {
 
 // The slow unevenness of an old sheet. It belongs to the sheet, so it is drawn in chart space.
 // It repeats exactly once round the world, so no seam shows where the sheet meets itself.
-export function toning(w, h) {
-  const c = canvas(w, h), x = c.getContext("2d"), im = x.createImageData(w, h), d = im.data;
-  const cells = 16, a = noise(5, cells), s = cells / w;
-  for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++) {
-      const n = 0.6 * a(i * s, j * s) + 0.28 * a(i * s * 2 + 9, j * s * 2) + 0.12 * a(i * s * 5, j * s * 5 + 4);
-      const p = (j * w + i) * 4;
-      d[p] = 152;
-      d[p + 1] = 104;
-      d[p + 2] = 48;
-      d[p + 3] = 255 * Math.max(0, n - 0.36) * 0.26;
-    }
+export function toning(n = 320) {
+  const c = canvas(n,n), x = c.getContext("2d"), im = x.createImageData(n,n), d = im.data;
+  const tone = texture(n, 5, 16, [[16, .6, 0, 0], [32, .28, 9, 0], [80, .12, 0, 4]]);
+  for (let i = 0; i < tone.length; i++) {
+    const p = i*4;
+    d[p] = 152;
+    d[p+1] = 104;
+    d[p+2] = 48;
+    d[p+3] = 255 * Math.max(0, tone[i] - .36) * .26;
+  }
   x.putImageData(im, 0, 0);
   return c;
 }

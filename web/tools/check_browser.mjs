@@ -49,7 +49,8 @@ async function check(engine, phone) {
     assert.equal(await page.evaluate(() => pharos.chart.lights.length), counts.stations);
     const settled = async () => page.waitForFunction(() => {
       const c = pharos.chart;
-      return !c.flight && !c.moving && !c.dirty && !c.loading && !c.wanted.size && c.motion.hidden;
+      return !c.flight && !c.dirty && !c.loading && !c.wanted.size && !c.press.pending.size &&
+        c.sketch.anchor?.detail === c.detail && c.sketch.anchor.version === c.version;
     });
     await settled();
     assert(await page.evaluate(() => !!pharos.chart.press.worker), "Expected the worker in modern browsers");
@@ -81,9 +82,38 @@ async function check(engine, phone) {
     await open("Noss Head", "wd:Q17567439");
     await page.waitForFunction(() => pharos.sound.state().context === "running");
     assert.equal(await leaf.locator(".air label").count(), 3);
-    await page.waitForFunction(() => pharos.chart.wash.now && pharos.chart.mask);
+    await page.waitForFunction(() => pharos.chart.wash.now && pharos.chart.sketch.sea && !pharos.chart.sketch.changed);
     await settled();
-    assert(await page.evaluate(() => pharos.chart.washes.width === pharos.chart.base.width));
+    assert(await page.evaluate(() => pharos.chart.washes.width === pharos.chart.lamps.width));
+    // Cross-check the compact sea stencil against the browser's own polygon
+    // filler. Ignore partially covered coastline pixels at the cut.
+    const sample = await page.evaluate(() => {
+      const c = pharos.chart, width = Math.floor(c.W), height = Math.floor(c.H);
+      const ctx = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d");
+      for (const [cell, turn] of c.land()) {
+        const path = new Path2D(), points = cell.rings.data;
+        let move = true;
+        for (let i = 0; i < points.length; i += 2) {
+          if (Number.isNaN(points[i])) { path.closePath(); move = true; continue; }
+          if (move) path.moveTo(points[i], points[i+1]);
+          else path.lineTo(points[i], points[i+1]);
+          move = false;
+        }
+        c.world(ctx, turn, 1);
+        ctx.fill(path, "evenodd");
+      }
+      const pixels = ctx.getImageData(0, 0, width, height).data;
+      let land = 0, sea = 0, mismatch = 0;
+      for (let y = 2; y < height - 2; y += 4) for (let x = 2; x < width - 2; x += 4) {
+        const alpha = pixels[(y * width + x) * 4 + 3];
+        if (alpha > 8 && alpha < 247) continue;
+        const water = alpha < 128;
+        if (water) sea++; else land++;
+        if (water !== !!c.sketch.water(x + .5, y + .5)) mismatch++;
+      }
+      return { land, sea, mismatch };
+    });
+    assert(sample.land && sample.sea && sample.mismatch < .005 * (sample.land + sample.sea), JSON.stringify(sample));
     if (phone) await press(leaf.locator(".unfold"));
     await press(leaf.locator(".tower-print"));
     await page.locator("dialog[open] svg").first().waitFor();
@@ -105,10 +135,14 @@ async function check(engine, phone) {
     await leaf.locator(".tower-print").waitFor();
     await settled();
     if (!process.argv[2]) {
-      // A renderer outage must preserve both the camera and the decoded geography.
+      // A decoder outage must preserve geography and allow new downloads.
       await page.evaluate(() => pharos.chart.press.worker.dispatchEvent(new ErrorEvent("error")));
       await settled();
-      assert(await page.evaluate(() => !pharos.chart.press.worker && pharos.chart.coast[0][0].line instanceof Path2D));
+      assert(await page.evaluate(async () => {
+        const c = pharos.chart, copy = await c.press.load("data/coast-0.bin");
+        return !c.press.worker && copy.length === c.coast[0].length && copy.every((cell, i) =>
+          cell.lines.data instanceof Float64Array && cell.lines.data.length === c.coast[0][i].lines.data.length);
+      }));
       await back();
       await page.evaluate(() => {
         const c = pharos.chart;
