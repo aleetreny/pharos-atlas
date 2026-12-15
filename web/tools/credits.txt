@@ -16,6 +16,17 @@ https://aleetreny.github.io/pharos-atlas/
 For a particular light, include the link to its entry. When reusing a
 photograph or dataset, also credit its creator and observe its own terms.
 
+How to cite the dataset
+
+Treny Ortega, A. (2026). Pharos Atlas — Global catalogue of 14,612
+lighthouses and coastal lights (Version 1.0.0) [Data set]. Zenodo.
+https://doi.org/10.5281/zenodo.25259968
+
+CC BY 4.0 applies to the original compilation and documentation.
+The source terms and individual image credits remain in force.
+https://creativecommons.org/licenses/by/4.0/
+Source code and software citation https://github.com/aleetreny/pharos-atlas
+
 Catalogue and light characteristics
 
 This web edition adapts selected records from PharosGlobal 0.5.6 and its

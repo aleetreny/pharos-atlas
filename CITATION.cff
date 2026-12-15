@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite Pharos Atlas as below. Credit individual photographs and source datasets separately as described in the atlas credits."
+message: "Use this citation for the software. For the catalogue, cite the separate dataset at https://doi.org/10.5281/zenodo.25259968. Retain individual source credits."
 type: software
 title: "Pharos Atlas: An interactive world atlas of lighthouses and coastal lights"
 authors:
@@ -24,3 +24,14 @@ keywords:
   - cartography
   - coastal geography
   - data visualization
+references:
+  - type: data
+    title: "Pharos Atlas — Global catalogue of 14,612 lighthouses and coastal lights"
+    authors:
+      - family-names: "Treny Ortega"
+        given-names: "Alejandro"
+        orcid: "https://orcid.org/0009-0006-5270-0481"
+    version: "1.0.0"
+    year: 2026
+    doi: "10.5281/zenodo.25259968"
+    url: "https://doi.org/10.5281/zenodo.25259968"

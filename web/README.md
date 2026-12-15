@@ -1,6 +1,6 @@
 # Pharos Atlas
 
-[Carta mundial en GitHub Pages](https://aleetreny.github.io/pharos-atlas/) · [Noss Head](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ17567439) · [Fuentes y licencias](data/credits.txt)
+[Carta mundial en GitHub Pages](https://aleetreny.github.io/pharos-atlas/) · [Noss Head](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ17567439) · [Dataset en Zenodo](https://doi.org/10.5281/zenodo.25259968) · [Cómo citar](../README.md#cómo-citar) · [Fuentes y licencias](data/credits.txt)
 
 Esta edición de la carta de Alejandro Treny reúne luces costeras y lacustres, faros históricos y ayudas mayores. Las costas y la rotulación se inspiran en el grabado de J. & A. Walker. La posición y el estado de una luz pueden haber cambiado. **No sirve para navegar.**
 

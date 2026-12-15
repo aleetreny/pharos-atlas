@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Cite this dataset when using the catalogue. Retain the acknowledgements in SOURCES.txt and the source terms in each table."
+type: dataset
+title: "Pharos Atlas — Global catalogue of 14,612 lighthouses and coastal lights"
+authors:
+  - family-names: "Treny Ortega"
+    given-names: "Alejandro"
+    orcid: "https://orcid.org/0009-0006-5270-0481"
+version: "1.0.0"
+doi: "10.5281/zenodo.25259968"
+url: "https://doi.org/10.5281/zenodo.25259968"
+repository-code: "https://github.com/aleetreny/pharos-atlas"
+license: CC-BY-4.0

@@ -2,7 +2,7 @@ import { Press } from "./press.js";
 import { lat, near, stretch, reachPaths } from "./geo.js";
 import { Chart } from "./chart.js";
 import { plays } from "./rhythm.js";
-import { h, lightSheet, indexSheet, aboutSheet, land, pictureCredit } from "./leaf.js?ed=oll";
+import { h, lightSheet, indexSheet, aboutSheet, land, pictureCredit } from "./leaf.js?ed=zenodo1";
 import * as sound from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -34,7 +34,7 @@ let packs = new Map(), shards = new Map(), hearing = true, pointer = null, sheet
 // Supplements to the sheets and the plate of towers load only when first wanted.
 let supplements = null, notes = null, plates = null;
 const cards = new Map(), reliefs = new Map();
-const kit = () => (supplements ??= import("./extra.js?ed=oll").catch((error) => { supplements = null; throw error; }));
+const kit = () => (supplements ??= import("./extra.js?ed=zenodo1").catch((error) => { supplements = null; throw error; }));
 const facts = () => (notes ??= fetch("data/extra/extra.json").then((r) => {
   if (!r.ok) throw new Error("Missing chart notes");
   return r.json();
@@ -328,7 +328,7 @@ $("plate").addEventListener("click", (e) => { if (e.target === e.currentTarget) 
 // The towers side by side and the lens: one window over the chart, opened on demand.
 async function compare(panel, options = {}) {
   let mod;
-  try { mod = await (plates ??= import("./compare.js?ed=oll").catch((error) => { plates = null; throw error; })); }
+  try { mod = await (plates ??= import("./compare.js?ed=zenodo1").catch((error) => { plates = null; throw error; })); }
   catch {
     const said = imprint.textContent;
     imprint.textContent = "The towers could not be opened. Check your connection and try again.";

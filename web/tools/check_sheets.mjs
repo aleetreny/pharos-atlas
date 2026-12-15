@@ -24,8 +24,8 @@ try {
   });
   await page.goto(site);
   const stats = await page.evaluate(async () => {
-    const { lightSheet } = await import("./js/leaf.js?ed=oll");
-    const { supplement, cells } = await import("./js/extra.js?ed=oll");
+    const { lightSheet } = await import("./js/leaf.js?ed=zenodo1");
+    const { supplement, cells } = await import("./js/extra.js?ed=zenodo1");
     const { clockwork } = await import("./js/rhythm.js");
     const data = name => fetch("data/" + name + ".json").then(r => r.json());
     const [{lights}, meta, lenses] = await Promise.all([data("lights"), data("extra/extra"), data("extra/lenses")]);

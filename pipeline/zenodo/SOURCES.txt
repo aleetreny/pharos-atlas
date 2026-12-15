@@ -1,0 +1,58 @@
+PHAROS ATLAS · DATASET 1.0.0
+Compiled by Alejandro Treny Ortega · https://orcid.org/0009-0006-5270-0481
+https://doi.org/10.5281/zenodo.25259968
+Selection, arrangement and documentation © 2026 Alejandro Treny Ortega.
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Retain the following provider and record-level credits and identify changes.
+
+The keys wd and wd_P1030 refer to Wikidata. The keys nga and uscg refer to
+NGA and the US Coast Guard respectively. flan_fr refers to Litvine and Dunn.
+ie_irishlights refers to the Commissioners of Irish Lights.
+Natural Earth, 1:10m administrative boundaries, public domain, was used for
+approximate country assignment. https://www.naturalearthdata.com/
+Source links and terms for individual first-light dates are in first_light.csv.
+Other national source codes and credits follow the general acknowledgements.
+
+The luminous ranges reproduce atmospheric scenarios, not navigation advice.
+Adjusted by Pharos Atlas. Lights and bearings © Väylävirasto CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+This dataset adapts selected records from PharosGlobal 0.5.6 and its
+supplements. It combines sources of different dates. Items have been linked,
+selected, translated, abridged, converted to consistent units and, where
+indicated, modelled. Automated and AI-assisted checks are fallible.
+The providers below do not endorse this work. Their terms apply individually.
+
+• Wikidata contributors, structured statements and identifiers, CC0 1.0
+  https://www.wikidata.org/  https://creativecommons.org/publicdomain/zero/1.0/
+• National Geospatial-Intelligence Agency, List of Lights, publications
+  110–116, historical Marlin snapshot (2022). U.S. Government data.
+  https://github.com/ngageoint/marlin-android
+• U.S. Coast Guard, NAVCEN Light List (2026), U.S. Government data.
+  https://www.navcen.uscg.gov/light-lists
+• Commissioners of Irish Lights, station data, CC BY 4.0
+  https://www.irishlights.ie/  https://creativecommons.org/licenses/by/4.0/
+• Litvine & Dunn, French Lights and Navigational Aids (F-LAN), 2021, CC BY 4.0
+  https://doi.org/10.5281/zenodo.4597013  https://creativecommons.org/licenses/by/4.0/
+
+First-light dates are factual observations. Individual source links and terms
+are in each dated record under lit. Sources include U.S. Light-House Board,
+National Park Service and Coast Guard reports, Canadian and New Zealand
+Crown reports, the National Records of Scotland (© Crown copyright, OGL v3),
+Ponts et Chaussées, DIRM NAMO, Japanese Coast Guard (Public Data License 1.0),
+Taiwan MOTC, the Queensland Heritage Register, Heritage Council of Victoria
+and Australian Maritime Safety Authority (Australian sources CC BY 4.0).
+First lighting is distinct from construction, reconstruction and lens changes.
+
+ca_ccg_notmar · Open Government Licence - Canada (Canadian Coast Guard List of Lights) · Canadian Coast Guard, List of Lights, Open Government Licence – Canada · https://open.canada.ca/en/open-government-licence-canada
+de_bsh · GeoNutzV (© BSH — Bundesamt für Seeschifffahrt und Hydrographie, Seezeichen nach S-57) · © Bundesamt für Seeschifffahrt und Hydrographie (BSH), Datenlizenz GeoNutzV · https://www.gesetze-im-internet.de/geonutzv/BJNR054700013.html
+fi_vayla · CC-BY-4.0 (Väylävirasto / Finnish Transport Infrastructure Agency) · Väylävirasto (Finnish Transport Infrastructure Agency), CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+fr_merimee · Licence Ouverte 2.0 (Etalab / Ministère de la Culture POP Mérimée) · Ministère de la Culture (France), base Mérimée / POP, Licence Ouverte 2.0 · https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+fr_shom_balisage · Licence Ouverte / Open Licence v2.0 (Etalab / SHOM Balisage 2026-06-17) · SHOM — Balisage maritime (2026-06-17), Licence Ouverte 2.0 · https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+no_kystverket · NLOD-2.0 (Kystverket Navigasjonsinstallasjoner - Lys) · Contains data under the Norwegian licence for Open Government data (NLOD) distributed by Kystverket · https://data.norge.no/nlod/en/2.0
+nps94 · Public Domain (NPS 1994 Inventory of Historic Light Stations, factual fields only) · U.S. National Park Service, Inventory of Historic Light Stations (1994), Public Domain · https://www.npshistory.com/publications/historic-light-stations-1994.pdf
+tw_motcmpb · Taiwan-OGDL-1.0 (政府網站資料開放宣告; CC-BY-4.0 compatible) · Maritime and Port Bureau, MOTC (Taiwan), OGDL-1.0 · https://data.gov.tw/license
+uk_hes_scotland · OGL-UK-3.0 (Historic Environment Scotland Listed Buildings) · Contains Historic Environment Scotland and Ordnance Survey data © Crown copyright and database right (OGL v3.0) · https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+us_nps_nrhp · Public Domain (U.S. National Park Service NRHP, 17 U.S.C. § 105) · U.S. National Park Service, National Register of Historic Places (Public Domain) · https://www.nps.gov/subjects/nationalregister/data-downloads.htm
+uscg_navcen · Public Domain (USCG NAVCEN Light List, 17 U.S.C. § 105) · U.S. Coast Guard Navigation Center (NAVCEN), Light List GeoJSON (Public Domain) · https://www.navcen.uscg.gov/light-lists

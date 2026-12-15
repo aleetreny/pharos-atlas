@@ -240,6 +240,15 @@ async function check(engine, phone) {
     }
     await leaf.waitFor();
     await back();
+    await press(page.locator("#about"));
+    await leaf.getByText("Data and citation", { exact: true }).waitFor();
+    const doi = "10.5281/zenodo.25259968";
+    const citation = leaf.locator(`a[href="https://doi.org/${doi}"]`);
+    assert.equal(await citation.count(), 2);
+    assert.equal(await citation.last().textContent(), "doi:" + doi);
+    assert.equal(await leaf.locator('a[href^="https://github.com/aleetreny/pharos-atlas#"]').count(), 1);
+    assert(await leaf.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+    await back();
     await open("Torre de Hercules", "wd:Q245151");
     await back();
     await open("Norway Lindesnes", "wd:Q773320");
