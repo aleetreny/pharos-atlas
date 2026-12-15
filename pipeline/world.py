@@ -105,8 +105,12 @@ def world(payload):
     def tiles(row):
         lat, lon, h = row["lat"], row["lon"], row["focal_m"]
         radius = (
-            max(28000, (math.sqrt(h) + math.sqrt(5)) * math.sqrt(2 * RADIUS / 0.87))
-            + 1400
+            29500
+            if row.get("relief")
+            else (
+                max(28000, (math.sqrt(h) + math.sqrt(5)) * math.sqrt(2 * RADIUS / 0.87))
+                + 1400
+            )
         )
         dy = radius / 110000
         dx = dy / math.cos(math.radians(abs(lat) + dy))
@@ -123,6 +127,10 @@ def world(payload):
         fetch(HOST.format(30) + key + "/" + key + ".tif", RAW / (key + ".tif"))
 
     def compute(row):
+        if row.get("relief"):
+            from optics.relief import compute as conditional
+
+            return conditional(row, terrain)
         lat, lon, h = row["lat"], row["lon"], row["focal_m"]
         potential = row.get("potential", False)
         if potential:
@@ -207,7 +215,16 @@ def world(payload):
                 )
 
 
-def launch(job, limit, timeout, potential=False, pilot=False, odbl=False, hydro=False):
+def launch(
+    job,
+    limit,
+    timeout,
+    potential=False,
+    pilot=False,
+    odbl=False,
+    hydro=False,
+    relief=False,
+):
     root = OUT / "potential" if potential else ROOT
     if potential != job.startswith("potential-"):
         raise ValueError("Check target")
@@ -215,7 +232,13 @@ def launch(job, limit, timeout, potential=False, pilot=False, odbl=False, hydro=
         raise ValueError("Check ODbL isolation")
     if hydro != job.startswith("hydro-") or hydro and (odbl or potential):
         raise ValueError("Check national selection")
-    if hydro:
+    if relief != job.startswith("relief-") or relief and (odbl or hydro or potential):
+        raise ValueError("Check terrain selection")
+    if relief:
+        from .relief import ROOT as root, select
+
+        rows = select()
+    elif hydro:
         from .hydro import ROOT as root, select
 
         rows = select()
@@ -227,7 +250,14 @@ def launch(job, limit, timeout, potential=False, pilot=False, odbl=False, hydro=
         rows = potentials() if potential else plan()
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
-        for f in ["__init__.py", "dem.py", "engine.py", "radial.cu", "photometry.py"]:
+        for f in [
+            "__init__.py",
+            "dem.py",
+            "engine.py",
+            "radial.cu",
+            "photometry.py",
+            "relief.py",
+        ]:
             z.write("pipeline/optics/" + f, "optics/" + f)
     dest = root / job
     dest.mkdir(exist_ok=False)
@@ -250,7 +280,7 @@ def launch(job, limit, timeout, potential=False, pilot=False, odbl=False, hydro=
             if pending[pos]["light_id"] != key:
                 raise ValueError("Ordering mismatch")
             if blob:
-                filename = f"{pos:06d}.npz"
+                filename = f"{pos:06d}.bin.gz" if relief else f"{pos:06d}.npz"
                 (dest / filename).write_bytes(blob)
                 diag["file"] = filename
             ledger.append(dict(light_id=key, **diag))
@@ -284,6 +314,7 @@ if __name__ == "__main__":
     parser.add_argument("job")
     parser.add_argument("--limit", type=int, default=30000)
     parser.add_argument("--timeout", type=int, default=6800)
+    parser.add_argument("--relief", action="store_true")
     parser.add_argument("--hydro", action="store_true")
     parser.add_argument("--odbl", action="store_true")
     parser.add_argument("--potential", action="store_true")
@@ -300,4 +331,5 @@ if __name__ == "__main__":
             args.pilot,
             args.odbl,
             args.hydro,
+            args.relief,
         )
