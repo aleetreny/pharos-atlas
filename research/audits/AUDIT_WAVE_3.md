@@ -1,0 +1,45 @@
+# Oleada 3 · Estructuras, fotografías y óptica histórica
+
+**Dictamen abierto.** La inferencia se ha ejecutado y contrastado. La muestra de validación la leyeron agentes de IA. No hay etiquetas humanas independientes. La identificación de materiales, forma fina y escuela arquitectónica no alcanza una fiabilidad que permita generalizarla al catálogo.
+
+## Ensayo emparejado y control de generalización
+
+Se procesaron las 91.313 filas no vacías de NGA y USCG, incluidas ayudas menores. Qwen2.5-7B leyó las 21.080 cadenas distintas. Se registran los atributos restringidos a vocabulario, la lectura léxica, el acuerdo por atributo y la altura cuando se reconoce la unidad. Hay 62.500 coincidencias de los tres atributos, incluidas 39.239 filas en las que ambos métodos se abstienen en los tres. Quedan 23.261 coincidencias de conjunto con al menos un valor conocido. La base por atributo distingue abstenciones y corroboraciones concretas. El sistema da prioridad a la evidencia explícita. La salida final equivale al parser léxico, de modo que el contraste no demuestra una ganancia por añadir el LLM.
+
+En los 500 pares hay una lectura del texto y otra [ciega de la imagen](../validation/photo_review.md). Se evalúa cada atributo contra su propia lectura y también la foto contra el texto emparejado. Cualquier predicción concreta cuenta como llamada aunque la referencia sea indeterminada. Se exige acierto exacto de clase. El siguiente cuadro muestra precisión, exhaustividad y F1 en ese orden. La muestra adicional de 200 descripciones no comparte claves con el ajuste.
+
+| Prueba | Base | Patrón | Forma |
+|---|---|---|---|
+| LLM sobre texto, 500 de desarrollo | 0,908 / 0,889 / 0,898 | 0,848 / 0,848 / 0,848 | 0,835 / 0,913 / 0,872 |
+| VLM frente al mismo texto, 500 | 0,620 / 0,608 / 0,614 | 0,621 / 0,576 / 0,598 | 0,223 / 0,365 / 0,277 |
+| VLM frente a lectura de foto, 500 | 0,686 / 0,689 / 0,687 | 0,586 / 0,687 / 0,633 | 0,423 / 0,462 / 0,441 |
+| LLM sobre texto, reserva de 200 | 0,773 / 0,724 / 0,748 | 0,804 / 0,771 / 0,787 | 0,816 / 0,810 / 0,813 |
+| Política con control léxico, reserva de 200 | 0,944 / 0,929 / 0,937 | 0,917 / 0,917 / 0,917 | 0,977 / 0,949 / 0,963 |
+
+No todas las fotografías representan la misma torre o el momento del boletín. Una discrepancia puede ser pintura cambiada, una rehabilitación o información ausente en un canal. En las 29 imágenes juzgadas monocromas se coló una sepia en la evaluación inicial. El filtro revisado veta 104 imágenes de las 500 y evita los 29 casos. En producción se excluye la estimación de color por imagen. Los colores de la señal, la torre y el patrón diurno son variables distintas.
+
+## Triaje y atributos finos
+
+El clasificador de exterior combina las puntuaciones de SigLIP 2 con vectores DINOv2-Large. Se ajustó una regresión logística con 600 etiquetas, incluidas las 500 anteriores. La selección sobre ese conjunto emplea predicciones fuera del grupo en cinco particiones. Las etiquetas previas, la muestra adicional y la correspondencia con estaciones se conservan en `research/validation/`. Se comprueba disyunción de imágenes y de las claves de estación conocidas. Un error de vinculación de estación o una copia de la foto con otro hash puede eludir el control.
+
+Resultado sobre [300 imágenes adicionales](../validation/fine_review.md) reservadas para la prueba. Nunca se usaron para ajustar el modelo. Hay 197 exteriores, 184 de ellos a color. Hay 25 monocromas, todas vetadas por el filtro, y 24 falsos vetos entre los exteriores en color.
+
+| Modelo o atributo | Precisión | Exhaustividad | F1 |
+|---|---:|---:|---:|
+| SigLIP 2 calibrado, corte 0,75 | 0,838 | 0,629 | 0,719 |
+| Con DINOv2, corte 0,80 | 0,902 | 0,792 | 0,843 |
+| Con DINOv2, veto cromático y clase admisible, antes de revisión | 0,903 | 0,712 | 0,796 |
+| Material | 0,132 | 0,881 | 0,230 |
+| Entorno | 0,358 | 0,622 | 0,454 |
+| Estado aparente | 0,726 | 0,887 | 0,798 |
+| Forma fina | 0,167 | 0,421 | 0,239 |
+
+Para las fotos ligadas solo por categoría se eleva a 0,90 el umbral de uso. Su rendimiento puede diferir del cuadro. Se excluyen fotos rechazadas o monocromas en las revisiones de desarrollo y prueba. Las puntuaciones publicadas arriba preceden a esa exclusión. El VLM hizo 280 llamadas de material con 37 aciertos frente a 42 observables. El paquete principal solo ofrece concordancias concretas entre una lectura independiente y el VLM. Las predicciones restantes permanecen en investigación. Una calificación de estado visual no constituye una inspección de seguridad.
+
+## Evidencia documental y escala
+
+La [revisión de materiales](../fabric.md) admite 1.135 evidencias en 963 estaciones. De ellas 788 corresponden a materiales, 333 a sistemas constructivos y cinco a estilos explícitos. Hay 771 estaciones con respaldo exclusivo de NGA histórica. La discrepancia de Umpqua River queda aislada. Las declaraciones CC0 de Wikidata son otro conjunto de candidatos con su propiedad y objeto originales. No se heredan atributos entre edificios vecinos ni se infiere el año de conversión a partir del orden de una lente.
+
+El [laboratorio](../../pipeline/physical.py) incluye nueve tamaños según [USLHS](https://uslhs.org/node/1427). La potencia luminosa depende de la fuente, transmisión, divergencia y duración del destello. No se asigna una candela fija por orden. La tabla de fabricantes queda aislada para revisar derechos. Los datos de torre separan la cota de la lámpara de la dimensión física del edificio.
+
+Dos controles independientes de escala son [Cape Hatteras](https://www.nps.gov/caha/learn/historyculture/constructionandmaintenancefaqs.htm) hasta el remate, 58.887,36 mm, y [Bodie Island, pp. 6–9](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/03000607_text#page=6) hasta el ventilador, 50.109,12 mm. Los decimales proceden de la conversión de unidades. La anchura aparente de una fotografía incluye perspectiva y elementos de la base. La comparación 1:1 solo escala el eje vertical. No se dispone de alzados ortográficos medidos de todo el inventario.

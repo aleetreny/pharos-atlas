@@ -9,9 +9,9 @@
     "ocr": 16000000,
     "coast": 2000000
   },
-  "settled": 251215,
-  "pending": 7063090,
-  "available": 27685695,
+  "settled": 10645237,
+  "pending": 0,
+  "available": 24354763,
   "jobs": [
     {
       "job": "enc-01",
@@ -28,7 +28,7 @@
       "finished": "2026-12-15T01:22:29.491312+00:00",
       "elapsed": 163.53,
       "observed_usd": "0.02426906",
-      "observed_at": "2026-12-15T01:43:33.713841+00:00",
+      "observed_at": "2026-12-15T04:12:42.086625+00:00",
       "evidence": [
         {
           "object_id": "ap-12cCH6Pf2xxHPcOvCYkkJY",
@@ -54,7 +54,7 @@
       "finished": "2026-12-15T01:28:02.266904+00:00",
       "elapsed": 140.24,
       "observed_usd": "0.08884666",
-      "observed_at": "2026-12-15T01:43:33.713878+00:00",
+      "observed_at": "2026-12-15T04:12:42.086648+00:00",
       "evidence": [
         {
           "object_id": "ap-QTaWmKQd0zGyrtzmeZwl1S",
@@ -80,7 +80,7 @@
       "finished": "2026-12-15T01:31:02.771630+00:00",
       "elapsed": 159.25,
       "observed_usd": "0.09249173",
-      "observed_at": "2026-12-15T01:43:33.713889+00:00",
+      "observed_at": "2026-12-15T04:12:42.086656+00:00",
       "evidence": [
         {
           "object_id": "ap-NC8YPIKgiEiedb7JLBUdMV",
@@ -106,7 +106,7 @@
       "finished": "2026-12-15T01:30:29.753855+00:00",
       "elapsed": 49.63,
       "observed_usd": "0.00215984",
-      "observed_at": "2026-12-15T01:43:33.713896+00:00",
+      "observed_at": "2026-12-15T04:12:42.086663+00:00",
       "evidence": [
         {
           "object_id": "ap-l5qD2ra8fQGihMoJTHUgab",
@@ -132,7 +132,7 @@
       "finished": "2026-12-15T01:31:32.241419+00:00",
       "elapsed": 42.08,
       "observed_usd": "0.00572863",
-      "observed_at": "2026-12-15T01:43:33.713902+00:00",
+      "observed_at": "2026-12-15T04:12:42.086668+00:00",
       "evidence": [
         {
           "object_id": "ap-E4dMx3FpSwwAqZWjaFFOpo",
@@ -151,9 +151,23 @@
       "forecast": 1562400,
       "ceiling": 1929580,
       "pilot": false,
-      "actual": null,
+      "actual": 892298,
       "started": "2026-12-15T01:31:15.383163+00:00",
-      "status": "reserved"
+      "status": "success",
+      "app_id": "ap-3vrUK6uHOw3cT7i1HsFRJ1",
+      "finished": "2026-12-15T01:56:48.765504+00:00",
+      "elapsed": 1533.38,
+      "observed_usd": "0.89229755",
+      "observed_at": "2026-12-15T04:12:42.086674+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-3vrUK6uHOw3cT7i1HsFRJ1",
+          "description": "pharos-text-v2-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.89229755"
+        }
+      ]
     },
     {
       "job": "radial-02",
@@ -170,7 +184,7 @@
       "finished": "2026-12-15T01:38:02.820972+00:00",
       "elapsed": 42.06,
       "observed_usd": "0.00855876",
-      "observed_at": "2026-12-15T01:43:33.713911+00:00",
+      "observed_at": "2026-12-15T04:12:42.086679+00:00",
       "evidence": [
         {
           "object_id": "ap-GF9IhPe3NqtmAgRCE1Cqvt",
@@ -189,9 +203,30 @@
       "forecast": 2067200,
       "ceiling": 2371920,
       "pilot": false,
-      "actual": null,
+      "actual": 577589,
       "started": "2026-12-15T01:38:24.723170+00:00",
-      "status": "reserved"
+      "status": "success",
+      "app_id": "ap-bvtQFc8O9yjw8jGhTihP18",
+      "finished": "2026-12-15T02:17:47.817581+00:00",
+      "elapsed": 2363.09,
+      "observed_usd": "0.57758811",
+      "observed_at": "2026-12-15T04:12:42.086684+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-bvtQFc8O9yjw8jGhTihP18",
+          "description": "pharos-radial-03",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.31701543"
+        },
+        {
+          "object_id": "ap-bvtQFc8O9yjw8jGhTihP18",
+          "description": "pharos-radial-03",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.26057268"
+        }
+      ]
     },
     {
       "job": "enc-02",
@@ -208,7 +243,7 @@
       "finished": "2026-12-15T01:41:02.971083+00:00",
       "elapsed": 124.78,
       "observed_usd": "0.02915723",
-      "observed_at": "2026-12-15T01:43:33.713920+00:00",
+      "observed_at": "2026-12-15T04:12:42.086689+00:00",
       "evidence": [
         {
           "object_id": "ap-ANdqMfbq21YPr4WX6Oya7L",
@@ -227,14 +262,14 @@
       "forecast": 553350,
       "ceiling": 920530,
       "pilot": true,
-      "actual": null,
+      "actual": 78297,
       "started": "2026-12-15T01:39:47.312936+00:00",
       "status": "success",
       "app_id": "ap-KIE4wxE8dDqLPtu5lditJ7",
       "finished": "2026-12-15T01:42:02.403925+00:00",
       "elapsed": 135.09,
       "observed_usd": "0.07829698",
-      "observed_at": "2026-12-15T01:43:33.713925+00:00",
+      "observed_at": "2026-12-15T04:12:42.086694+00:00",
       "evidence": [
         {
           "object_id": "ap-KIE4wxE8dDqLPtu5lditJ7",
@@ -253,9 +288,23 @@
       "forecast": 553350,
       "ceiling": 920530,
       "pilot": false,
-      "actual": null,
+      "actual": 215506,
       "started": "2026-12-15T01:42:16.582777+00:00",
-      "status": "reserved"
+      "status": "success",
+      "app_id": "ap-LhMXvwY6SZYw5zouUI0vb6",
+      "finished": "2026-12-15T01:48:27.697713+00:00",
+      "elapsed": 371.11,
+      "observed_usd": "0.21550506",
+      "observed_at": "2026-12-15T04:12:42.086699+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-LhMXvwY6SZYw5zouUI0vb6",
+          "description": "pharos-paired-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.21550506"
+        }
+      ]
     },
     {
       "job": "table-01",
@@ -265,9 +314,1320 @@
       "forecast": 553350,
       "ceiling": 920530,
       "pilot": true,
-      "actual": null,
+      "actual": 113862,
       "started": "2026-12-15T01:42:48.421428+00:00",
-      "status": "reserved"
+      "status": "success",
+      "app_id": "ap-T0m8yAJwPdiTpniTSWS6Pi",
+      "finished": "2026-12-15T01:45:45.073473+00:00",
+      "elapsed": 176.65,
+      "observed_usd": "0.11386117",
+      "observed_at": "2026-12-15T04:12:42.086704+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-T0m8yAJwPdiTpniTSWS6Pi",
+          "description": "pharos-table-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.11386117"
+        }
+      ]
+    },
+    {
+      "job": "table-02",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": 95127,
+      "started": "2026-12-15T01:48:45.699122+00:00",
+      "status": "success",
+      "app_id": "ap-5uMqImsi1cxf9MPII1qQUW",
+      "finished": "2026-12-15T01:51:28.305158+00:00",
+      "elapsed": 162.61,
+      "observed_usd": "0.09512681",
+      "observed_at": "2026-12-15T04:12:42.086709+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-5uMqImsi1cxf9MPII1qQUW",
+          "description": "pharos-table-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.09512681"
+        }
+      ]
+    },
+    {
+      "job": "survey-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2400,
+      "forecast": 1562400,
+      "ceiling": 1929580,
+      "pilot": false,
+      "actual": 1013681,
+      "started": "2026-12-15T01:53:57.511412+00:00",
+      "status": "success",
+      "app_id": "ap-43WTFubmFMpiWVdqwb7yQO",
+      "finished": "2026-12-15T02:23:04.390839+00:00",
+      "elapsed": 1746.88,
+      "observed_usd": "1.01368054",
+      "observed_at": "2026-12-15T04:12:42.086714+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-43WTFubmFMpiWVdqwb7yQO",
+          "description": "pharos-survey-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.21134663"
+        },
+        {
+          "object_id": "ap-43WTFubmFMpiWVdqwb7yQO",
+          "description": "pharos-survey-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.80233391"
+        }
+      ]
+    },
+    {
+      "job": "location-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 800,
+      "forecast": 520800,
+      "ceiling": 887980,
+      "pilot": true,
+      "actual": 112835,
+      "started": "2026-12-15T01:59:03.346074+00:00",
+      "status": "success",
+      "app_id": "ap-QZGiiJtdaSHURcECWwU5HF",
+      "finished": "2026-12-15T02:02:05.879957+00:00",
+      "elapsed": 182.53,
+      "observed_usd": "0.11283419",
+      "observed_at": "2026-12-15T04:12:42.086719+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-QZGiiJtdaSHURcECWwU5HF",
+          "description": "pharos-location-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.03531898"
+        },
+        {
+          "object_id": "ap-QZGiiJtdaSHURcECWwU5HF",
+          "description": "pharos-location-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.07751521"
+        }
+      ]
+    },
+    {
+      "job": "enc-03",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 900,
+      "forecast": 273600,
+      "ceiling": 578320,
+      "pilot": false,
+      "actual": 31036,
+      "started": "2026-12-15T02:03:58.434220+00:00",
+      "status": "success",
+      "app_id": "ap-hSzvowgxUe1oDmNnaxX9Gv",
+      "finished": "2026-12-15T02:06:14.391954+00:00",
+      "elapsed": 135.96,
+      "observed_usd": "0.03103570",
+      "observed_at": "2026-12-15T04:12:42.086724+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-hSzvowgxUe1oDmNnaxX9Gv",
+          "description": "pharos-enc-03",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.03103570"
+        }
+      ]
+    },
+    {
+      "job": "role-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2100,
+      "forecast": 1367100,
+      "ceiling": 1734280,
+      "pilot": false,
+      "actual": 168724,
+      "started": "2026-12-15T02:04:31.947194+00:00",
+      "status": "success",
+      "app_id": "ap-eR8yVHAAeC8XjdCUE9BfpS",
+      "finished": "2026-12-15T02:09:19.456806+00:00",
+      "elapsed": 287.51,
+      "observed_usd": "0.16872362",
+      "observed_at": "2026-12-15T04:12:42.086729+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-eR8yVHAAeC8XjdCUE9BfpS",
+          "description": "pharos-role-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.16872362"
+        }
+      ]
+    },
+    {
+      "job": "detail-01",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": 87964,
+      "started": "2026-12-15T02:06:34.430860+00:00",
+      "status": "success",
+      "app_id": "ap-ExNGOb55JB3Ofan8zIZR6F",
+      "finished": "2026-12-15T02:09:00.973707+00:00",
+      "elapsed": 146.54,
+      "observed_usd": "0.08796354",
+      "observed_at": "2026-12-15T04:12:42.086734+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-ExNGOb55JB3Ofan8zIZR6F",
+          "description": "pharos-detail-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.08796354"
+        }
+      ]
+    },
+    {
+      "job": "detail-02",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": false,
+      "actual": 150602,
+      "started": "2026-12-15T02:09:34.480074+00:00",
+      "status": "success",
+      "app_id": "ap-5EdIIWfeBIIbMbeht4eOQ5",
+      "finished": "2026-12-15T02:13:53.038110+00:00",
+      "elapsed": 258.56,
+      "observed_usd": "0.15060149",
+      "observed_at": "2026-12-15T04:12:42.086739+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-5EdIIWfeBIIbMbeht4eOQ5",
+          "description": "pharos-detail-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.15060149"
+        }
+      ]
+    },
+    {
+      "job": "reread-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": 98801,
+      "started": "2026-12-15T02:11:37.902347+00:00",
+      "status": "success",
+      "app_id": "ap-jdWdycbwoDYQSnVuhHCSAx",
+      "finished": "2026-12-15T02:14:26.829425+00:00",
+      "elapsed": 168.93,
+      "observed_usd": "0.09880077",
+      "observed_at": "2026-12-15T04:12:42.086744+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-jdWdycbwoDYQSnVuhHCSAx",
+          "description": "pharos-reread-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.09880077"
+        }
+      ]
+    },
+    {
+      "job": "monthly-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 1300,
+      "forecast": 846300,
+      "ceiling": 1213480,
+      "pilot": false,
+      "actual": 1168,
+      "started": "2026-12-15T02:16:56.272520+00:00",
+      "status": "failed",
+      "app_id": "ap-wLLyYbObsTCY0J5TDvTKcA",
+      "finished": "2026-12-15T02:19:17.359208+00:00",
+      "elapsed": 141.09,
+      "observed_usd": "0.00116798",
+      "observed_at": "2026-12-15T04:12:42.086749+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-wLLyYbObsTCY0J5TDvTKcA",
+          "description": "pharos-monthly-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.00116798"
+        }
+      ]
+    },
+    {
+      "job": "monthly-02",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 1300,
+      "forecast": 846300,
+      "ceiling": 1213480,
+      "pilot": false,
+      "actual": 159688,
+      "started": "2026-12-15T02:17:12.666425+00:00",
+      "status": "success",
+      "app_id": "ap-XcBBZQNR4V5Z2bwrjzJklO",
+      "finished": "2026-12-15T02:21:55.042684+00:00",
+      "elapsed": 282.38,
+      "observed_usd": "0.15968774",
+      "observed_at": "2026-12-15T04:12:42.086754+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-XcBBZQNR4V5Z2bwrjzJklO",
+          "description": "pharos-monthly-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.15968774"
+        }
+      ]
+    },
+    {
+      "job": "iberia-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": 87328,
+      "started": "2026-12-15T02:20:27.408545+00:00",
+      "status": "success",
+      "app_id": "ap-uBuhXvePLihPm2oPONyG2E",
+      "finished": "2026-12-15T02:23:07.356696+00:00",
+      "elapsed": 159.95,
+      "observed_usd": "0.08732715",
+      "observed_at": "2026-12-15T04:12:42.086759+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-uBuhXvePLihPm2oPONyG2E",
+          "description": "pharos-iberia-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.08732715"
+        }
+      ]
+    },
+    {
+      "job": "iberia-02",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2450,
+      "forecast": 1594950,
+      "ceiling": 1962130,
+      "pilot": false,
+      "actual": 503452,
+      "started": "2026-12-15T02:24:46.435323+00:00",
+      "status": "success",
+      "app_id": "ap-g5gQ4oUWwxnbHqc6AKyhER",
+      "finished": "2026-12-15T02:39:24.058993+00:00",
+      "elapsed": 877.62,
+      "observed_usd": "0.50345162",
+      "observed_at": "2026-12-15T04:12:42.086764+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-g5gQ4oUWwxnbHqc6AKyhER",
+          "description": "pharos-iberia-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.50345162"
+        }
+      ]
+    },
+    {
+      "job": "iberia-03",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2450,
+      "forecast": 1594950,
+      "ceiling": 1962130,
+      "pilot": false,
+      "actual": 497228,
+      "started": "2026-12-15T02:24:51.175416+00:00",
+      "status": "success",
+      "app_id": "ap-aMmALhfZWAabUzJX0UIdcr",
+      "finished": "2026-12-15T02:39:16.131839+00:00",
+      "elapsed": 864.96,
+      "observed_usd": "0.49722749",
+      "observed_at": "2026-12-15T04:12:42.086769+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-aMmALhfZWAabUzJX0UIdcr",
+          "description": "pharos-iberia-03",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.49722749"
+        }
+      ]
+    },
+    {
+      "job": "enc-04",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 900,
+      "forecast": 273600,
+      "ceiling": 578320,
+      "pilot": false,
+      "actual": 27539,
+      "started": "2026-12-15T02:25:20.739909+00:00",
+      "status": "success",
+      "app_id": "ap-dxL0go2zifDfUnEAtOhrve",
+      "finished": "2026-12-15T02:27:18.773153+00:00",
+      "elapsed": 118.03,
+      "observed_usd": "0.02753843",
+      "observed_at": "2026-12-15T04:12:42.086774+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-dxL0go2zifDfUnEAtOhrve",
+          "description": "pharos-enc-04",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.02753843"
+        }
+      ]
+    },
+    {
+      "job": "potential-01",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 740,
+      "forecast": 224960,
+      "ceiling": 529680,
+      "pilot": true,
+      "actual": 9524,
+      "started": "2026-12-15T02:26:12.450221+00:00",
+      "status": "success",
+      "app_id": "ap-232ftAiZ0SbIrSyfXPBMR5",
+      "finished": "2026-12-15T02:26:57.997003+00:00",
+      "elapsed": 45.55,
+      "observed_usd": "0.00952382",
+      "observed_at": "2026-12-15T04:12:42.086779+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-232ftAiZ0SbIrSyfXPBMR5",
+          "description": "pharos-potential-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.00952382"
+        }
+      ]
+    },
+    {
+      "job": "potential-02",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 3480,
+      "forecast": 1057920,
+      "ceiling": 1362640,
+      "pilot": false,
+      "actual": 192322,
+      "started": "2026-12-15T02:27:23.574606+00:00",
+      "status": "success",
+      "app_id": "ap-W1P3CSgYCMModDPoZNDWvT",
+      "finished": "2026-12-15T02:40:37.883013+00:00",
+      "elapsed": 794.31,
+      "observed_usd": "0.19232113",
+      "observed_at": "2026-12-15T04:12:42.086784+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-W1P3CSgYCMModDPoZNDWvT",
+          "description": "pharos-potential-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.19232113"
+        }
+      ]
+    },
+    {
+      "job": "detail-03",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": false,
+      "actual": 131279,
+      "started": "2026-12-15T02:27:56.990590+00:00",
+      "status": "success",
+      "app_id": "ap-xOWYvcQ4XwvX3vn1X8Dv60",
+      "finished": "2026-12-15T02:31:43.830797+00:00",
+      "elapsed": 226.84,
+      "observed_usd": "0.13127860",
+      "observed_at": "2026-12-15T04:12:42.086789+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-xOWYvcQ4XwvX3vn1X8Dv60",
+          "description": "pharos-detail-03",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.13127860"
+        }
+      ]
+    },
+    {
+      "job": "supplement-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2400,
+      "forecast": 1562400,
+      "ceiling": 1929580,
+      "pilot": false,
+      "actual": 800192,
+      "started": "2026-12-15T02:36:04.223948+00:00",
+      "status": "success",
+      "app_id": "ap-VfnsNy3SgFkvgrFPOAlCkl",
+      "finished": "2026-12-15T02:58:57.081398+00:00",
+      "elapsed": 1372.86,
+      "observed_usd": "0.80019122",
+      "observed_at": "2026-12-15T04:12:42.086794+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-VfnsNy3SgFkvgrFPOAlCkl",
+          "description": "pharos-supplement-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.80019122"
+        }
+      ]
+    },
+    {
+      "job": "role-02",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2100,
+      "forecast": 1367100,
+      "ceiling": 1734280,
+      "pilot": false,
+      "actual": 101329,
+      "started": "2026-12-15T02:38:10.458287+00:00",
+      "status": "success",
+      "app_id": "ap-4RnTjHhsz75jmGHy0cegRt",
+      "finished": "2026-12-15T02:41:04.050072+00:00",
+      "elapsed": 173.59,
+      "observed_usd": "0.10132878",
+      "observed_at": "2026-12-15T04:12:42.086799+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-4RnTjHhsz75jmGHy0cegRt",
+          "description": "pharos-role-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.10132878"
+        }
+      ]
+    },
+    {
+      "job": "sections-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 1550,
+      "forecast": 1009050,
+      "ceiling": 1376230,
+      "pilot": false,
+      "actual": 258858,
+      "started": "2026-12-15T02:42:59.067243+00:00",
+      "status": "success",
+      "app_id": "ap-p1V6hxTRmqwuwU1OCHnZvA",
+      "finished": "2026-12-15T02:50:14.021964+00:00",
+      "elapsed": 434.95,
+      "observed_usd": "0.25885726",
+      "observed_at": "2026-12-15T04:12:42.086803+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-p1V6hxTRmqwuwU1OCHnZvA",
+          "description": "pharos-sections-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.25885726"
+        }
+      ]
+    },
+    {
+      "job": "role-03",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2100,
+      "forecast": 1367100,
+      "ceiling": 1734280,
+      "pilot": false,
+      "actual": 113921,
+      "started": "2026-12-15T02:43:22.548617+00:00",
+      "status": "success",
+      "app_id": "ap-1SFNIAeW8a2Gde6bMXihuS",
+      "finished": "2026-12-15T02:46:37.268649+00:00",
+      "elapsed": 194.72,
+      "observed_usd": "0.11392048",
+      "observed_at": "2026-12-15T04:12:42.086808+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-1SFNIAeW8a2Gde6bMXihuS",
+          "description": "pharos-role-03",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.11392048"
+        }
+      ]
+    },
+    {
+      "job": "role-04",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2100,
+      "forecast": 1367100,
+      "ceiling": 1734280,
+      "pilot": false,
+      "actual": 146907,
+      "started": "2026-12-15T02:46:55.375900+00:00",
+      "status": "success",
+      "app_id": "ap-LJgcNQnU4Gar7QA5PW9kji",
+      "finished": "2026-12-15T02:51:04.361049+00:00",
+      "elapsed": 248.99,
+      "observed_usd": "0.14690653",
+      "observed_at": "2026-12-15T04:12:42.086813+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-LJgcNQnU4Gar7QA5PW9kji",
+          "description": "pharos-role-04",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.14690653"
+        }
+      ]
+    },
+    {
+      "job": "odbl-01",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 680,
+      "forecast": 206720,
+      "ceiling": 511440,
+      "pilot": true,
+      "actual": 11450,
+      "started": "2026-12-15T02:53:53.837589+00:00",
+      "status": "success",
+      "app_id": "ap-UI57xfk7gDVyLca7aOV2zr",
+      "finished": "2026-12-15T02:54:45.886246+00:00",
+      "elapsed": 52.05,
+      "observed_usd": "0.01144954",
+      "observed_at": "2026-12-15T04:12:42.086818+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-UI57xfk7gDVyLca7aOV2zr",
+          "description": "pharos-odbl-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.01144954"
+        }
+      ]
+    },
+    {
+      "job": "odbl-02",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 2000,
+      "forecast": 608000,
+      "ceiling": 912720,
+      "pilot": false,
+      "actual": 143837,
+      "started": "2026-12-15T02:55:03.079076+00:00",
+      "status": "success",
+      "app_id": "ap-tpoLgd0UhHswBXZqeoLYG1",
+      "finished": "2026-12-15T03:05:13.761772+00:00",
+      "elapsed": 610.68,
+      "observed_usd": "0.14383602",
+      "observed_at": "2026-12-15T04:12:42.086823+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-tpoLgd0UhHswBXZqeoLYG1",
+          "description": "pharos-odbl-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T02:00:00",
+          "cost": "0.06976367"
+        },
+        {
+          "object_id": "ap-tpoLgd0UhHswBXZqeoLYG1",
+          "description": "pharos-odbl-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.07407235"
+        }
+      ]
+    },
+    {
+      "job": "enc-05",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 900,
+      "forecast": 273600,
+      "ceiling": 578320,
+      "pilot": false,
+      "actual": 28572,
+      "started": "2026-12-15T03:00:01.562001+00:00",
+      "status": "success",
+      "app_id": "ap-12VRLjTqd8PP2reHG8g0Yg",
+      "finished": "2026-12-15T03:02:05.078385+00:00",
+      "elapsed": 123.52,
+      "observed_usd": "0.02857168",
+      "observed_at": "2026-12-15T04:12:42.086828+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-12VRLjTqd8PP2reHG8g0Yg",
+          "description": "pharos-enc-05",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.02857168"
+        }
+      ]
+    },
+    {
+      "job": "detail-04",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": false,
+      "actual": 200124,
+      "started": "2026-12-15T03:02:52.230822+00:00",
+      "status": "success",
+      "app_id": "ap-o4RA2s8LjBLfMZ2q0QLRs0",
+      "finished": "2026-12-15T03:08:35.739460+00:00",
+      "elapsed": 343.51,
+      "observed_usd": "0.20012377",
+      "observed_at": "2026-12-15T04:12:42.086833+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-o4RA2s8LjBLfMZ2q0QLRs0",
+          "description": "pharos-detail-04",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.20012377"
+        }
+      ]
+    },
+    {
+      "job": "hydro-01",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 700,
+      "forecast": 212800,
+      "ceiling": 517520,
+      "pilot": true,
+      "actual": 3321,
+      "started": "2026-12-15T03:10:05.616878+00:00",
+      "status": "success",
+      "app_id": "ap-dUDEX9pA0Vx2I2K2zC26I7",
+      "finished": "2026-12-15T03:10:35.151579+00:00",
+      "elapsed": 29.53,
+      "observed_usd": "0.00332046",
+      "observed_at": "2026-12-15T04:12:42.086838+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-dUDEX9pA0Vx2I2K2zC26I7",
+          "description": "pharos-hydro-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.00332046"
+        }
+      ]
+    },
+    {
+      "job": "hydro-02",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 1000,
+      "forecast": 304000,
+      "ceiling": 608720,
+      "pilot": false,
+      "actual": 13729,
+      "started": "2026-12-15T03:10:49.288764+00:00",
+      "status": "success",
+      "app_id": "ap-zJs0IGXaf4CneG0Gww3kpK",
+      "finished": "2026-12-15T03:11:51.949256+00:00",
+      "elapsed": 62.66,
+      "observed_usd": "0.01372813",
+      "observed_at": "2026-12-15T04:12:42.086843+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-zJs0IGXaf4CneG0Gww3kpK",
+          "description": "pharos-hydro-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.01372813"
+        }
+      ]
+    },
+    {
+      "job": "aligned-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": 120436,
+      "started": "2026-12-15T03:13:14.460089+00:00",
+      "status": "success",
+      "app_id": "ap-FM7rH6lOgefWWl7Xn58OJc",
+      "finished": "2026-12-15T03:16:41.840027+00:00",
+      "elapsed": 207.38,
+      "observed_usd": "0.12043531",
+      "observed_at": "2026-12-15T04:12:42.086848+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-FM7rH6lOgefWWl7Xn58OJc",
+          "description": "pharos-aligned-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.12043531"
+        }
+      ]
+    },
+    {
+      "job": "passages-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": 177940,
+      "started": "2026-12-15T03:16:25.611897+00:00",
+      "status": "success",
+      "app_id": "ap-hYecCKGU6SQGJqJVrmywST",
+      "finished": "2026-12-15T03:21:30.487281+00:00",
+      "elapsed": 304.88,
+      "observed_usd": "0.17793996",
+      "observed_at": "2026-12-15T04:12:42.086853+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-hYecCKGU6SQGJqJVrmywST",
+          "description": "pharos-passages-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.17793996"
+        }
+      ]
+    },
+    {
+      "job": "aligned-02",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 1250,
+      "forecast": 813750,
+      "ceiling": 1180930,
+      "pilot": false,
+      "actual": 151941,
+      "started": "2026-12-15T03:17:54.422966+00:00",
+      "status": "success",
+      "app_id": "ap-4O5KTufmgoado9TAdFZan6",
+      "finished": "2026-12-15T03:22:22.352754+00:00",
+      "elapsed": 267.93,
+      "observed_usd": "0.15194061",
+      "observed_at": "2026-12-15T04:12:42.086858+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-4O5KTufmgoado9TAdFZan6",
+          "description": "pharos-aligned-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.15194061"
+        }
+      ]
+    },
+    {
+      "job": "detail-05",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": false,
+      "actual": 163970,
+      "started": "2026-12-15T03:21:01.226293+00:00",
+      "status": "success",
+      "app_id": "ap-aLzLHc2y9jLhvL70uv19Zb",
+      "finished": "2026-12-15T03:25:43.240368+00:00",
+      "elapsed": 282.01,
+      "observed_usd": "0.16396969",
+      "observed_at": "2026-12-15T04:12:42.086863+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-aLzLHc2y9jLhvL70uv19Zb",
+          "description": "pharos-detail-05",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.16396969"
+        }
+      ]
+    },
+    {
+      "job": "enc-06",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 900,
+      "forecast": 273600,
+      "ceiling": 578320,
+      "pilot": false,
+      "actual": 27971,
+      "started": "2026-12-15T03:25:38.553585+00:00",
+      "status": "success",
+      "app_id": "ap-b3b9NqXn9B7PziFU7Tjnoh",
+      "finished": "2026-12-15T03:27:39.253485+00:00",
+      "elapsed": 120.7,
+      "observed_usd": "0.02797051",
+      "observed_at": "2026-12-15T04:12:42.086868+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-b3b9NqXn9B7PziFU7Tjnoh",
+          "description": "pharos-enc-06",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.02797051"
+        }
+      ]
+    },
+    {
+      "job": "passages-03",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2250,
+      "forecast": 1464750,
+      "ceiling": 1831930,
+      "pilot": false,
+      "actual": 616954,
+      "started": "2026-12-15T03:27:02.609262+00:00",
+      "status": "success",
+      "app_id": "ap-t7pyjORCkhbideU82IMYjC",
+      "finished": "2026-12-15T03:44:45.906595+00:00",
+      "elapsed": 1063.3,
+      "observed_usd": "0.61695311",
+      "observed_at": "2026-12-15T04:12:42.086873+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-t7pyjORCkhbideU82IMYjC",
+          "description": "pharos-passages-03",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.61695311"
+        }
+      ]
+    },
+    {
+      "job": "relief-01",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 600,
+      "forecast": 182400,
+      "ceiling": 487120,
+      "pilot": true,
+      "actual": 10004,
+      "started": "2026-12-15T03:27:50.928105+00:00",
+      "status": "success",
+      "app_id": "ap-QrXfPSYLakGcOX3QAqSPht",
+      "finished": "2026-12-15T03:28:37.657116+00:00",
+      "elapsed": 46.73,
+      "observed_usd": "0.01000376",
+      "observed_at": "2026-12-15T04:12:42.086878+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-QrXfPSYLakGcOX3QAqSPht",
+          "description": "pharos-relief-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.01000376"
+        }
+      ]
+    },
+    {
+      "job": "relief-02",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 3500,
+      "forecast": 1064000,
+      "ceiling": 1368720,
+      "pilot": false,
+      "actual": 320903,
+      "started": "2026-12-15T03:29:02.906308+00:00",
+      "status": "success",
+      "app_id": "ap-FofwmlPPcJ2O7YaLuWIC5f",
+      "finished": "2026-12-15T03:50:56.107862+00:00",
+      "elapsed": 1313.2,
+      "observed_usd": "0.32090263",
+      "observed_at": "2026-12-15T04:12:42.086883+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-FofwmlPPcJ2O7YaLuWIC5f",
+          "description": "pharos-relief-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.32090263"
+        }
+      ]
+    },
+    {
+      "job": "detail-06",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": false,
+      "actual": 183087,
+      "started": "2026-12-15T03:29:09.859459+00:00",
+      "status": "success",
+      "app_id": "ap-bn02r9q0CTR4j5rl8XZB76",
+      "finished": "2026-12-15T03:34:16.242823+00:00",
+      "elapsed": 306.38,
+      "observed_usd": "0.18308666",
+      "observed_at": "2026-12-15T04:12:42.086888+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-bn02r9q0CTR4j5rl8XZB76",
+          "description": "pharos-detail-06",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.18308666"
+        }
+      ]
+    },
+    {
+      "job": "outline-01",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 670,
+      "forecast": 203680,
+      "ceiling": 508400,
+      "pilot": true,
+      "actual": 10092,
+      "started": "2026-12-15T03:31:52.759112+00:00",
+      "status": "success",
+      "app_id": "ap-HiwKTXC0h59FolStMJcAy3",
+      "finished": "2026-12-15T03:32:39.653947+00:00",
+      "elapsed": 46.89,
+      "observed_usd": "0.01009165",
+      "observed_at": "2026-12-15T04:12:42.086892+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-HiwKTXC0h59FolStMJcAy3",
+          "description": "pharos-outline-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.01009165"
+        }
+      ]
+    },
+    {
+      "job": "outline-02",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 1450,
+      "forecast": 440800,
+      "ceiling": 745520,
+      "pilot": false,
+      "actual": 206474,
+      "started": "2026-12-15T03:33:20.103004+00:00",
+      "status": "success",
+      "app_id": "ap-aJb3FzEfWJ0Ukqidnsiwmy",
+      "finished": "2026-12-15T03:48:03.168121+00:00",
+      "elapsed": 883.07,
+      "observed_usd": "0.20647379",
+      "observed_at": "2026-12-15T04:12:42.086897+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-aJb3FzEfWJ0Ukqidnsiwmy",
+          "description": "pharos-outline-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.20647379"
+        }
+      ]
+    },
+    {
+      "job": "folios-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 840,
+      "forecast": 546840,
+      "ceiling": 914020,
+      "pilot": true,
+      "actual": 94051,
+      "started": "2026-12-15T03:41:49.805609+00:00",
+      "status": "success",
+      "app_id": "ap-hmFDJNGWc1SJk90INAO2sB",
+      "finished": "2026-12-15T03:44:22.293573+00:00",
+      "elapsed": 152.49,
+      "observed_usd": "0.09405097",
+      "observed_at": "2026-12-15T04:12:42.086902+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-hmFDJNGWc1SJk90INAO2sB",
+          "description": "pharos-folios-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.09405097"
+        }
+      ]
+    },
+    {
+      "job": "folios-02",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2350,
+      "forecast": 1529850,
+      "ceiling": 1897030,
+      "pilot": false,
+      "actual": 532324,
+      "started": "2026-12-15T03:48:03.636921+00:00",
+      "status": "success",
+      "app_id": "ap-itbI03s0F1BtgqfGUvn7Re",
+      "finished": "2026-12-15T04:03:22.670379+00:00",
+      "elapsed": 919.03,
+      "observed_usd": "0.53232377",
+      "observed_at": "2026-12-15T04:12:42.086907+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-itbI03s0F1BtgqfGUvn7Re",
+          "description": "pharos-folios-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.41764837"
+        },
+        {
+          "object_id": "ap-itbI03s0F1BtgqfGUvn7Re",
+          "description": "pharos-folios-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.11467540"
+        }
+      ]
+    },
+    {
+      "job": "columns-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 840,
+      "forecast": 546840,
+      "ceiling": 914020,
+      "pilot": true,
+      "actual": 102980,
+      "started": "2026-12-15T03:49:09.600512+00:00",
+      "status": "success",
+      "app_id": "ap-QSAmyQxFUCj2UDXDVTCul5",
+      "finished": "2026-12-15T03:52:06.314754+00:00",
+      "elapsed": 176.71,
+      "observed_usd": "0.10297993",
+      "observed_at": "2026-12-15T04:12:42.086912+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-QSAmyQxFUCj2UDXDVTCul5",
+          "description": "pharos-columns-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.10297993"
+        }
+      ]
+    },
+    {
+      "job": "columns-02",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 1600,
+      "forecast": 1041600,
+      "ceiling": 1408780,
+      "pilot": false,
+      "actual": 253115,
+      "started": "2026-12-15T03:53:40.789452+00:00",
+      "status": "success",
+      "app_id": "ap-rzapqRG7zkOGPEzteBVxaA",
+      "finished": "2026-12-15T04:00:43.501312+00:00",
+      "elapsed": 422.71,
+      "observed_usd": "0.25311451",
+      "observed_at": "2026-12-15T04:12:42.086917+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-rzapqRG7zkOGPEzteBVxaA",
+          "description": "pharos-columns-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.22975794"
+        },
+        {
+          "object_id": "ap-rzapqRG7zkOGPEzteBVxaA",
+          "description": "pharos-columns-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.02335657"
+        }
+      ]
+    },
+    {
+      "job": "enc-07",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 900,
+      "forecast": 273600,
+      "ceiling": 578320,
+      "pilot": false,
+      "actual": 35212,
+      "started": "2026-12-15T03:55:23.636408+00:00",
+      "status": "success",
+      "app_id": "ap-0UE8BcHGv4pfuwxhDyCOgo",
+      "finished": "2026-12-15T03:57:54.375564+00:00",
+      "elapsed": 150.74,
+      "observed_usd": "0.03521155",
+      "observed_at": "2026-12-15T04:12:42.086922+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-0UE8BcHGv4pfuwxhDyCOgo",
+          "description": "pharos-enc-07",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.03521155"
+        }
+      ]
+    },
+    {
+      "job": "detail-07",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": false,
+      "actual": 152362,
+      "started": "2026-12-15T03:58:27.088358+00:00",
+      "status": "success",
+      "app_id": "ap-QncbZ1HuVA8N9KCec69vJz",
+      "finished": "2026-12-15T04:02:49.766297+00:00",
+      "elapsed": 262.68,
+      "observed_usd": "0.15236170",
+      "observed_at": "2026-12-15T04:12:42.086927+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-QncbZ1HuVA8N9KCec69vJz",
+          "description": "pharos-detail-07",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.05352768"
+        },
+        {
+          "object_id": "ap-QncbZ1HuVA8N9KCec69vJz",
+          "description": "pharos-detail-07",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.09883402"
+        }
+      ]
+    },
+    {
+      "job": "outline-03",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 1450,
+      "forecast": 440800,
+      "ceiling": 745520,
+      "pilot": false,
+      "actual": 53152,
+      "started": "2026-12-15T03:58:27.530518+00:00",
+      "status": "success",
+      "app_id": "ap-vUxe5kgKBoZPmV0raBSAhd",
+      "finished": "2026-12-15T04:02:21.778943+00:00",
+      "elapsed": 234.25,
+      "observed_usd": "0.05315110",
+      "observed_at": "2026-12-15T04:12:42.086932+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-vUxe5kgKBoZPmV0raBSAhd",
+          "description": "pharos-outline-03",
+          "environment": "main",
+          "interval_start": "2026-12-15T03:00:00",
+          "cost": "0.02001619"
+        },
+        {
+          "object_id": "ap-vUxe5kgKBoZPmV0raBSAhd",
+          "description": "pharos-outline-03",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.03313491"
+        }
+      ]
+    },
+    {
+      "job": "additional-01",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 740,
+      "forecast": 224960,
+      "ceiling": 529680,
+      "pilot": true,
+      "actual": 9039,
+      "started": "2026-12-15T04:00:49.272105+00:00",
+      "status": "success",
+      "app_id": "ap-km7CiORU7tqh4FbtCdE3yO",
+      "finished": "2026-12-15T04:01:33.481575+00:00",
+      "elapsed": 44.21,
+      "observed_usd": "0.00903823",
+      "observed_at": "2026-12-15T04:12:42.086937+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-km7CiORU7tqh4FbtCdE3yO",
+          "description": "pharos-additional-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.00903823"
+        }
+      ]
+    },
+    {
+      "job": "additional-02",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 2450,
+      "forecast": 744800,
+      "ceiling": 1049520,
+      "pilot": false,
+      "actual": 103925,
+      "started": "2026-12-15T04:01:53.845134+00:00",
+      "status": "success",
+      "app_id": "ap-6ww5UXIAempXEGAO9KlLaW",
+      "finished": "2026-12-15T04:09:03.615984+00:00",
+      "elapsed": 429.77,
+      "observed_usd": "0.10392439",
+      "observed_at": "2026-12-15T04:12:42.086942+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-6ww5UXIAempXEGAO9KlLaW",
+          "description": "pharos-additional-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.10392439"
+        }
+      ]
     }
   ]
 }
