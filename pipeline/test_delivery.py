@@ -198,6 +198,111 @@ class BundleTests(unittest.TestCase):
                 json.loads((DEST / path / "report.json").read_bytes())["strict"]
             )
 
+    def test_episode_integrity(self):
+        with duckdb.connect(str(DEST / "pharos.duckdb"), read_only=True) as db:
+
+            def n(sql):
+                return db.execute(sql).fetchone()[0]
+
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM stations WHERE name like '%Cap Lévi%' AND year_tower_built IS NOT NULL"
+                ),
+                0,
+            )
+            self.assertGreater(
+                n(
+                    "SELECT count(*) FROM registers WHERE source='fr_merimee' AND len(heritage_year_tokens)>1"
+                ),
+                0,
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM national_links WHERE source='ie_irishlights' AND source_id='CIL_78' AND entity_id IS NOT NULL"
+                ),
+                0,
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM catalog_light_candidates WHERE light_id='nga:114-6308'"
+                ),
+                0,
+            )
+            self.assertEqual(
+                n("SELECT count(*) FROM stations WHERE count_default"),
+                n("SELECT count(DISTINCT count_id) FROM stations"),
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM stations WHERE date_license IS NULL AND year_tower_built IS NOT NULL"
+                ),
+                0,
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM vintage WHERE perm_identity_confirmed AND type_incompatible"
+                ),
+                0,
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM stations WHERE count_default AND station_id!=count_id"
+                ),
+                0,
+            )
+
+    def test_all_signals_and_directions(self):
+        with duckdb.connect(str(DEST / "pharos.duckdb"), read_only=True) as db:
+
+            def n(sql):
+                return db.execute(sql).fetchone()[0]
+
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM station_signals WHERE NOT is_primary AND kind='light'"
+                ),
+                422,
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM station_signals WHERE NOT is_primary AND kind='racon'"
+                ),
+                770,
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM footprints WHERE light_id='nga:110-9492' AND kind='visible'"
+                ),
+                0,
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM station_signals JOIN additional_sectors USING(light_id) WHERE parent_light_id='nga:114-132' AND published_from=110 AND published_to=133"
+                ),
+                1,
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM additional_optics ANTI JOIN components USING(light_id)"
+                ),
+                0,
+            )
+            self.assertEqual(
+                n(
+                    "SELECT count(*) FROM additional_footprints ANTI JOIN additional_optics USING(light_id)"
+                ),
+                0,
+            )
+
+    def test_projection_stations(self):
+        import geopandas as gpd
+
+        points = gpd.read_file(DEST / "stations.fgb", read_geometry=False)
+        expected = pd.read_parquet(DEST / "global/stations.parquet")
+        expected = expected[expected.count_default & expected.has_coordinates]
+        self.assertSetEqual(set(points.station_id), set(expected.station_id))
+        self.assertTrue(points.station_id.is_unique)
+
     def test_photo_links(self):
         check_vision(DEST)
         review = pd.read_csv("research/validation/photo_review.csv")

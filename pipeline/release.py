@@ -11,12 +11,24 @@ from .sources import write, sha, OUT
 
 DEST = OUT / "release"
 LAYERS = {
+    "additional": "additional",
     "world": "world",
     "potential": "potential",
     "hydro": "hydro",
     "separate/odbl/views": "odbl",
 }
 TABLES = {
+    "components": "global/components",
+    "additional_optics": "additional/optics",
+    "additional_sectors": "additional/sectors",
+    "additional_photometry": "additional/photometry",
+    "additional_footprints": "additional/footprints",
+    "identity_conflicts": "global/identity_conflicts",
+    "code_conflicts": "global/code_conflicts",
+    "registers": "global/registers",
+    "fabric": "fabric/public",
+    "design_claims": "global/design_claims",
+    "relief": "relief/lookup",
     "vintage": "global/vintage",
     "event_claims": "global/event_claims",
     "spanish_1847": "transcripts/es1847",
@@ -41,6 +53,15 @@ TABLES = {
     "service_claims": "global/service_claims",
 }
 KEYS = {
+    "components": "record_id",
+    "additional_optics": "light_id",
+    "additional_sectors": "light_id,ordinal",
+    "additional_photometry": "light_id,colour",
+    "additional_footprints": "fid_opt",
+    "identity_conflicts": "source,source_id",
+    "code_conflicts": "station_wd",
+    "relief": "station_id",
+    "registers": "source,source_id",
     "vintage": "light_id",
     "event_claims": "event_id",
     "stations": "station_id",
@@ -59,6 +80,16 @@ KEYS = {
     "footprints": "fid_opt",
 }
 EXTRA = [
+    "global/projection.json",
+    "global/measured.json",
+    "global/registers.json",
+    "relief/thresholds.bin",
+    "relief/dem_manifest.json",
+    "relief/report.json",
+    "hybrid/fine_audit.json",
+    "hybrid/detail_coverage.json",
+    "hybrid/joint_calibration.json",
+    "hybrid/retrieval_audit.json",
     "transcripts/iberia_sources.json",
     "global/laboratory.json",
     "global/ontology.json",
@@ -71,6 +102,38 @@ EXTRA = [
     "world/dem_manifest.json",
 ]
 SIDE = {
+    "profiles": ["profiles/outlines.parquet", "profiles/report.json"],
+    "experimental": ["hybrid/detail_hypotheses.parquet"],
+    "monthly_review": [
+        "research_only/monthly_review/" + n
+        for n in (
+            "independent.parquet",
+            "predictions.parquet",
+            "checks.parquet",
+            "metrics.json",
+        )
+    ],
+    "irish": [
+        "research_only/irish/" + n
+        for n in (
+            "references.parquet",
+            "proximity.parquet",
+            "sensitivity.parquet",
+            "report.json",
+        )
+    ],
+    "england": [
+        "research_only/england/" + n
+        for n in ("scenarios.parquet", "breaks.parquet", "report.json")
+    ],
+    "spreads": [
+        "research_only/spreads/" + n
+        for n in ("lines.parquet", "pairs.parquet", "validation.parquet", "report.json")
+    ],
+    "passages": [
+        "research_only/passages/" + n
+        for n in ("passages.parquet", "review.parquet", "report.json")
+    ],
     "vintages": [
         "vintages/" + n
         for n in (
@@ -123,6 +186,7 @@ SIDE = {
     ],
     "odbl": [
         "odbl/license.json",
+        "odbl/admission.json",
         "odbl/sector_agreement.json",
         "odbl/sector_agreement.parquet",
         "odbl/tower_links.parquet",
@@ -157,7 +221,11 @@ SIDE = {
         "research_only/national_crosswalk.parquet",
         "research_only/census_crosswalk.parquet",
     ],
-    "research": ["research_only/hotham/diagnostics.json", "designs/eligibility.json"],
+    "research": [
+        "research_only/admission.json",
+        "research_only/hotham/diagnostics.json",
+        "designs/eligibility.json",
+    ],
 }
 
 
@@ -173,7 +241,18 @@ def copy(root, src, dst=None):
 
 def catalogue(root):
     stations = gpd.read_parquet(root / "global/stations.parquet")
-    t = stations[["station_id", "name", "country", "lat", "lon"]].copy()
+    t = stations[
+        [
+            "station_id",
+            "name",
+            "country",
+            "lat",
+            "lon",
+            "count_id",
+            "count_default",
+            "code_conflict",
+        ]
+    ].copy()
     t[["lat", "lon"]] = t[["lat", "lon"]].round(6)
     t = t.sort_values(["name", "station_id"])
     index = dict(
@@ -185,8 +264,8 @@ def catalogue(root):
     ).encode()
     (root / "search.json").write_bytes(data)
     (root / "search.json.gz").write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
-    geo = stations[stations.has_coordinates][
-        ["station_id", "name", "country", "cohort", "geometry"]
+    geo = stations[stations.has_coordinates & stations.count_default][
+        ["station_id", "name", "country", "cohort", "code_conflict", "geometry"]
     ]
     if not geo.is_valid.all() or geo.geometry.isna().any():
         raise ValueError("Check station geometries")
@@ -239,6 +318,12 @@ def database(root):
         if name in KEYS:
             c.execute(f"CREATE UNIQUE INDEX key_{name} ON {name}({KEYS[name]})")
     for table, col in [
+        ("stations", "count_id"),
+        ("components", "parent_light_id"),
+        ("components", "station_id"),
+        ("fabric", "station_id"),
+        ("design_claims", "station_id"),
+        ("registers", "candidate_station_id"),
         ("membership", "station_id"),
         ("lights", "record_id"),
         ("lights", "entity_id"),
@@ -249,6 +334,13 @@ def database(root):
         ("event_claims", "station_id"),
     ]:
         c.execute(f"CREATE INDEX lookup_{table}_{col} ON {table}({col})")
+    c.execute(
+        "CREATE VIEW counted_stations AS SELECT * FROM stations WHERE count_default"
+    )
+    c.execute("""CREATE VIEW station_signals AS
+         SELECT c.*,s.signature,s.timing,s.audio,s.kind AS compiled_kind
+         FROM components c LEFT JOIN signal_programs s USING(record_id)
+         WHERE c.stratum='catalog'""")
     c.execute("""CREATE VIEW station_lights AS
          SELECT m.station_id,l.*,o.status AS optical_status,o.shard,s.signature,s.timing,s.audio, v.status_evidence,v.optical_mismatch,v.suppress_current_display,v.present_day_claim_allowed
          FROM lights l JOIN membership m USING(entity_id) JOIN optics o USING(light_id)
@@ -260,6 +352,62 @@ def database(root):
         SELECT * FROM station_lights WHERE NOT suppress_current_display AND
         status_evidence IN ('listed_active','uscg_snapshot')""")
     for sql, want in [
+        (
+            "SELECT count(*) FROM components ANTI JOIN lights l ON components.parent_light_id=l.light_id WHERE stratum='catalog'",
+            0,
+        ),
+        ("SELECT count(*) FROM station_signals WHERE is_primary", counts["lights"]),
+        (
+            "SELECT count(*) FROM additional_optics ANTI JOIN components USING(record_id,light_id)",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM additional_footprints ANTI JOIN additional_optics USING(light_id)",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM counted_stations",
+            counts["stations"] - counts["code_conflicts"],
+        ),
+        (
+            "SELECT count(*) FROM stations ANTI JOIN counted_stations d ON stations.count_id=d.station_id",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM vintage WHERE perm_identity_confirmed AND (identity_disputed OR type_incompatible)",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM catalog_light_candidates c JOIN vintage v USING(light_id) WHERE v.identity_disputed OR v.type_incompatible OR v.code_conflict",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM footprints JOIN optics USING(light_id) WHERE status='terrain_only_direction_unknown' AND kind!='shadow'",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM stations WHERE year_tower_built IS NOT NULL AND date_license IS NULL",
+            0,
+        ),
+        ("SELECT count(*) FROM entities WHERE year_tower_built IS NOT NULL", 0),
+        (
+            "SELECT count(*) FROM registers WHERE identity_disputed AND candidate_station_id IS NOT NULL",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM registers WHERE source='fr_merimee' AND reported_year_tower_built IS NOT NULL",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM registers r LEFT JOIN stations s ON r.candidate_station_id=s.station_id WHERE r.candidate_station_id IS NOT NULL AND s.station_id IS NULL",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM design_claims ANTI JOIN membership USING(station_id,entity_id)",
+            0,
+        ),
+        ("SELECT count(*) FROM fabric ANTI JOIN stations USING(station_id)", 0),
+        ("SELECT count(*) FROM relief ANTI JOIN stations USING(station_id)", 0),
         ("SELECT count(*) FROM vintage WHERE present_day_claim_allowed", 0),
         (
             "SELECT count(*) FROM vintage WHERE status_evidence='possible_extinction' AND NOT suppress_current_display",
@@ -336,6 +484,129 @@ def check_vision(root):
             raise ValueError("KNN cosine")
 
 
+def check_relief(root):
+    """Check random-access byte ranges, not only the container checksum."""
+    import hashlib
+
+    folder = root / "relief"
+    info = json.loads((folder / "report.json").read_bytes())
+    if any(sha(folder / k) != v for k, v in info["sha256"].items()):
+        raise ValueError("Stale terrain snapshot")
+    known = set()
+    for label in ("world", "potential"):
+        d = pd.read_parquet(root / label / "optics.parquet")
+        known.update(d.loc[d.samples.notna(), "station_id"])
+    st = pd.read_parquet(
+        root / "global/stations.parquet", columns=["station_id", "has_coordinates"]
+    )
+    expected = set(st.loc[st.has_coordinates, "station_id"]) - known
+    index = pd.read_parquet(folder / "lookup.parquet")
+    if set(index.station_id) != expected or len(index) != len(expected):
+        raise ValueError("Incomplete residual terrain partition")
+    if index.status.eq("unavailable").ne(index.offset.isna()).any():
+        raise ValueError("Incorrect range validity")
+    with (folder / "thresholds.bin").open("rb") as stream:
+        for item in index[index.offset.notna()].sort_values("offset").itertuples():
+            if stream.tell() != item.offset or item.size <= 0:
+                raise ValueError("Non-adjacent terrain range")
+            blob = stream.read(item.size)
+            if (
+                len(blob) != item.size
+                or hashlib.sha256(blob).hexdigest() != item.sha256
+            ):
+                raise ValueError("Relief range checksum")
+            if pd.notna(item.focal_index):
+                if (
+                    item.status != "reported_focal_geometry"
+                    or item.levels[item.focal_index - 1] != item.focal_m
+                ):
+                    raise ValueError("Unsubstantiated focal height")
+            elif item.status != "height_scenarios_only":
+                raise ValueError("Invalid scenario class")
+        if stream.read(1):
+            raise ValueError("Trailing terrain bytes")
+
+
+def check_extensions(root):
+    check_relief(root)
+    side = root / "separate"
+
+    def receipt(name):
+        return json.loads((side / name / "report.json").read_bytes())
+
+    def data(name):
+        return pd.read_parquet(side / (name + ".parquet"))
+
+    for name in ("england", "irish"):
+        report = receipt(name)
+        for src, expected in report["inputs"].items():
+            if sha(Path(src)) != expected:
+                raise ValueError("Stale " + name)
+        for key, expected in report["outputs"].items():
+            if sha(side / name / (key if "." in key else key + ".parquet")) != expected:
+                raise ValueError(name + " checksum")
+    a = data("irish/references")
+    b = data("irish/sensitivity")
+    c = data("irish/proximity")
+    stations = set(
+        pd.read_parquet(
+            root / "global/stations.parquet", columns=["station_id"]
+        ).station_id
+    )
+    if (
+        a.causal_eligible.any()
+        or a.position_observed.any()
+        or b.historical_exposure.notna().any()
+        or not set(c.station_id) <= stations
+        or not set(c.reference_id) <= set(a.reference_id)
+        or not set(b.reference_id) <= set(c.reference_id)
+    ):
+        raise ValueError("Ineligible place-based evidence")
+    if (
+        receipt("england")["calibrated"]
+        or data("england/breaks").historical_or_structural_risk.any()
+    ):
+        raise ValueError("Unsupported risk inference")
+    for key, expected in receipt("spreads")["sha256"].items():
+        if sha(side / "spreads" / key) != expected:
+            raise ValueError("Folio checksum")
+    if (
+        data("spreads/pairs").causal_eligible.any()
+        or data("passages/passages").causal_eligible.any()
+        or data("passages/review").causal_eligible.any()
+        or sha(side / "passages/review.parquet") != receipt("passages")["review_sha256"]
+    ):
+        raise ValueError("Unverified OCR panel")
+    if sha(side / "passages/passages.parquet") != receipt("passages")["sha256"]:
+        raise ValueError("Passage checksum")
+    outlines = data("profiles/outlines")
+    report = receipt("profiles")
+    if (
+        report["sha256"] != sha(side / "profiles/outlines.parquet")
+        or report["admitted"] != len(outlines)
+        or not outlines.review.eq("complete").all()
+        or not outlines.status.eq("screened").all()
+        or outlines.physical_width_known.any()
+        or outlines.orthographic.any()
+        or not outlines.height_anchor_mm.gt(0).all()
+    ):
+        raise ValueError("Unreviewed or mislabelled silhouette")
+    for contour in outlines.xy_height_units:
+        a = np.stack(contour)
+        if (
+            a.shape[1] != 2
+            or not np.isfinite(a).all()
+            or a[:, 1].min() != 0
+            or a[:, 1].max() != 1
+        ):
+            raise ValueError("Invalid outline scale")
+    heroes = pd.read_parquet(root / "hybrid/hero_candidates.parquet")
+    if len(
+        heroes.merge(outlines, on=["sha1", "station_id", "qid"], validate="1:1")
+    ) != len(outlines):
+        raise ValueError("Outdated source photo")
+
+
 def inventory(root):
     meta = {}
     for path in sorted(root.rglob("*")):
@@ -358,8 +629,18 @@ def inventory(root):
 
 
 def pack(root):
+    from .projection import build as reconcile, ROOT as reviewed
+
+    reconcile()
+    sources = set(json.loads((reviewed / "projection.json").read_bytes())["hashes"]) | {
+        "registers.json",
+        "projection.json",
+    }
     for src in [n + ".parquet" for n in TABLES.values()] + EXTRA:
-        copy(root, src)
+        if Path(src).parent == Path("global") and Path(src).name in sources:
+            copy(root, "reviewed/" + src, src)
+        else:
+            copy(root, src)
     for group, paths in SIDE.items():
         for path in paths:
             copy(root, path, "separate/" + group + "/" + Path(path).name)
@@ -507,10 +788,19 @@ The separate/odbl directory is © OpenStreetMap contributors, ODbL 1.0.
 https://www.openstreetmap.org/copyright
 potential/ is unrestricted terrain line-of-sight at a reported focal height with no sector evidence.
 No optical layer attests current operation or historical exposure.
+Use counted_stations for aggregate station counts. Do not add potential or additional candidates to them.
+The additional overlay mixes secondary signals and unconfirmed fixed towers. Filter by stratum.
+Conflicts are unresolved. count_id is a counting convention only. Do not join facts by count_id.
 hydro/ uses SHOM Balisage June 2026 (Licence Ouverte 2.0) and Väylävirasto December 2026 (CC BY 4.0).
 Derived data. Individual attributions, terms and links in optics.parquet and separate/vintages.
 Terrain is Copernicus DEM GLO-30. Retain the attribution in each vector NOTICE.txt.
 Vintage checks reference the national sources in global/vintage.parquet.
+relief/ is a conditional terrain model, never evidence of emission or operational status.
+National records are source observations, including buoys. Preserve per-record licences and URLs.
+Photographic profiles are adaptations of Commons images. Attribution, changes and original licence
+must follow each derivative. They are projected contours with unverified dimensions.
+Separate England products derive from Environment Agency NCERM 2024 and 2022 DTM. No property risk use.
+Irish positions are uncertain coastal place estimates. Do not present as measured loss sites.
 All multimedia credits must be preserved. Treat Commons attribution strings as untrusted text.
 Events are claims. Verify each transcription and licence before further use.
 Do not merge separate/ into the independent catalog or ship its contents without a rights review.
@@ -519,6 +809,7 @@ Do not merge separate/ into the independent catalog or ship its contents without
     print(points, flush=True)
     counts = database(root)
     check_vision(root)
+    check_extensions(root)
     env = {**os.environ, "NODE_PATH": str(Path("_local/wasm/node_modules").resolve())}
     wasm = subprocess.run(
         ["node", "pipeline/check_wasm.cjs", str(root)],
@@ -533,7 +824,7 @@ Do not merge separate/ into the independent catalog or ship its contents without
     write(
         root / "manifest.json",
         dict(
-            schema_version="0.3.0",
+            schema_version="0.4.0",
             release_ready=False,
             points=points,
             table_rows=counts,
