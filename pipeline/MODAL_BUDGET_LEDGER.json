@@ -9,9 +9,9 @@
     "ocr": 16000000,
     "coast": 2000000
   },
-  "settled": 10777197,
+  "settled": 11022623,
   "pending": 0,
-  "available": 24222803,
+  "available": 23977377,
   "jobs": [
     {
       "job": "enc-01",
@@ -28,7 +28,7 @@
       "finished": "2026-12-15T01:22:29.491312+00:00",
       "elapsed": 163.53,
       "observed_usd": "0.02426906",
-      "observed_at": "2026-12-15T04:28:47.863145+00:00",
+      "observed_at": "2026-12-15T05:00:33.306315+00:00",
       "evidence": [
         {
           "object_id": "ap-12cCH6Pf2xxHPcOvCYkkJY",
@@ -54,7 +54,7 @@
       "finished": "2026-12-15T01:28:02.266904+00:00",
       "elapsed": 140.24,
       "observed_usd": "0.08884666",
-      "observed_at": "2026-12-15T04:28:47.863179+00:00",
+      "observed_at": "2026-12-15T05:00:33.306335+00:00",
       "evidence": [
         {
           "object_id": "ap-QTaWmKQd0zGyrtzmeZwl1S",
@@ -80,7 +80,7 @@
       "finished": "2026-12-15T01:31:02.771630+00:00",
       "elapsed": 159.25,
       "observed_usd": "0.09249173",
-      "observed_at": "2026-12-15T04:28:47.863186+00:00",
+      "observed_at": "2026-12-15T05:00:33.306342+00:00",
       "evidence": [
         {
           "object_id": "ap-NC8YPIKgiEiedb7JLBUdMV",
@@ -106,7 +106,7 @@
       "finished": "2026-12-15T01:30:29.753855+00:00",
       "elapsed": 49.63,
       "observed_usd": "0.00215984",
-      "observed_at": "2026-12-15T04:28:47.863192+00:00",
+      "observed_at": "2026-12-15T05:00:33.306348+00:00",
       "evidence": [
         {
           "object_id": "ap-l5qD2ra8fQGihMoJTHUgab",
@@ -132,7 +132,7 @@
       "finished": "2026-12-15T01:31:32.241419+00:00",
       "elapsed": 42.08,
       "observed_usd": "0.00572863",
-      "observed_at": "2026-12-15T04:28:47.863197+00:00",
+      "observed_at": "2026-12-15T05:00:33.306352+00:00",
       "evidence": [
         {
           "object_id": "ap-E4dMx3FpSwwAqZWjaFFOpo",
@@ -158,7 +158,7 @@
       "finished": "2026-12-15T01:56:48.765504+00:00",
       "elapsed": 1533.38,
       "observed_usd": "0.89229755",
-      "observed_at": "2026-12-15T04:28:47.863202+00:00",
+      "observed_at": "2026-12-15T05:00:33.306358+00:00",
       "evidence": [
         {
           "object_id": "ap-3vrUK6uHOw3cT7i1HsFRJ1",
@@ -184,7 +184,7 @@
       "finished": "2026-12-15T01:38:02.820972+00:00",
       "elapsed": 42.06,
       "observed_usd": "0.00855876",
-      "observed_at": "2026-12-15T04:28:47.863207+00:00",
+      "observed_at": "2026-12-15T05:00:33.306362+00:00",
       "evidence": [
         {
           "object_id": "ap-GF9IhPe3NqtmAgRCE1Cqvt",
@@ -210,7 +210,7 @@
       "finished": "2026-12-15T02:17:47.817581+00:00",
       "elapsed": 2363.09,
       "observed_usd": "0.57758811",
-      "observed_at": "2026-12-15T04:28:47.863212+00:00",
+      "observed_at": "2026-12-15T05:00:33.306367+00:00",
       "evidence": [
         {
           "object_id": "ap-bvtQFc8O9yjw8jGhTihP18",
@@ -243,7 +243,7 @@
       "finished": "2026-12-15T01:41:02.971083+00:00",
       "elapsed": 124.78,
       "observed_usd": "0.02915723",
-      "observed_at": "2026-12-15T04:28:47.863217+00:00",
+      "observed_at": "2026-12-15T05:00:33.306372+00:00",
       "evidence": [
         {
           "object_id": "ap-ANdqMfbq21YPr4WX6Oya7L",
@@ -269,7 +269,7 @@
       "finished": "2026-12-15T01:42:02.403925+00:00",
       "elapsed": 135.09,
       "observed_usd": "0.07829698",
-      "observed_at": "2026-12-15T04:28:47.863221+00:00",
+      "observed_at": "2026-12-15T05:00:33.306376+00:00",
       "evidence": [
         {
           "object_id": "ap-KIE4wxE8dDqLPtu5lditJ7",
@@ -295,7 +295,7 @@
       "finished": "2026-12-15T01:48:27.697713+00:00",
       "elapsed": 371.11,
       "observed_usd": "0.21550506",
-      "observed_at": "2026-12-15T04:28:47.863225+00:00",
+      "observed_at": "2026-12-15T05:00:33.306381+00:00",
       "evidence": [
         {
           "object_id": "ap-LhMXvwY6SZYw5zouUI0vb6",
@@ -321,7 +321,7 @@
       "finished": "2026-12-15T01:45:45.073473+00:00",
       "elapsed": 176.65,
       "observed_usd": "0.11386117",
-      "observed_at": "2026-12-15T04:28:47.863230+00:00",
+      "observed_at": "2026-12-15T05:00:33.306386+00:00",
       "evidence": [
         {
           "object_id": "ap-T0m8yAJwPdiTpniTSWS6Pi",
@@ -347,7 +347,7 @@
       "finished": "2026-12-15T01:51:28.305158+00:00",
       "elapsed": 162.61,
       "observed_usd": "0.09512681",
-      "observed_at": "2026-12-15T04:28:47.863235+00:00",
+      "observed_at": "2026-12-15T05:00:33.306392+00:00",
       "evidence": [
         {
           "object_id": "ap-5uMqImsi1cxf9MPII1qQUW",
@@ -373,7 +373,7 @@
       "finished": "2026-12-15T02:23:04.390839+00:00",
       "elapsed": 1746.88,
       "observed_usd": "1.01368054",
-      "observed_at": "2026-12-15T04:28:47.863240+00:00",
+      "observed_at": "2026-12-15T05:00:33.306397+00:00",
       "evidence": [
         {
           "object_id": "ap-43WTFubmFMpiWVdqwb7yQO",
@@ -406,7 +406,7 @@
       "finished": "2026-12-15T02:02:05.879957+00:00",
       "elapsed": 182.53,
       "observed_usd": "0.11283419",
-      "observed_at": "2026-12-15T04:28:47.863244+00:00",
+      "observed_at": "2026-12-15T05:00:33.306402+00:00",
       "evidence": [
         {
           "object_id": "ap-QZGiiJtdaSHURcECWwU5HF",
@@ -439,7 +439,7 @@
       "finished": "2026-12-15T02:06:14.391954+00:00",
       "elapsed": 135.96,
       "observed_usd": "0.03103570",
-      "observed_at": "2026-12-15T04:28:47.863249+00:00",
+      "observed_at": "2026-12-15T05:00:33.306407+00:00",
       "evidence": [
         {
           "object_id": "ap-hSzvowgxUe1oDmNnaxX9Gv",
@@ -465,7 +465,7 @@
       "finished": "2026-12-15T02:09:19.456806+00:00",
       "elapsed": 287.51,
       "observed_usd": "0.16872362",
-      "observed_at": "2026-12-15T04:28:47.863253+00:00",
+      "observed_at": "2026-12-15T05:00:33.306411+00:00",
       "evidence": [
         {
           "object_id": "ap-eR8yVHAAeC8XjdCUE9BfpS",
@@ -491,7 +491,7 @@
       "finished": "2026-12-15T02:09:00.973707+00:00",
       "elapsed": 146.54,
       "observed_usd": "0.08796354",
-      "observed_at": "2026-12-15T04:28:47.863258+00:00",
+      "observed_at": "2026-12-15T05:00:33.306416+00:00",
       "evidence": [
         {
           "object_id": "ap-ExNGOb55JB3Ofan8zIZR6F",
@@ -517,7 +517,7 @@
       "finished": "2026-12-15T02:13:53.038110+00:00",
       "elapsed": 258.56,
       "observed_usd": "0.15060149",
-      "observed_at": "2026-12-15T04:28:47.863262+00:00",
+      "observed_at": "2026-12-15T05:00:33.306420+00:00",
       "evidence": [
         {
           "object_id": "ap-5EdIIWfeBIIbMbeht4eOQ5",
@@ -543,7 +543,7 @@
       "finished": "2026-12-15T02:14:26.829425+00:00",
       "elapsed": 168.93,
       "observed_usd": "0.09880077",
-      "observed_at": "2026-12-15T04:28:47.863267+00:00",
+      "observed_at": "2026-12-15T05:00:33.306426+00:00",
       "evidence": [
         {
           "object_id": "ap-jdWdycbwoDYQSnVuhHCSAx",
@@ -569,7 +569,7 @@
       "finished": "2026-12-15T02:19:17.359208+00:00",
       "elapsed": 141.09,
       "observed_usd": "0.00116798",
-      "observed_at": "2026-12-15T04:28:47.863272+00:00",
+      "observed_at": "2026-12-15T05:00:33.306432+00:00",
       "evidence": [
         {
           "object_id": "ap-wLLyYbObsTCY0J5TDvTKcA",
@@ -595,7 +595,7 @@
       "finished": "2026-12-15T02:21:55.042684+00:00",
       "elapsed": 282.38,
       "observed_usd": "0.15968774",
-      "observed_at": "2026-12-15T04:28:47.863277+00:00",
+      "observed_at": "2026-12-15T05:00:33.306438+00:00",
       "evidence": [
         {
           "object_id": "ap-XcBBZQNR4V5Z2bwrjzJklO",
@@ -621,7 +621,7 @@
       "finished": "2026-12-15T02:23:07.356696+00:00",
       "elapsed": 159.95,
       "observed_usd": "0.08732715",
-      "observed_at": "2026-12-15T04:28:47.863281+00:00",
+      "observed_at": "2026-12-15T05:00:33.306443+00:00",
       "evidence": [
         {
           "object_id": "ap-uBuhXvePLihPm2oPONyG2E",
@@ -647,7 +647,7 @@
       "finished": "2026-12-15T02:39:24.058993+00:00",
       "elapsed": 877.62,
       "observed_usd": "0.50345162",
-      "observed_at": "2026-12-15T04:28:47.863286+00:00",
+      "observed_at": "2026-12-15T05:00:33.306449+00:00",
       "evidence": [
         {
           "object_id": "ap-g5gQ4oUWwxnbHqc6AKyhER",
@@ -673,7 +673,7 @@
       "finished": "2026-12-15T02:39:16.131839+00:00",
       "elapsed": 864.96,
       "observed_usd": "0.49722749",
-      "observed_at": "2026-12-15T04:28:47.863290+00:00",
+      "observed_at": "2026-12-15T05:00:33.306454+00:00",
       "evidence": [
         {
           "object_id": "ap-aMmALhfZWAabUzJX0UIdcr",
@@ -699,7 +699,7 @@
       "finished": "2026-12-15T02:27:18.773153+00:00",
       "elapsed": 118.03,
       "observed_usd": "0.02753843",
-      "observed_at": "2026-12-15T04:28:47.863295+00:00",
+      "observed_at": "2026-12-15T05:00:33.306459+00:00",
       "evidence": [
         {
           "object_id": "ap-dxL0go2zifDfUnEAtOhrve",
@@ -725,7 +725,7 @@
       "finished": "2026-12-15T02:26:57.997003+00:00",
       "elapsed": 45.55,
       "observed_usd": "0.00952382",
-      "observed_at": "2026-12-15T04:28:47.863299+00:00",
+      "observed_at": "2026-12-15T05:00:33.306463+00:00",
       "evidence": [
         {
           "object_id": "ap-232ftAiZ0SbIrSyfXPBMR5",
@@ -751,7 +751,7 @@
       "finished": "2026-12-15T02:40:37.883013+00:00",
       "elapsed": 794.31,
       "observed_usd": "0.19232113",
-      "observed_at": "2026-12-15T04:28:47.863304+00:00",
+      "observed_at": "2026-12-15T05:00:33.306468+00:00",
       "evidence": [
         {
           "object_id": "ap-W1P3CSgYCMModDPoZNDWvT",
@@ -777,7 +777,7 @@
       "finished": "2026-12-15T02:31:43.830797+00:00",
       "elapsed": 226.84,
       "observed_usd": "0.13127860",
-      "observed_at": "2026-12-15T04:28:47.863308+00:00",
+      "observed_at": "2026-12-15T05:00:33.306472+00:00",
       "evidence": [
         {
           "object_id": "ap-xOWYvcQ4XwvX3vn1X8Dv60",
@@ -803,7 +803,7 @@
       "finished": "2026-12-15T02:58:57.081398+00:00",
       "elapsed": 1372.86,
       "observed_usd": "0.80019122",
-      "observed_at": "2026-12-15T04:28:47.863313+00:00",
+      "observed_at": "2026-12-15T05:00:33.306476+00:00",
       "evidence": [
         {
           "object_id": "ap-VfnsNy3SgFkvgrFPOAlCkl",
@@ -829,7 +829,7 @@
       "finished": "2026-12-15T02:41:04.050072+00:00",
       "elapsed": 173.59,
       "observed_usd": "0.10132878",
-      "observed_at": "2026-12-15T04:28:47.863317+00:00",
+      "observed_at": "2026-12-15T05:00:33.306481+00:00",
       "evidence": [
         {
           "object_id": "ap-4RnTjHhsz75jmGHy0cegRt",
@@ -855,7 +855,7 @@
       "finished": "2026-12-15T02:50:14.021964+00:00",
       "elapsed": 434.95,
       "observed_usd": "0.25885726",
-      "observed_at": "2026-12-15T04:28:47.863322+00:00",
+      "observed_at": "2026-12-15T05:00:33.306485+00:00",
       "evidence": [
         {
           "object_id": "ap-p1V6hxTRmqwuwU1OCHnZvA",
@@ -881,7 +881,7 @@
       "finished": "2026-12-15T02:46:37.268649+00:00",
       "elapsed": 194.72,
       "observed_usd": "0.11392048",
-      "observed_at": "2026-12-15T04:28:47.863326+00:00",
+      "observed_at": "2026-12-15T05:00:33.306490+00:00",
       "evidence": [
         {
           "object_id": "ap-1SFNIAeW8a2Gde6bMXihuS",
@@ -907,7 +907,7 @@
       "finished": "2026-12-15T02:51:04.361049+00:00",
       "elapsed": 248.99,
       "observed_usd": "0.14690653",
-      "observed_at": "2026-12-15T04:28:47.863331+00:00",
+      "observed_at": "2026-12-15T05:00:33.306494+00:00",
       "evidence": [
         {
           "object_id": "ap-LJgcNQnU4Gar7QA5PW9kji",
@@ -933,7 +933,7 @@
       "finished": "2026-12-15T02:54:45.886246+00:00",
       "elapsed": 52.05,
       "observed_usd": "0.01144954",
-      "observed_at": "2026-12-15T04:28:47.863335+00:00",
+      "observed_at": "2026-12-15T05:00:33.306499+00:00",
       "evidence": [
         {
           "object_id": "ap-UI57xfk7gDVyLca7aOV2zr",
@@ -959,7 +959,7 @@
       "finished": "2026-12-15T03:05:13.761772+00:00",
       "elapsed": 610.68,
       "observed_usd": "0.14383602",
-      "observed_at": "2026-12-15T04:28:47.863340+00:00",
+      "observed_at": "2026-12-15T05:00:33.306503+00:00",
       "evidence": [
         {
           "object_id": "ap-tpoLgd0UhHswBXZqeoLYG1",
@@ -992,7 +992,7 @@
       "finished": "2026-12-15T03:02:05.078385+00:00",
       "elapsed": 123.52,
       "observed_usd": "0.02857168",
-      "observed_at": "2026-12-15T04:28:47.863344+00:00",
+      "observed_at": "2026-12-15T05:00:33.306508+00:00",
       "evidence": [
         {
           "object_id": "ap-12VRLjTqd8PP2reHG8g0Yg",
@@ -1018,7 +1018,7 @@
       "finished": "2026-12-15T03:08:35.739460+00:00",
       "elapsed": 343.51,
       "observed_usd": "0.20012377",
-      "observed_at": "2026-12-15T04:28:47.863349+00:00",
+      "observed_at": "2026-12-15T05:00:33.306512+00:00",
       "evidence": [
         {
           "object_id": "ap-o4RA2s8LjBLfMZ2q0QLRs0",
@@ -1044,7 +1044,7 @@
       "finished": "2026-12-15T03:10:35.151579+00:00",
       "elapsed": 29.53,
       "observed_usd": "0.00332046",
-      "observed_at": "2026-12-15T04:28:47.863353+00:00",
+      "observed_at": "2026-12-15T05:00:33.306517+00:00",
       "evidence": [
         {
           "object_id": "ap-dUDEX9pA0Vx2I2K2zC26I7",
@@ -1070,7 +1070,7 @@
       "finished": "2026-12-15T03:11:51.949256+00:00",
       "elapsed": 62.66,
       "observed_usd": "0.01372813",
-      "observed_at": "2026-12-15T04:28:47.863358+00:00",
+      "observed_at": "2026-12-15T05:00:33.306522+00:00",
       "evidence": [
         {
           "object_id": "ap-zJs0IGXaf4CneG0Gww3kpK",
@@ -1096,7 +1096,7 @@
       "finished": "2026-12-15T03:16:41.840027+00:00",
       "elapsed": 207.38,
       "observed_usd": "0.12043531",
-      "observed_at": "2026-12-15T04:28:47.863362+00:00",
+      "observed_at": "2026-12-15T05:00:33.306528+00:00",
       "evidence": [
         {
           "object_id": "ap-FM7rH6lOgefWWl7Xn58OJc",
@@ -1122,7 +1122,7 @@
       "finished": "2026-12-15T03:21:30.487281+00:00",
       "elapsed": 304.88,
       "observed_usd": "0.17793996",
-      "observed_at": "2026-12-15T04:28:47.863367+00:00",
+      "observed_at": "2026-12-15T05:00:33.306534+00:00",
       "evidence": [
         {
           "object_id": "ap-hYecCKGU6SQGJqJVrmywST",
@@ -1148,7 +1148,7 @@
       "finished": "2026-12-15T03:22:22.352754+00:00",
       "elapsed": 267.93,
       "observed_usd": "0.15194061",
-      "observed_at": "2026-12-15T04:28:47.863371+00:00",
+      "observed_at": "2026-12-15T05:00:33.306539+00:00",
       "evidence": [
         {
           "object_id": "ap-4O5KTufmgoado9TAdFZan6",
@@ -1174,7 +1174,7 @@
       "finished": "2026-12-15T03:25:43.240368+00:00",
       "elapsed": 282.01,
       "observed_usd": "0.16396969",
-      "observed_at": "2026-12-15T04:28:47.863376+00:00",
+      "observed_at": "2026-12-15T05:00:33.306545+00:00",
       "evidence": [
         {
           "object_id": "ap-aLzLHc2y9jLhvL70uv19Zb",
@@ -1200,7 +1200,7 @@
       "finished": "2026-12-15T03:27:39.253485+00:00",
       "elapsed": 120.7,
       "observed_usd": "0.02797051",
-      "observed_at": "2026-12-15T04:28:47.863380+00:00",
+      "observed_at": "2026-12-15T05:00:33.306551+00:00",
       "evidence": [
         {
           "object_id": "ap-b3b9NqXn9B7PziFU7Tjnoh",
@@ -1226,7 +1226,7 @@
       "finished": "2026-12-15T03:44:45.906595+00:00",
       "elapsed": 1063.3,
       "observed_usd": "0.61695311",
-      "observed_at": "2026-12-15T04:28:47.863385+00:00",
+      "observed_at": "2026-12-15T05:00:33.306555+00:00",
       "evidence": [
         {
           "object_id": "ap-t7pyjORCkhbideU82IMYjC",
@@ -1252,7 +1252,7 @@
       "finished": "2026-12-15T03:28:37.657116+00:00",
       "elapsed": 46.73,
       "observed_usd": "0.01000376",
-      "observed_at": "2026-12-15T04:28:47.863390+00:00",
+      "observed_at": "2026-12-15T05:00:33.306560+00:00",
       "evidence": [
         {
           "object_id": "ap-QrXfPSYLakGcOX3QAqSPht",
@@ -1278,7 +1278,7 @@
       "finished": "2026-12-15T03:50:56.107862+00:00",
       "elapsed": 1313.2,
       "observed_usd": "0.32090263",
-      "observed_at": "2026-12-15T04:28:47.863394+00:00",
+      "observed_at": "2026-12-15T05:00:33.306566+00:00",
       "evidence": [
         {
           "object_id": "ap-FofwmlPPcJ2O7YaLuWIC5f",
@@ -1304,7 +1304,7 @@
       "finished": "2026-12-15T03:34:16.242823+00:00",
       "elapsed": 306.38,
       "observed_usd": "0.18308666",
-      "observed_at": "2026-12-15T04:28:47.863399+00:00",
+      "observed_at": "2026-12-15T05:00:33.306571+00:00",
       "evidence": [
         {
           "object_id": "ap-bn02r9q0CTR4j5rl8XZB76",
@@ -1330,7 +1330,7 @@
       "finished": "2026-12-15T03:32:39.653947+00:00",
       "elapsed": 46.89,
       "observed_usd": "0.01009165",
-      "observed_at": "2026-12-15T04:28:47.863403+00:00",
+      "observed_at": "2026-12-15T05:00:33.306575+00:00",
       "evidence": [
         {
           "object_id": "ap-HiwKTXC0h59FolStMJcAy3",
@@ -1356,7 +1356,7 @@
       "finished": "2026-12-15T03:48:03.168121+00:00",
       "elapsed": 883.07,
       "observed_usd": "0.20647379",
-      "observed_at": "2026-12-15T04:28:47.863408+00:00",
+      "observed_at": "2026-12-15T05:00:33.306580+00:00",
       "evidence": [
         {
           "object_id": "ap-aJb3FzEfWJ0Ukqidnsiwmy",
@@ -1382,7 +1382,7 @@
       "finished": "2026-12-15T03:44:22.293573+00:00",
       "elapsed": 152.49,
       "observed_usd": "0.09405097",
-      "observed_at": "2026-12-15T04:28:47.863412+00:00",
+      "observed_at": "2026-12-15T05:00:33.306585+00:00",
       "evidence": [
         {
           "object_id": "ap-hmFDJNGWc1SJk90INAO2sB",
@@ -1408,7 +1408,7 @@
       "finished": "2026-12-15T04:03:22.670379+00:00",
       "elapsed": 919.03,
       "observed_usd": "0.53232377",
-      "observed_at": "2026-12-15T04:28:47.863417+00:00",
+      "observed_at": "2026-12-15T05:00:33.306589+00:00",
       "evidence": [
         {
           "object_id": "ap-itbI03s0F1BtgqfGUvn7Re",
@@ -1441,7 +1441,7 @@
       "finished": "2026-12-15T03:52:06.314754+00:00",
       "elapsed": 176.71,
       "observed_usd": "0.10297993",
-      "observed_at": "2026-12-15T04:28:47.863421+00:00",
+      "observed_at": "2026-12-15T05:00:33.306594+00:00",
       "evidence": [
         {
           "object_id": "ap-QSAmyQxFUCj2UDXDVTCul5",
@@ -1467,7 +1467,7 @@
       "finished": "2026-12-15T04:00:43.501312+00:00",
       "elapsed": 422.71,
       "observed_usd": "0.25311451",
-      "observed_at": "2026-12-15T04:28:47.863426+00:00",
+      "observed_at": "2026-12-15T05:00:33.306599+00:00",
       "evidence": [
         {
           "object_id": "ap-rzapqRG7zkOGPEzteBVxaA",
@@ -1500,7 +1500,7 @@
       "finished": "2026-12-15T03:57:54.375564+00:00",
       "elapsed": 150.74,
       "observed_usd": "0.03521155",
-      "observed_at": "2026-12-15T04:28:47.863430+00:00",
+      "observed_at": "2026-12-15T05:00:33.306604+00:00",
       "evidence": [
         {
           "object_id": "ap-0UE8BcHGv4pfuwxhDyCOgo",
@@ -1526,7 +1526,7 @@
       "finished": "2026-12-15T04:02:49.766297+00:00",
       "elapsed": 262.68,
       "observed_usd": "0.15236170",
-      "observed_at": "2026-12-15T04:28:47.863435+00:00",
+      "observed_at": "2026-12-15T05:00:33.306608+00:00",
       "evidence": [
         {
           "object_id": "ap-QncbZ1HuVA8N9KCec69vJz",
@@ -1559,7 +1559,7 @@
       "finished": "2026-12-15T04:02:21.778943+00:00",
       "elapsed": 234.25,
       "observed_usd": "0.05315110",
-      "observed_at": "2026-12-15T04:28:47.863440+00:00",
+      "observed_at": "2026-12-15T05:00:33.306613+00:00",
       "evidence": [
         {
           "object_id": "ap-vUxe5kgKBoZPmV0raBSAhd",
@@ -1592,7 +1592,7 @@
       "finished": "2026-12-15T04:01:33.481575+00:00",
       "elapsed": 44.21,
       "observed_usd": "0.00903823",
-      "observed_at": "2026-12-15T04:28:47.863447+00:00",
+      "observed_at": "2026-12-15T05:00:33.306619+00:00",
       "evidence": [
         {
           "object_id": "ap-km7CiORU7tqh4FbtCdE3yO",
@@ -1618,7 +1618,7 @@
       "finished": "2026-12-15T04:09:03.615984+00:00",
       "elapsed": 429.77,
       "observed_usd": "0.10392439",
-      "observed_at": "2026-12-15T04:28:47.863452+00:00",
+      "observed_at": "2026-12-15T05:00:33.306625+00:00",
       "evidence": [
         {
           "object_id": "ap-6ww5UXIAempXEGAO9KlLaW",
@@ -1644,7 +1644,7 @@
       "finished": "2026-12-15T04:22:50.866466+00:00",
       "elapsed": 125.94,
       "observed_usd": "0.02933520",
-      "observed_at": "2026-12-15T04:28:47.863456+00:00",
+      "observed_at": "2026-12-15T05:00:33.306631+00:00",
       "evidence": [
         {
           "object_id": "ap-IdcdOfkZVxdsKcfBx4cqwb",
@@ -1670,7 +1670,7 @@
       "finished": "2026-12-15T04:25:54.031292+00:00",
       "elapsed": 144.53,
       "observed_usd": "0.08545127",
-      "observed_at": "2026-12-15T04:28:47.863461+00:00",
+      "observed_at": "2026-12-15T05:00:33.306636+00:00",
       "evidence": [
         {
           "object_id": "ap-RNQnCWHqtUeXlMnPJU1S13",
@@ -1696,7 +1696,7 @@
       "finished": "2026-12-15T04:24:47.936254+00:00",
       "elapsed": 77.96,
       "observed_usd": "0.01717134",
-      "observed_at": "2026-12-15T04:28:47.863466+00:00",
+      "observed_at": "2026-12-15T05:00:33.306642+00:00",
       "evidence": [
         {
           "object_id": "ap-sri6isyJvlYsFn6sHdJiby",
@@ -1704,6 +1704,136 @@
           "environment": "main",
           "interval_start": "2026-12-15T04:00:00",
           "cost": "0.01717134"
+        }
+      ]
+    },
+    {
+      "job": "enc-09",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 900,
+      "forecast": 273600,
+      "ceiling": 578320,
+      "pilot": false,
+      "actual": 28545,
+      "started": "2026-12-15T04:46:34.692076+00:00",
+      "status": "success",
+      "app_id": "ap-vl3mUbzuDuzueYNcWOkcVr",
+      "finished": "2026-12-15T04:48:36.099111+00:00",
+      "elapsed": 121.41,
+      "observed_usd": "0.02854456",
+      "observed_at": "2026-12-15T05:00:33.306648+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-vl3mUbzuDuzueYNcWOkcVr",
+          "description": "pharos-enc-09",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.02854456"
+        }
+      ]
+    },
+    {
+      "job": "detail-09",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": false,
+      "actual": 112813,
+      "started": "2026-12-15T04:49:20.583283+00:00",
+      "status": "success",
+      "app_id": "ap-eyYywqesmzVhX4q1TFWyIt",
+      "finished": "2026-12-15T04:52:20.540275+00:00",
+      "elapsed": 179.96,
+      "observed_usd": "0.11281278",
+      "observed_at": "2026-12-15T05:00:33.306652+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-eyYywqesmzVhX4q1TFWyIt",
+          "description": "pharos-detail-09",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.11281278"
+        }
+      ]
+    },
+    {
+      "job": "outline-05",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 1450,
+      "forecast": 440800,
+      "ceiling": 745520,
+      "pilot": false,
+      "actual": 20025,
+      "started": "2026-12-15T04:49:21.071625+00:00",
+      "status": "success",
+      "app_id": "ap-XpvNGc6H9M2rYd0RsJtVvt",
+      "finished": "2026-12-15T04:50:53.211998+00:00",
+      "elapsed": 92.14,
+      "observed_usd": "0.02002496",
+      "observed_at": "2026-12-15T05:00:33.306657+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-XpvNGc6H9M2rYd0RsJtVvt",
+          "description": "pharos-outline-05",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.02002496"
+        }
+      ]
+    },
+    {
+      "job": "detail-10",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": false,
+      "actual": 76802,
+      "started": "2026-12-15T04:55:42.594387+00:00",
+      "status": "success",
+      "app_id": "ap-ZXGKmeDtnJGywsEQEtZ4sh",
+      "finished": "2026-12-15T04:57:53.567024+00:00",
+      "elapsed": 130.97,
+      "observed_usd": "0.07680176",
+      "observed_at": "2026-12-15T05:00:33.306661+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-ZXGKmeDtnJGywsEQEtZ4sh",
+          "description": "pharos-detail-10",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.07680176"
+        }
+      ]
+    },
+    {
+      "job": "outline-06",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 1450,
+      "forecast": 440800,
+      "ceiling": 745520,
+      "pilot": false,
+      "actual": 7241,
+      "started": "2026-12-15T04:57:53.992493+00:00",
+      "status": "success",
+      "app_id": "ap-5MiazGFfPAE4o4wnrqoKoR",
+      "finished": "2026-12-15T04:58:31.547847+00:00",
+      "elapsed": 37.56,
+      "observed_usd": "0.00724075",
+      "observed_at": "2026-12-15T05:00:33.306666+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-5MiazGFfPAE4o4wnrqoKoR",
+          "description": "pharos-outline-06",
+          "environment": "main",
+          "interval_start": "2026-12-15T04:00:00",
+          "cost": "0.00724075"
         }
       ]
     }
