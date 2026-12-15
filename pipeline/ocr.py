@@ -244,6 +244,8 @@ if __name__ == "__main__":
     parser.add_argument("--reread", action="store_true")
     parser.add_argument("--supplement", action="store_true")
     parser.add_argument("--survey", action="store_true")
+    parser.add_argument("--columns", action="store_true")
+    parser.add_argument("--folios", action="store_true")
     parser.add_argument("--passages", action="store_true")
     parser.add_argument("--aligned", action="store_true")
     parser.add_argument("--monthly", action="store_true")
@@ -252,6 +254,34 @@ if __name__ == "__main__":
     parser.add_argument("--batch", action="store_true")
     parser.add_argument("--partition", type=int, choices=[0, 1])
     a = parser.parse_args()
+    if a.columns:
+        from .spreads import columns
+
+        if not a.job.startswith("columns-"):
+            raise ValueError("Invalid column job")
+        launch(
+            a.job,
+            columns(not a.batch),
+            pilot=not a.batch,
+            timeout=1600 if a.batch else 840,
+            step=5,
+            maximum=1080,
+        )
+        raise SystemExit
+    if a.folios:
+        from .spreads import select
+
+        if not a.job.startswith("folios-"):
+            raise ValueError("Invalid job")
+        launch(
+            a.job,
+            select(not a.batch, a.partition),
+            pilot=not a.batch,
+            timeout=2350 if a.batch else 840,
+            step=6,
+            maximum=920,
+        )
+        raise SystemExit
     if a.passages:
         from .passage_ocr import inputs
 
