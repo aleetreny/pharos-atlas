@@ -97,3 +97,12 @@ JOIN read_parquet('separate/maritime/losses.parquet') m USING (reference_id)
 WHERE NOT a.duplicate AND NOT a.hearing_precedes_loss AND NOT o.identity_confirmed
   AND NOT a.causal_eligible AND NOT o.causal_eligible AND NOT m.causal_eligible
 GROUP BY ALL ORDER BY 1,2;
+
+-- Una posición por radio. No multiplicar la serie al unir puntos de referencia.
+SELECT d.radius_m, d.status, count(*) AS positions,
+       count(d.review_count) AS scored, count(d.sentinel_sen) AS trends,
+       median(abs(d.sentinel_sen - d.landsat_sen)) AS median_error_m_yr
+FROM read_parquet('separate/dea/sites.parquet') d
+JOIN read_parquet('separate/coast/coast.parquet') c USING(site_id)
+WHERE c.country = 'AU' AND c.series_ok
+GROUP BY d.radius_m, d.status ORDER BY d.radius_m, d.status;

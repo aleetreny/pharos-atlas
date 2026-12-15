@@ -1,4 +1,4 @@
-# Oleada 5 · Entrega local 0.5.3
+# Oleada 5 · Entrega local 0.5.4
 
 **Dictamen.** Se puede consultar el paquete en local. La publicación íntegra continúa bloqueada. El manifiesto lleva `release_ready=false` y los tres diseños históricos conservan estimaciones nulas. El [contrato](../../docs/FRONTEND_DATA_CONTRACT.md) describe los campos, las licencias, los filtros y los límites de interpretación. El [protocolo de reproducción](../../pipeline/README.md) distingue la comprobación sin coste de la reconstrucción con insumos locales.
 
@@ -6,18 +6,18 @@
 
 | Componente | Resultado |
 |---|---:|
-| Archivos de contenido | 2.470 |
-| Bytes de contenido | 4.819.462.242 |
-| Bytes incluidos manifiesto y fichero de sumas | 4.820.407.348 |
-| Archivos Parquet con y sin geometría | 566 |
+| Archivos de contenido | 2.474 |
+| Bytes de contenido | 4.818.871.924 |
+| Bytes incluidos manifiesto y fichero de sumas | 4.819.819.511 |
+| Archivos Parquet con y sin geometría | 569 |
 | FlatGeobuf | 444 |
 | PMTiles | 465 |
 | Tablas físicas, vistas e índices en DuckDB | 34, 5 y 40 |
-| Bytes de DuckDB | 69.218.304 |
+| Bytes de DuckDB | 68.431.872 |
 | Bytes de búsqueda comprimida | 417.227 |
 | Bytes de la matriz DINOv2 de 2.584 × 1.024 valores float32 con cabecera | 10.584.192 |
 
-La raíz de lectura es `data/processed/release/`. El SHA-256 de `manifest.json` es `00f62c1685918321716fe0dcb1c53ae3ea8cbfc422b42d3a722beb7cda984be0`. El de `SHA256SUMS` es `324b8dd6e0df2ef5d2ab2599d4a2026648406d4720e96764a935eae74f0a3a1e`. Los tamaños se suman por ruta sin deducir posibles enlaces físicos. El inventario se verifica de nuevo contra disco, incluidos los archivos adicionales que no deberían estar en la entrega.
+La raíz de lectura es `data/processed/release/`. El SHA-256 de `manifest.json` es `a1336edd6f7b4d18d93cc8a8a30cc2ee283e7d188f18a7c3ae3384f012786df6`. El de `SHA256SUMS` es `11782692e6fc081c8a6c7f58c65b8d00efe2c362c86c23b870065d017c1f150d`. Los tamaños se suman por ruta sin deducir posibles enlaces físicos. El inventario se verifica de nuevo contra disco, incluidos los archivos adicionales que no deberían estar en la entrega.
 
 ## Intersecciones, sin transferir evidencia entre luces
 
@@ -46,5 +46,6 @@ El control con [Estonia](../estonia.md) detectó cuatro señales largas con fond
 - **Relaciones.** Se conservan las señales secundarias de Eddystone, la separación entre torre y estación de Cape Hatteras y los vetos por conflictos de identidad. Las tablas DuckDB indexada, recalculada y Parquet se comparan por nombres, tipos y valores con nulos. Una primera lectura en pandas distinguía `None` de `NA`. La comprobación con Arrow confirmó idénticas posiciones nulas. Se fijaron los contadores en enteros de 64 bits para impedir su exportación como coma flotante.
 - **Mapa.** Las 14.744 estaciones están en FlatGeobuf y PMTiles a zoom 8. Las 443 particiones ópticas con geometría aportan un GeoParquet, un FlatGeobuf y un PMTiles por lote. Otros 21 archivos PMTiles reúnen las capas de visualización. GDAL recupera todos los identificadores esperados en los tres niveles. Son 60.372 objetos sumando las cinco ramas, incluidas hipótesis y ODbL, con 94.505, 134.838 y 236.657 fragmentos a zoom 8, 9 y 10. No sumar estas ramas para calcular cobertura. Los fragmentos cuantizados no sirven para medir superficie.
 - **Imágenes.** Se recalcularon las similitudes y el orden de los diez vecinos para cada foto principal. Se verificaron los hashes de las miniaturas aceptadas y descartadas al generar la cobertura. Todas las principales tienen inferencia. Las máscaras publicables como candidatas conservan el vínculo con la foto, la licencia y el cambio aplicado. Las pruebas fallan si se promueve una opción no revisada o cambia el contenido de una miniatura.
-- **Aislamiento.** Las consultas se ejecutaron con Node y el motor WASM local. Las nueve consultas del núcleo y las doce de Parquet externos devuelven filas. Las tablas externas requieren registro separado. Se comprueban referencias, distancias, nulos de exposición, exclusión de simulaciones de los resultados y ausencia de imágenes, PDF o rásteres originales en el paquete. Mantener separadas las ramas con atribución, restricciones o licencias recíprocas.
+- **Costa.** La consulta con DEA reúne 333 combinaciones de posición y radio de Australia. Distingue los pares comparables de las posiciones con referencias insuficientes. Los tres Parquet y el comprobante permanecen fuera del núcleo. La verificación rechaza cambios de insumos, huellas y estado de calibración.
+- **Aislamiento.** Las consultas se ejecutaron con Node y el motor WASM local. Las nueve consultas del núcleo y las trece de Parquet externos devuelven filas. Las tablas externas requieren registro separado. Se comprueban referencias, distancias, nulos de exposición, exclusión de simulaciones de los resultados y ausencia de imágenes, PDF o rásteres originales en el paquete. Mantener separadas las ramas con atribución, restricciones o licencias recíprocas.
 - **Límite de la prueba.** No se desplegó nada, no hay una medición en navegador de latencia o fotogramas por segundo ni una validación de navegación. Una copia nueva del código necesita los insumos locales para reproducir el paquete. Las métricas científicas y los requisitos pendientes se detallan en el [balance de completitud](FINAL_COMPLETENESS_AUDIT.md).

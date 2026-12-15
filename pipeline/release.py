@@ -106,6 +106,10 @@ EXTRA = [
     "world/dem_manifest.json",
 ]
 SIDE = {
+    "dea": [
+        "research_only/dea/" + n
+        for n in ("points.parquet", "sites.parquet", "origins.parquet", "report.json")
+    ],
     "usgs": [
         "research_only/usgs/" + n
         for n in ("pairs.parquet", "sites.parquet", "report.json")
@@ -722,7 +726,7 @@ def check_extensions(root):
         or any(sha(Path(p)) != h for p, h in estonia["inputs"].items())
     ):
         raise ValueError("Stale Estonian audit")
-    for name in ("england", "irish", "usgs"):
+    for name in ("england", "irish", "usgs", "dea"):
         report = receipt(name)
         for src, expected in report["inputs"].items():
             if sha(Path(src)) != expected:
@@ -749,6 +753,8 @@ def check_extensions(root):
         raise ValueError("Ineligible place-based evidence")
     if (
         receipt("england")["calibrated"]
+        or receipt("dea")["calibrated"]
+        or receipt("dea")["gate"] != "external_comparison_only"
         or receipt("usgs")["calibrated"]
         or receipt("usgs")["code"] != sha(Path("pipeline/usgs.py"))
         or data("england/breaks").historical_or_structural_risk.any()
@@ -1069,6 +1075,10 @@ Events are claims. Verify each transcription and licence before further use.
 Ship observations derived from ICOADS Release 3.1.0 (1800–1913), NSF NCAR GDEX,
 https://doi.org/10.5065/D6ZS2TR3 (CC BY 4.0). Aggregation and classification by PharosAtlas.
 No vessel passage counts or reconstructed weather at the incident.
+separate/dea/ includes derived annual comparisons and selected point attributes for 2017-2025.
+Bishop-Taylor, R., Nanson, R., Sagar, S., Lymburner, L. Digital Earth Australia Coastlines.
+© Commonwealth of Australia (Geoscience Australia). https://knowledge.dea.ga.gov.au/data/product/dea-coastlines/
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Changes by PharosAtlas. No endorsement.
 separate/canada/ references Department of Marine and Fisheries sessional papers on Internet Archive.
 The index contains tentative links to Nova Scotia Marine Heritage Database records via separate/maritime/.
 No scan images, asserted incident identities or causal results. Verify source rights before redistribution.
@@ -1105,7 +1115,7 @@ Do not merge separate/ into the independent catalog or ship its contents without
     write(
         root / "manifest.json",
         dict(
-            schema_version="0.5.3",
+            schema_version="0.5.4",
             release_ready=False,
             points=points,
             table_rows=counts,

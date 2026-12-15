@@ -1,11 +1,11 @@
 {
   "summary": {
-    "tests": 334,
+    "tests": 343,
     "skipped": 1,
-    "modules": 29,
-    "manifest_sha256": "00f62c1685918321716fe0dcb1c53ae3ea8cbfc422b42d3a722beb7cda984be0",
+    "modules": 30,
+    "manifest_sha256": "a1336edd6f7b4d18d93cc8a8a30cc2ee283e7d188f18a7c3ae3384f012786df6",
     "archives": 21,
-    "contract": "8349f661a9a48931e68bbd77132df70c8bc0f5cb6bf627535fadc3e18a748e0a",
+    "contract": "fc0dbb34bc28a1bef0d87a7fd7e5a777d605db65e00867417696d7f51536d35c",
     "budget": {
       "jobs": 81,
       "micro_usd": 11601288,
@@ -97,6 +97,10 @@
       "tests": 5,
       "skipped": []
     },
+    "pipeline/test_dea.py": {
+      "tests": 9,
+      "skipped": []
+    },
     "pipeline/test_delivery.py": {
       "tests": 24,
       "skipped": []
@@ -169,12 +173,13 @@
         11,
         10,
         24,
-        4
+        4,
+        6
       ]
     },
     "query_sha256": {
       "queries.sql": "cf91afdee33d47a742c73ec0ee86367659b6817147a69f0377e4846294281c29",
-      "side_queries.sql": "bef3c88de786c43a5fd0d5b43ecdd36e427ca594d413994fa009442c25256c22"
+      "side_queries.sql": "4c2eb730a4921346de3d442723c5bcaeb1abf8fe5f011f93ad8826606782a8b4"
     },
     "coverage": {
       "positioned": 14744,

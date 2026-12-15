@@ -17,7 +17,7 @@ def render(root=DEST):
     manifest = root / "manifest.json"
     m = json.loads(manifest.read_bytes())
     assets = m["files"]
-    if m["release_ready"] or m["schema_version"] != "0.5.3":
+    if m["release_ready"] or m["schema_version"] != "0.5.4":
         raise ValueError("Review scope before documenting another release")
     text = [BOUNDARY, "", "## Consultas verificadas", ""]
     for filename, title in [
