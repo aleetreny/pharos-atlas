@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import duckdb
-from .release import DEST, LAYERS, TABLES, check_vision
+from .release import DEST, LAYERS, TABLES, GENERATED, check_vision
 from .tilepack import scale
 from .maritime_screen import probe, match_balance
 from .odbl_optics import attributes
@@ -130,7 +130,7 @@ class BundleTests(unittest.TestCase):
 
     def test_table_counts(self):
         with duckdb.connect(str(DEST / "pharos.duckdb"), read_only=True) as db:
-            for table, name in TABLES.items():
+            for table, name in (TABLES | GENERATED).items():
                 n = db.execute("SELECT count(*) FROM " + table).fetchone()[0]
                 self.assertEqual(n, self.info["files"][name + ".parquet"]["rows"])
             self.assertFalse(
@@ -154,6 +154,21 @@ class BundleTests(unittest.TestCase):
                 db.execute(
                     "SELECT COUNT(*) FROM event_claims WHERE treatment_eligible"
                 ).fetchone()[0]
+            )
+
+    def test_station_assets(self):
+        with duckdb.connect(str(DEST / "pharos.duckdb"), read_only=True) as db:
+            path = DEST / "global/station_assets.parquet"
+            expected = db.execute(Path("pipeline/station_assets.sql").read_text()).df()
+            actual = pd.read_parquet(path)
+            pd.testing.assert_frame_equal(actual, expected, check_dtype=False)
+            self.assertTrue(actual.station_id.is_unique)
+            self.assertEqual(
+                db.execute("""SELECT count(*) FROM station_assets a
+                LEFT JOIN catalog_light_candidates c ON a.station_id=c.station_id AND a.listed_example_light_id=c.light_id
+                WHERE a.listed_example_light_id IS NOT NULL AND
+                (c.light_id IS NULL OR c.timing LIKE 'assumed%')""").fetchone()[0],
+                0,
             )
 
     def test_manifest_does_not_include_restricted_rasters(self):

@@ -6,7 +6,7 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
-from .release import DEST, TABLES
+from .release import DEST, TABLES, GENERATED
 from .sources import sha
 
 DOCUMENT = Path("docs/FRONTEND_DATA_CONTRACT.md")
@@ -53,7 +53,7 @@ def render(root=DEST):
         "| Archivo | Tabla | Bytes | Filas | Esquema | SHA-256 |",
         "|---|---|---:|---:|---|---|",
     ]
-    table = {v + ".parquet": k for k, v in TABLES.items()}
+    table = {v + ".parquet": k for k, v in (TABLES | GENERATED).items()}
     schemas = {}
     groups = defaultdict(list)
 

@@ -90,6 +90,13 @@ def build():
     ambiguity = set(t.groupby("sha1").qid.nunique().loc[lambda x: x > 1].index)
     if (
         not license_ok(selected).all()
+        or not selected.sha1.isin(eligible.sha1).all()
+        or t[t.sha1.isin(selected.sha1)]
+        .groupby("sha1")[["Artist", "LicenseShortName", "LicenseUrl"]]
+        .nunique(dropna=False)
+        .gt(1)
+        .any()
+        .any()
         or selected.sha1.isin(ambiguity).any()
         or not set(selected.sha1) <= enc
         or not choices.station_id.is_unique
@@ -125,6 +132,8 @@ def build():
         eligible_encoded=len(available),
         covered_qids=available.qid.nunique(),
         pending_files=len(eligible) - len(available),
+        excluded_after_encoding=len(enc) - len(available),
+        excluded_ambiguous_encoded=len(ambiguity & enc),
         eligible_by_origin=eligible.origin.value_counts().to_dict(),
         encoded_by_origin=available.origin.value_counts().to_dict(),
         target_station_count=int(choices.station_id.nunique()),

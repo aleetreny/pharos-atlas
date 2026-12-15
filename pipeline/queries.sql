@@ -39,3 +39,12 @@ WHERE a.embedding_row = 0 ORDER BY n.rank;
 -- Muestra de referencias con posible actividad en la fecha de sus listas
 SELECT station_id, light_id, status_evidence, optical_status
 FROM catalog_light_candidates ORDER BY station_id, light_id LIMIT 25;
+
+-- Cobertura conjunta de la misma estación y la misma luz principal
+SELECT count(*) AS positioned,
+       count(embedding_row) AS with_photo,
+       count(example_light_id) AS three_scenarios_and_program,
+       count(example_light_id) FILTER (WHERE embedding_row IS NOT NULL) AS also_photo,
+       count(example_light_id) FILTER (WHERE embedding_row IS NOT NULL AND dated_first_light) AS also_dated,
+       count(listed_example_light_id) FILTER (WHERE embedding_row IS NOT NULL) AS also_listed_constrained
+FROM station_assets WHERE count_default AND has_coordinates;

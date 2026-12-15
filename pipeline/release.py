@@ -17,6 +17,7 @@ LAYERS = {
     "hydro": "hydro",
     "separate/odbl/views": "odbl",
 }
+GENERATED = {"station_assets": "global/station_assets"}
 TABLES = {
     "components": "global/components",
     "additional_optics": "additional/optics",
@@ -384,7 +385,26 @@ def database(root):
     c.execute("""CREATE VIEW catalog_light_candidates AS
         SELECT * FROM station_lights WHERE NOT suppress_current_display AND
         status_evidence IN ('listed_active','uscg_snapshot')""")
+    c.execute(
+        "CREATE TABLE station_assets AS "
+        + Path("pipeline/station_assets.sql").read_text()
+    )
+    c.execute("CREATE UNIQUE INDEX key_station_assets ON station_assets(station_id)")
+    c.execute(
+        "COPY station_assets TO ? (FORMAT parquet, COMPRESSION zstd)",
+        [str(root / (GENERATED["station_assets"] + ".parquet"))],
+    )
+    counts["station_assets"] = c.execute(
+        "SELECT count(*) FROM station_assets"
+    ).fetchone()[0]
     for sql, want in [
+        ("SELECT count(*) FROM station_assets", counts["stations"]),
+        ("SELECT count(embedding_row) FROM station_assets", counts["heroes"]),
+        ("SELECT sum(main_lights) FROM station_assets", counts["lights"]),
+        (
+            "SELECT count(*) FROM station_assets WHERE listed_example_light_id IS NOT NULL AND example_light_id IS NULL",
+            0,
+        ),
         (
             "SELECT count(*) FROM components ANTI JOIN lights l ON components.parent_light_id=l.light_id WHERE stratum='catalog'",
             0,
