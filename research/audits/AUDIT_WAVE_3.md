@@ -51,7 +51,7 @@ Para las fotos ligadas solo por categoría se eleva a 0,90 el umbral de uso. Su 
 
 ## Evidencia documental y escala
 
-La [revisión de materiales](../fabric.md) admite 1.135 evidencias en 963 estaciones. De ellas 788 corresponden a materiales, 333 a sistemas constructivos y cinco a estilos explícitos. Hay 771 estaciones con respaldo exclusivo de NGA histórica. La discrepancia de Umpqua River queda aislada. Las declaraciones CC0 de Wikidata son otro conjunto de candidatos con su propiedad y objeto originales. No se heredan atributos entre edificios vecinos ni se infiere el año de conversión a partir del orden de una lente.
+La [revisión de materiales](../fabric.md) admite 1.131 evidencias en 962 estaciones tras apartar cuatro registros de USCG Historian por créditos pendientes. Hay 792 evidencias de material en 786 estaciones, 334 de sistema constructivo en 333 y cinco estilos explícitos en cinco estaciones. Hay 771 estaciones con respaldo exclusivo de NGA histórica. La discrepancia de Umpqua River queda aislada. Las declaraciones CC0 de Wikidata son otro conjunto de candidatos con su propiedad y objeto originales. No se heredan atributos entre edificios vecinos ni se infiere el año de conversión a partir del orden de una lente.
 
 El [laboratorio](../../pipeline/physical.py) incluye nueve tamaños según [USLHS](https://uslhs.org/node/1427). La potencia luminosa depende de la fuente, transmisión, divergencia y duración del destello. No se asigna una candela fija por orden. La tabla de fabricantes queda aislada para revisar derechos. Los datos de torre separan la cota de la lámpara de la dimensión física del edificio.
 

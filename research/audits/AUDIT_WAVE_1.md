@@ -66,7 +66,7 @@ La [segunda revisión de crónicas](../chronicles.md) limita el contraste explí
 
 La última edición de Marlin comprobada llega a la semana 34 de 2022 salvo la publicación 110, que llega a la semana 1. Los antiguos XML de USCG devolvieron 403. Los GeoJSON llegan al 13 de diciembre de 2026 y la comprobación adicional abarca siete PDF semanales del día 9. La [revisión de vigencias](../vintages.md) añade 12.197 observaciones con 8.248 sectores de Francia, Finlandia y Países Bajos. Para evitar atribuciones dudosas, en la capa principal solo se utiliza el contraste con registros de licencia identificada.
 
-De 11.088 luces, 8.917 quedan sin contrastar, 724 con indicación de actividad en una lista nacional, 748 con la fecha de corte USCG, 560 con identidad pendiente, 115 con coincidencia óptica, 20 con otras indicaciones y cuatro con posible extinción. Los vetos de identidad, tipo, óptica y dirección afectan a 1.949. Solo 1.036 cumplen los filtros de `catalog_light_candidates`. Ninguna acredita servicio en tiempo real.
+De 11.088 luces, 8.917 quedan sin contrastar, 724 con indicación de actividad en una lista nacional, 748 con la fecha de corte USCG, 560 con identidad pendiente, 115 con coincidencia óptica, 20 con otras indicaciones y cuatro con posible extinción. Los vetos de identidad, tipo, óptica y dirección afectan a 1.974. Solo 1.033 cumplen los filtros de `catalog_light_candidates`. Ninguna acredita servicio en tiempo real.
 
 El [contraste regional](../regional.md) añade 5.813 observaciones de 14 fuentes con 1.170 archivos. Incluye 211 expedientes indios y 41 suplementos japoneses. De 31 enlaces propuestos con años comparables, 27 coinciden con P571. En Pondicherry hay 143 años de diferencia. La muestra es pequeña y selectiva. Los soportes coreanos y franceses carecen de clasificación automática como faro por la sola presencia de una luz.
 
@@ -74,10 +74,26 @@ La tabla integrada de [registros](../../pipeline/registers.py) admite 35.399 obs
 
 ## Decisiones de la entrega
 
-La [conciliación](../../pipeline/projection.py) conserva 15.329 claves históricas. Hay 223 pares entre estaciones con doble identificador compartido, 41 sin posición Wikidata. Estos conflictos reciben un mismo `count_id` para evitar contarlos dos veces. Se mantienen sus evidencias separadas. El recuento provisional deja **15.106** unidades, **14.789** con posición y 180 códigos nacionales. Europa 7.229, Asia 2.911, Norteamérica 2.530, Sudamérica 813, África 754, Oceanía 569, Antártida 17, mar abierto 33 y desconocido 250. Suecia 2.565 (16,98 %). El detalle está en `global/counted_coverage.csv`. Queda sesgo geográfico y de fuente.
+La [conciliación](../../pipeline/projection.py) conserva 15.329 claves históricas. Además de 223 pares con idénticos números NGA y Admiralty, se [revisaron 45 pares](../validation/admiralty_prefixes.csv) con el mismo número NGA completo y las mismas cifras de Admiralty, pero letras distintas. Los pares de prefijos son K/Q en 28 casos, E/N en 13, F/P en dos, D/E y H/N en uno cada uno. No se generaliza la sustitución de letras. Los 268 pares, 42 sin coordenadas Wikidata, comparten un `count_id` provisional. Se mantienen separados los atributos, años y sectores. La revisión recoge Cape Leeuwin y Cape du Couedic. Cape St Albans sigue en duda por falta de identificadores en una de las fichas.
+
+En el corte 0.5.0 quedan **15.061** unidades de recuento, **14.745** con posición y 180 códigos nacionales. Europa 7.227, Asia 2.897, Norteamérica 2.530, Sudamérica 813, África 753, Oceanía 541, Antártida 17, mar abierto 33 y desconocido 250. Suecia 2.565 (17,03 %). El desglose está en `global/counted_coverage.csv`. La reducción de duplicidades no corrige por sí sola el sesgo de fuente.
 
 Se retienen 22 conflictos de identidad. Fastnet CIL_78 queda sin asignación preferente y la boya próxima a Howth pierde la confirmación de actividad. Se retiran las 68 fechas heredadas de Mérimée y se conservan los 99 registros originales de datación, 17 de ellos con varios años. La fecha de un edificio no identifica automáticamente la torre vigente.
 
-[Revisión adicional de los 42 eventos federales](../validation/chronicle_projection.csv) por IA. Cada fila fija el hash del pasaje, la estación, el año y el tipo. De 30 referencias explícitas al primer encendido resultan 28 estaciones. Hay dos sustituciones de óptica documentadas, Ocracoke y Whitefish Point. Se mantienen aparte tres fundaciones, Fire Island por conflicto de establecimiento, tres ópticas iniciales, dos torres nuevas y un cambio de rotación. Junto con el caso contrastado de Cape Hatteras quedan 29 fechas de encendido, 199 de torre y tres de cambio Fresnel proyectadas sobre estaciones. Las afirmaciones candidatas siguen vinculadas a su fuente y sin autorización como tratamientos.
+La [revisión por episodio](../episodes.md) aplica el [control de créditos](../validation/uscg_claim_rights.csv) a los 42 registros federales iniciales. Permanecen 16. Se retiran 26 de la Guardia Costera y cuatro evidencias de materiales. La fecha de Raspberry Island se recupera por la vía del NPS. De las 18 reformas ópticas estadounidenses nuevas, nueve permiten fechar una conversión Fresnel. Las pruebas separan las reformas de emplazamientos anteriores, las intervenciones simultáneas y la mera mención del orden óptico. La cronología de los 207 testimonios se vincula a documento o extracto y evidencia por SHA-256. No se ha validado por lectura humana.
+
+| País o territorio | Primer encendido | Comparables P571 | Mismo año | P571 posterior en más de un año | P571 anterior en más de un año |
+|---|---:|---:|---:|---:|---:|
+| AU | 15 | 12 | 12 | 0 | 0 |
+| CA | 7 | 5 | 0 | 3 | 0 |
+| FR | 45 | 29 | 16 | 1 | 10 |
+| GB | 32 | 31 | 29 | 0 | 2 |
+| IM | 2 | 2 | 2 | 0 | 0 |
+| NZ | 28 | 22 | 17 | 2 | 1 |
+| TW | 3 | 2 | 1 | 0 | 0 |
+| US | 40 | 34 | 27 | 1 | 2 |
+| Total | 172 | 137 | 104 | 7 | 15 |
+
+Hay **172** encendidos, de los que 67 tienen precisión de día, **199** fechas de torre y **13** conversiones Fresnel. El contraste independiente de P571 encuentra discrepancias en 33 de 137 pares (24,09 %), 22 por encima de un año en valor absoluto. Uno de los siete desfases posteriores mayores de un año coincide con una torre posterior dentro de ±1 año. La selección por legibilidad y disponibilidad de fuentes impide trasladar la tasa al inventario completo. Los 27 extractos indexados de los anuarios neozelandeses llevan un aviso de comprobación pendiente. Ninguna cronología se admite automáticamente para inferencia.
 
 Cada una de las 11.088 señales principales conserva la relación con todas las filas de la misma ayuda, 12.322 en total. Las 1.234 secundarias comprenden 422 luces, 770 RACON, 22 de tipo desconocido y 20 sin compilar. Coinciden las coordenadas y no hay conflictos de código en ese conjunto. La luz roja de Eddystone tiene su propio sector de 110° a 133° y 8 millas de alcance.

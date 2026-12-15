@@ -1,11 +1,11 @@
 {
   "summary": {
-    "tests": 212,
+    "tests": 260,
     "skipped": 1,
-    "modules": 17,
-    "manifest_sha256": "5a1300b7d62bf800d16653e98caa637c9d2366433612ddc432239f63b26f8ce2",
+    "modules": 22,
+    "manifest_sha256": "36096369b2dda69d80fc8bf93517baf19fcc68acaf666bac64a84569367953f0",
     "archives": 21,
-    "contract": "e80aa60852cf9b524f7e9b2174e7f466ac45632b2c67baa93c377f1b6ddabfc7",
+    "contract": "1ee0aa785786cd644ba9514ced0d87bfcfeb5d89adbf883c27cd7c73315a83c6",
     "budget": {
       "jobs": 68,
       "micro_usd": 11022623,
@@ -23,6 +23,10 @@
       "tests": 21,
       "skipped": []
     },
+    "pipeline/auslights/test_auslights.py": {
+      "tests": 14,
+      "skipped": []
+    },
     "pipeline/cells/test_cells.py": {
       "tests": 11,
       "skipped": []
@@ -35,6 +39,10 @@
       "tests": 12,
       "skipped": []
     },
+    "pipeline/crownlights/test_crownlights.py": {
+      "tests": 8,
+      "skipped": []
+    },
     "pipeline/designs/test_designs.py": {
       "tests": 9,
       "skipped": []
@@ -44,7 +52,7 @@
       "skipped": []
     },
     "pipeline/fabric/test_fabric.py": {
-      "tests": 14,
+      "tests": 15,
       "skipped": []
     },
     "pipeline/irish_places/test_irish_places.py": {
@@ -77,12 +85,24 @@
       "tests": 20,
       "skipped": []
     },
+    "pipeline/test_episodes.py": {
+      "tests": 10,
+      "skipped": []
+    },
     "pipeline/test_extensions.py": {
       "tests": 18,
       "skipped": []
     },
     "pipeline/test_ingestion.py": {
       "tests": 6,
+      "skipped": []
+    },
+    "pipeline/test_shiplogs.py": {
+      "tests": 5,
+      "skipped": []
+    },
+    "pipeline/usdates/test_usdates.py": {
+      "tests": 10,
       "skipped": []
     },
     "pipeline/vintages/test_vintages.py": {
@@ -93,7 +113,7 @@
   "wasm": {
     "version": "v1.5.4",
     "stations": 15329,
-    "counted": 15106,
+    "counted": 15061,
     "signals": 12322,
     "observations": 11088,
     "visible": 8424,
@@ -103,27 +123,32 @@
         3,
         1,
         2,
-        3,
+        13,
         10,
         25,
-        1
+        1,
+        16
       ],
       "side_queries.sql": [
         27,
-        874,
-        10
+        857,
+        10,
+        12,
+        13,
+        25,
+        8
       ]
     },
     "query_sha256": {
-      "queries.sql": "6750be03df33b5100e51a832e034c03257eee34a6fb31e1264898f076db97045",
-      "side_queries.sql": "fa1812b363b0c461e7cc7a3bae3ea2a7c2fdbdd0d5df2b6f804b4ab7349dcdad"
+      "queries.sql": "cf91afdee33d47a742c73ec0ee86367659b6817147a69f0377e4846294281c29",
+      "side_queries.sql": "b1f77e9aa752e896047056c23c3735478624536cadfc0410965f17faada3eaa5"
     },
     "coverage": {
-      "positioned": 14789,
-      "with_photo": 2454,
+      "positioned": 14745,
+      "with_photo": 2435,
       "three_scenarios_and_program": 8197,
       "also_photo": 1188,
-      "also_dated": 4,
+      "also_dated": 59,
       "also_listed_constrained": 100
     }
   },

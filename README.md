@@ -8,7 +8,7 @@
 
 ## Estado del backend · 15 de diciembre de 2026
 
-El corte experimental 0.4.0 se encuentra en `data/processed/release/` en el equipo de trabajo. Conserva 15.106 unidades de recuento provisionales, 14.789 de ellas con posición. La validación científica sigue abierta. No se publican estimaciones de eficacia ni pronósticos de daños. Las metas de la sección siguiente describen el proyecto previsto.
+El corte experimental 0.5.0 se encuentra en `data/processed/release/` en el equipo de trabajo. Conserva 15.061 unidades de recuento provisionales, 14.745 de ellas con posición. Reúne [172 primeros encendidos y 13 reconversiones Fresnel](research/episodes.md). El [cruce de partes históricos con pérdidas](research/shiplogs.md) mide la cobertura observada de 1800 a 1913. La validación científica sigue abierta. No se publican estimaciones de eficacia ni pronósticos de daños. Las metas de la sección siguiente describen el proyecto previsto.
 
 - [Balance de entrega, límites y costes](research/audits/FINAL_COMPLETENESS_AUDIT.md)
 - [Contrato de datos, consultas e inventario](docs/FRONTEND_DATA_CONTRACT.md)
