@@ -34,31 +34,29 @@ function reader(buffer) {
 export function decodeCoast(bytes) {
   const next = reader(bytes);
   const scale = next(), count = next(), cells = [];
-  const path = (close, trace) => {
-    const p = new Path2D();
-    let points = 0;
+  // Both the coast and the area used to mask the water live in the
+  // same coordinate system. Close the area rings, never the open outlines.
+  const path = (close) => {
+    const trace = [];
     for (let n = next(); n > 0; n--) {
-      const many = next();
+      const many = next(), first = trace.length;
       let x = 0, y = 0;
       for (let i = 0; i < many; i++) {
         x += next();
         y += next();
-        const u = x / scale, v = my(y / scale);
-        p[i ? "lineTo" : "moveTo"](u, v);
-        if (trace) trace.push(u, v);
+        trace.push(x / scale, my(y / scale));
       }
-      if (trace) trace.push(NaN, NaN);
-      points += many;
-      if (close) p.closePath();
+      if (close) trace.push(trace[first], trace[first+1]);
+      trace.push(NaN, NaN);
     }
-    return [p, points];
+    return runs(trace);
   };
   for (let i = 0; i < count; i++) {
     const [w, s, e, n] = [next(), next(), next(), next()].map((v) => v / 1000);
-    const trace = [], [fill, a] = path(true), [line, b] = path(false, trace);
+    const rings = path(true), lines = path(false);
     // the square of ten degrees the cell belongs to, named as the tiles are
     const key = `${Math.floor((w + 180) / 10 + 1e-6)}-${Math.floor((s + 90) / 10 + 1e-6)}`;
-    cells.push({ w, s, e, n, key, x0: w, x1: e, y0: my(Math.min(n, 89.9)), y1: my(Math.max(s, -89.9)), fill, line, runs: runs(trace), points: a + b });
+    cells.push({ w, s, e, n, key, x0: w, x1: e, y0: my(Math.min(n, 89.9)), y1: my(Math.max(s, -89.9)), rings, lines });
   }
   return cells;
 }

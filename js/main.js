@@ -1,3 +1,4 @@
+import { Press } from "./press.js";
 import { lat, near, apart, stretch, reachPaths } from "./geo.js";
 import { Chart } from "./chart.js";
 import { plays } from "./rhythm.js";
@@ -17,17 +18,17 @@ const sorry = (error) => {
     h("h2", {}, "Pharos Atlas"), h("p", {}, "The chart could not be loaded. Check your connection and try again."), retry));
   throw error;
 };
-const { lights } = await fetch("data/lights.json").then(async (response) => {
+const press = new Press();
+const index = fetch("data/lights.json").then(async (response) => {
   if (!response.ok) throw new Error("Missing lights index");
   const data = await response.json();
   if (!data?.lights?.length) throw new Error("Empty lights index");
   return data;
-}).catch(sorry);
-await type;
-const chart = new Chart(root, lights);
+});
+const [{ lights }, coast] = await Promise.all([index, press.load("data/coast-0.bin", { initial: true }), type]).catch(sorry);
+const chart = new Chart(root, lights, press, coast);
 chart.calm = calm.matches;
 chart.still = calm.matches;
-await chart.load().catch(sorry);
 
 let packs = new Map(), shards = new Map(), hearing = true, pointer = null, sheet = null, air = "20", kinds = new Map();
 
@@ -35,6 +36,7 @@ let packs = new Map(), shards = new Map(), hearing = true, pointer = null, sheet
 // Only the name, only while the pointer rests on a lamp. Any movement of the sheet
 // takes it away; the chosen lamp needs none, because its sheet already bears it.
 // The narrow gap beside an open sheet can take a name along its margin.
+let warmup;
 const tip = document.body.appendChild(h("p", { class: "tip", "aria-hidden": "true", hidden: true }));
 let tipAt = 0, previewed = null, pendingHover = null;
 function hover(l) {
@@ -42,9 +44,18 @@ function hover(l) {
   root.classList.toggle("over", !!l);
   if (l && l === chart.selected) l = null;
   if (l === chart.hovered) return;
+  clearTimeout(warmup);
   chart.hovered = l;
   previewed = null;
   if (!l) { tip.hidden = true; return; }
+  // Only fetch local packs for a deliberate hover, never a passing sweep.
+  if (!chart.saveData) {
+    warmup = setTimeout(() => {
+      if (chart.hovered !== l || chart.flight || !leaf.hidden) return;
+      entry(l);
+      if (l.v) reach(l);
+    }, 220);
+  }
   tip.textContent = l.n;
   tip.hidden = false;
   tipAt = performance.now();
@@ -83,7 +94,8 @@ function hover(l) {
 for (const l of chart.lights) {
   if (!l.a?.s || !/published|equal/.test(l.a.t)) continue;
   l.tune = l.a.k.slice(0, 1) + l.a.s.join();
-  kinds.set(l.tune, [...(kinds.get(l.tune) ?? []), l]);
+  if (!kinds.has(l.tune)) kinds.set(l.tune, []);
+  kinds.get(l.tune).push(l);
 }
 
 // ---- sheets ---------------------------------------------------------------
@@ -123,7 +135,7 @@ function cover() {
   }
   chart.dirty = true;
 }
-new ResizeObserver(() => cover()).observe(leaf);
+new ResizeObserver(() => { if (!leaf.hidden) cover(); }).observe(leaf);
 
 function close() {
   latest++;
@@ -171,6 +183,7 @@ async function choose(l, { push = true, fly = true } = {}) {
   air = "20";
   document.title = `${l.n}. Pharos Atlas`;
   if (push && location.hash !== `#light=${l.i}`) history.pushState(null, "", `#light=${encodeURIComponent(l.i).replaceAll("%3A", ":")}`);
+  if (fly) chart.anticipate(l);
   const map = l.v ? reach(l) : null;
   const busy = setTimeout(() => {
     if (request === latest) lay("light", { body: [h("h2", {}, l.n), h("p", { role: "status" }, "Opening the record…")] }, l.n);
