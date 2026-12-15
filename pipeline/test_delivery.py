@@ -184,6 +184,27 @@ class BundleTests(unittest.TestCase):
                 0,
             )
 
+    def test_paired_regional_totals(self):
+        t = pd.read_csv(DEST / "hybrid/regional_comparison.csv")
+        cols = [
+            "rows",
+            "evidence",
+            "left_called",
+            "left_tp",
+            "right_called",
+            "right_tp",
+        ]
+        self.assertFalse(t.duplicated(["comparison", "region", "attribute"]).any())
+        groups = t.groupby(["comparison", "attribute"])
+        self.assertEqual(len(groups), 6)
+        for (label, _), g in groups:
+            total = g.loc[g.region.eq("all"), cols].iloc[0]
+            self.assertEqual(total.rows, 500 if label == "llm_vs_vlm" else 200)
+            self.assertTrue(g.loc[g.region.ne("all"), cols].sum().eq(total).all())
+        self.assertTrue(
+            t.loc[t.clusters.lt(10), ["delta_p025", "delta_p975"]].isna().all().all()
+        )
+
     def test_wasm_station_intersections(self):
         """Independently intersect light and station sets without station_assets."""
         with duckdb.connect(str(DEST / "pharos.duckdb"), read_only=True) as db:

@@ -101,6 +101,7 @@ EXTRA = [
     "hybrid/dinov2.npy",
     "hybrid/calibration.json",
     "hybrid/comparison.json",
+    "hybrid/regional_comparison.csv",
     "world/report.json",
     "world/dem_manifest.json",
 ]

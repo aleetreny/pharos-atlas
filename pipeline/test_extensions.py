@@ -12,6 +12,23 @@ from .escarpments import find_edge, bearing_estimate
 
 
 class Tests(unittest.TestCase):
+    def test_paired_resampling(self):
+        from .visual_regions import compare, CORE
+
+        ids = pd.Series([str(i // 2) for i in range(24)])
+        x = pd.DataFrame({k: ["unknown", "present"] * 12 for k in CORE})
+        y = x.copy()
+        y.loc[1, "base"] = "unknown"
+        same = list(compare("a", "all", x, x, x, ids, 11))
+        self.assertTrue(all(r["delta_p025"] == r["delta_p975"] == 0 for r in same))
+        small = list(compare("a", "all", x, y, x, ids.str[:0], 11))
+        base = next(r for r in small if r["attribute"] == "base")
+        self.assertTrue(np.isnan(base["delta_p025"]))
+        self.assertEqual(base["clusters"], 1)
+        self.assertAlmostEqual(base["delta_f1"], 1 - 22 / 23)
+        with self.assertRaises(ValueError):
+            list(compare("a", "all", x, y.iloc[::-1], x, ids, 11))
+
     def test_gallery_veto(self):
         from .encyclopedia import screen_gallery
         from .media_coverage import check_gallery

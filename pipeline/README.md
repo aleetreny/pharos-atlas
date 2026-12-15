@@ -24,10 +24,11 @@ Componentes empleados en este equipo, sin presuponer que estén instalados en ot
 
 ## Reconstrucción de la entrega local
 
-Con todas las inferencias disponibles y las lecturas de referencia en `research/validation/`, el siguiente bloque reconstruye el paquete sin descargar fotos ni recalcular CUDA. Los agregados visuales dependen del inventario de medios. Si cambia una foto principal se tendrá que comprobar antes que existan su evaluación detallada, la máscara cuando proceda y su revisión. Los identificadores de estación de la proyección revisada se generan dentro de la tarea de empaquetado.
+Con todas las inferencias disponibles y las lecturas de referencia en `research/validation/`, el siguiente bloque reconstruye el paquete sin descargar fotos ni recalcular CUDA. Los agregados visuales dependen del inventario de medios y de la [revisión de miniaturas](../research/validation/gallery.md), cuyos hashes se comprueban también en las fotos descartadas. Si cambia una foto principal se tendrá que comprobar antes que existan su evaluación detallada, la máscara cuando proceda y su revisión. Los identificadores de estación de la proyección revisada se generan dentro de la tarea de empaquetado.
 
 ```sh
 "$P" -m pipeline.encyclopedia index structures details &&
+"$P" -m pipeline.visual_regions &&
 "$P" -m pipeline.silhouettes &&
 "$P" -m pipeline.media_coverage &&
 "$P" -m pipeline.release &&

@@ -18,6 +18,19 @@ En los 500 pares hay una lectura del texto y otra [ciega de la imagen](../valida
 
 No todas las fotografías representan la misma torre o el momento del boletín. Una discrepancia puede ser pintura cambiada, una rehabilitación o información ausente en un canal. En las 29 imágenes juzgadas monocromas se coló una sepia en la evaluación inicial. El filtro revisado veta 104 imágenes de las 500 y evita los 29 casos. En producción se excluye la estimación de color por imagen. Los colores de la señal, la torre y el patrón diurno son variables distintas.
 
+## Incertidumbre y composición geográfica
+
+[Contraste emparejado](../../pipeline/visual_regions.py) en `hybrid/regional_comparison.csv`. Se reconstituyeron 500 identidades de estación, 500 QID y 472 descripciones distintas. Cada comparación conserva la misma muestra y referencia para ambos predictores. Las 4.000 réplicas remuestrean con reemplazo los grupos completos y usan idénticos pesos para los dos modelos y los tres atributos. Se comunica el intervalo percentil del 95 % de la diferencia de F1 solo si hay al menos diez grupos y 95 % de réplicas con ambos cocientes definidos. Las diferencias se calcularon antes de la inspección editorial.
+
+| Comparación | Base | Patrón | Forma |
+|---|---:|---:|---:|
+| LLM menos VLM, ambos contra la descripción, 500 pares | +0,285 [0,231 a 0,339] | +0,250 [0,193 a 0,327] | +0,596 [0,513 a 0,666] |
+| Control léxico menos LLM, reserva de 200 textos | +0,189 [0,118 a 0,262] | +0,130 [0,018 a 0,252] | +0,150 [0,088 a 0,216] |
+
+En la primera comparación hay 65 países identificados y un grupo sin país. Europa aporta 275 observaciones, Norteamérica 110 y Asia 53. En estas tres regiones los intervalos quedan por encima de cero, aunque el de patrón alcanza 1 en dos regiones por falta de casos informativos. En las demás no hay suficientes países para dar intervalos. El texto de referencia favorece al modelo que ve esa descripción. Las regiones con mayor representación y las convenciones de los boletines influyen en el resultado. El remuestreo tampoco corrige errores de los evaluadores, selección de la muestra ni dependencia por descripciones repetidas entre países.
+
+En la segunda comparación se remuestrean las 200 descripciones únicas por clave, con resultados separados para las 114 de NGA y las 86 de USCG. Para patrón en USCG solo hay 16 positivos. El control léxico acierta 12 de sus 13 llamadas y da F1 0,828. La diferencia con el LLM es +0,094 [−0,186 a 0,379]. El umbral de 0,90 del piloto se supera en el agregado de reserva, sin garantía por proveedor.
+
 ## Triaje y atributos finos
 
 El clasificador de exterior combina las puntuaciones de SigLIP 2 con vectores DINOv2-Large. Se ajustó una regresión logística con 600 etiquetas, incluidas las 500 anteriores. La selección sobre ese conjunto emplea predicciones fuera del grupo en cinco particiones. Las etiquetas previas, la muestra adicional y la correspondencia con estaciones se conservan en `research/validation/`. Se comprueba disyunción de imágenes y de las claves de estación conocidas. Un error de vinculación de estación o una copia de la foto con otro hash puede eludir el control.
