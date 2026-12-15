@@ -8,8 +8,65 @@ import { fileURLToPath } from "node:url";
 const browsers = createRequire(import.meta.url)("playwright-core");
 const web = new URL("../", import.meta.url);
 const counts = JSON.parse(readFileSync(new URL("data/counts.json", web)));
+const extra = JSON.parse(readFileSync(new URL("data/extra/extra.json", web))).counts;
 const site = process.argv[2] || "https://pharos.test/pharos-atlas/";
 assert(site.endsWith("/"), "Pass the site address with a trailing slash");
+
+// Use the published station ids, including a file with a non-ASCII Commons title.
+// The web layer is tested independently of the availability of the upstream host.
+async function illustrations(page, leaf, press, phone) {
+  const cases = new Map();
+  for (let j = 0; j < 128 && cases.size < 6; j++) {
+    const batch = JSON.parse(readFileSync(new URL(`data/details/${j}.json`, web)));
+    for (const [id, d] of Object.entries(batch)) {
+      const type = d.gallery?.by ?? d.photo?.kind;
+      if (type && !cases.has(type)) cases.set(type, {id, ...d});
+    }
+  }
+  assert.equal(cases.size, 6);
+  const fetched = [];
+  await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, async route => {
+    const url = route.request().url();
+    fetched.push(url);
+    if (url === cases.get("context").photo.thumb) return route.abort();
+    return route.fulfill({ contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>' });
+  });
+  for (const [kind, item] of cases) {
+    const previous = fetched.length;
+    await page.evaluate(id => location.hash = "light=" + encodeURIComponent(id), item.id);
+    await page.waitForFunction(id => window.pharos?.chart.selected?.i === id, item.id);
+    await leaf.locator(".where").waitFor();
+    if (phone && await leaf.locator(".unfold").isVisible()) await press(leaf.locator(".unfold"));
+    if (item.gallery) {
+      const a = leaf.locator(`a[href="${item.gallery.url}"]`).first();
+      await a.waitFor({state:"attached"});
+      assert.equal(await a.getAttribute("target"), "_blank");
+      assert((await a.getAttribute("rel")).split(" ").includes("noopener"));
+      assert.equal(fetched.length, previous);
+    } else {
+      const fold = leaf.locator("details").filter({has:page.locator("button.print")});
+      await fold.locator("summary").waitFor();
+      assert.equal(fetched.length, previous);
+      await press(fold.locator("summary"));
+      const link = fold.locator("a").first();
+      assert.equal(await link.getAttribute("href"), item.photo.page);
+      assert((await fold.innerText()).includes(item.photo.license));
+      if (kind === "archive") {
+        await fold.locator("img").waitFor();
+        await press(fold.locator("button.print"));
+        await page.locator("dialog[open] img").waitFor();
+        await press(page.locator("dialog[open] button").first());
+      } else {
+        await fold.locator(".wait").filter({ hasText:/Commons/i }).waitFor();
+        await page.waitForFunction(() => /could not|failed|unavailable|did not|cannot|unable/i.test(document.querySelector("button.print")?.innerText));
+      }
+      assert(fetched.includes(item.photo.thumb));
+    }
+    await press(leaf.locator(".back"));
+    await page.waitForFunction(() => !window.pharos.chart.selected);
+  }
+}
 
 async function check(engine, phone) {
   const browser = await browsers[engine].launch();
@@ -19,6 +76,10 @@ async function check(engine, phone) {
       hasTouch: phone, isMobile: phone, reducedMotion: "reduce",
     });
     const failed = [];
+    const additions = [];
+    page.on("request", r => {
+      if (/\/(data\/extra\/|js\/(extra|compare)\.js)/.test(r.url())) additions.push(r.url());
+    });
     page.on("pageerror", e => failed.push(e.message));
     page.on("response", r => { if (r.status() >= 400) failed.push([r.status(), r.url()]); });
     if (!process.argv[2]) {
@@ -53,6 +114,7 @@ async function check(engine, phone) {
         c.sketch.anchor?.detail === c.detail && c.sketch.anchor.version === c.version;
     });
     await settled();
+    assert.deepEqual(additions, [], "The initial chart must not preload the sheets or plates");
     assert(await page.evaluate(() => !!pharos.chart.press.worker), "Expected the worker in modern browsers");
     const point = await page.evaluate(() => {
       const c = pharos.chart;
@@ -152,6 +214,44 @@ async function check(engine, phone) {
       await settled();
       assert(await page.evaluate(() => pharos.chart.view.x < -179));
     }
+    if (await leaf.locator(".back").isVisible()) await back();
+    await press(page.locator("#towers"));
+    const stair = page.locator("#compare .scroller");
+    await stair.waitFor();
+    await stair.press("End");
+    await page.waitForFunction(size => document.querySelector("#compare .scroller")?.getAttribute("aria-valuenow") === String(size), extra.towers);
+    await press(page.locator("#tab-lens"));
+    await page.locator("#pane-lens .order").first().waitFor();
+    assert.equal(await page.locator("#pane-lens .order").count(), 9);
+    const fitted = page.locator("#pane-lens .fitted li button");
+    assert.equal(await fitted.count(), extra.conversions);
+    assert(!/\[object |undefined|NaN/.test(await page.locator("#pane-lens").innerText()));
+    await press(fitted.first());
+    await leaf.locator(".where").waitFor();
+    assert.equal(await page.locator("#compare[open]").count(), 0);
+    await back();
+    await illustrations(page, leaf, press, phone);
+    // The longest labels must still leave room for the return and zoom buttons.
+    if (await page.locator("#whole").isHidden()) await press(page.locator("#in"));
+    await page.locator("#whole").waitFor();
+    if (await page.locator("#listen").innerText().then(s => /mute/i.test(s))) await press(page.locator("#listen"));
+    for (const width of phone ? [320, 354, 390, 411, 440, 520, 700, 768] : [861, 940, 1040, 1081, 1200, 1350, 1440]) {
+      await page.setViewportSize({width, height: phone ? 768 : 900});
+      const bad = await page.evaluate(async () => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        let right = 0;
+        return [...document.querySelectorAll(".margin button")].filter(button => {
+          const rect = button.getBoundingClientRect();
+          const clipped = rect.width < 24 || rect.left < right - .5 || rect.right > innerWidth + .5
+            || rect.bottom > innerHeight + .5 || button.scrollWidth > button.clientWidth + 1;
+          right = rect.right;
+          return clipped;
+        }).map(button => button.id);
+      });
+      assert.deepEqual(bad, [], "Chart controls at " + width + "px");
+    }
+    await press(page.locator("#whole"));
+    await page.locator("#whole").waitFor({state:"hidden"});
     assert.deepEqual(failed, []);
     console.log(engine, phone ? "touch" : "desktop", site, "OK");
   } finally {

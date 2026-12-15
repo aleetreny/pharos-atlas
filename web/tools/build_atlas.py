@@ -262,6 +262,11 @@ def photos_for(more, photos, outlines, sid, credits):
                 "w": p["width"],
                 "h": p["height"],
                 **({} if principal else {"alt": 1}),
+                **(
+                    {"kind": p["decision"]}
+                    if p.get("decision") in ("archive", "context")
+                    else {}
+                ),
             }
             credits[p["sha1"]] = archive_credit(p)
     if sid in outlines:
@@ -381,10 +386,35 @@ def main():
         r["station_id"]: (r, True)
         for r in rows(f"SELECT * FROM o.heroes WHERE {here} AND license_complete")
     }
-    for r in rows(
-        f"SELECT * FROM x.photo_options WHERE {here} AND decision LIKE '%exterior%'"
-    ):
-        photos.setdefault(r["station_id"], (r, False))
+    # Only adjudicated pictures can fill empty sheets. A landscape or an
+    # archival illustration must never outrank a reviewed exterior.
+    album = ROOT / "data/processed/album"
+    options = [
+        rows(f"SELECT * FROM x.photo_options WHERE {here}"),
+        rows(f"""SELECT * FROM '{album}/local_screened.parquet'
+            WHERE {here} AND NOT excluded_distance ORDER BY station_id"""),
+        rows(
+            f"SELECT * FROM '{album}/available.parquet' WHERE {here} ORDER BY station_id"
+        ),
+    ]
+    used = {p["sha1"] for p, _ in photos.values()}
+    for kind in ("reviewed_exterior", "exterior", "context", "archive"):
+        for source in options:
+            for r in source:
+                if (
+                    r["decision"] != kind
+                    or r["station_id"] in photos
+                    or r["sha1"] in used
+                ):
+                    continue
+                if not credit(r) or r.get("Restrictions"):
+                    continue
+                photos[r["station_id"]] = (r, False)
+                used.add(r["sha1"])
+    galleries = {
+        r["station_id"]: {"by": r["by"], "url": r["url"]}
+        for r in rows(f"SELECT * FROM '{album}/galleries.parquet' WHERE {here}")
+    }
     outlines = {
         r["station_id"]: r
         for r in rows(
@@ -641,6 +671,8 @@ def main():
                 "attribution": src["attribution"],
             }
         photos_for(more, photos, outlines, sid, credits)
+        if "photo" not in more and sid in galleries:
+            more["gallery"] = galleries[sid]
         core.append(row)
         detail.setdefault(row["j"], {})[sid] = more
 
@@ -657,6 +689,12 @@ def main():
         "programmes": sum(usable(r.get("a")) for r in core),
         "fixed": sum(r.get("a", {}).get("t") == "constant" for r in core),
         "photos_primary": sum("photo" in d and not d["photo"].get("alt") for d in docs),
+        "photos_context": sum(
+            d.get("photo", {}).get("kind") == "context" for d in docs
+        ),
+        "photos_archive": sum(
+            d.get("photo", {}).get("kind") == "archive" for d in docs
+        ),
         "fog_timed": sum("p" in d.get("fog", {}) for d in docs),
         **dict(Counter(k for d in docs for k in d)),
     }

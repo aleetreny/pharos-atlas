@@ -75,16 +75,112 @@ def check_url(url):
     ), url
 
 
+def verify_supplements(lights, details):
+    """Validate the links between each lazy shard, the map, and both plates."""
+    meta = read("extra/extra.json")
+    totals = meta["counts"]
+    ids = {l["i"] for l in lights}
+    assert totals["stations"] == len(ids)
+    cards = packs("extra/cards", 128)
+    shared = {}
+    for group in meta["tell"]["groups"]:
+        members = set(group)
+        assert len(members) == len(group) > 1
+        for sid in members:
+            assert sid not in shared and "tell" in cards[sid][1]
+            shared[sid] = members
+    grids = packs("extra/relief", 128)
+    assert set(cards) <= ids and len(cards) == totals["cards"]
+    assert set(grids) == {sid for sid, (_, c) in cards.items() if "relief" in c}
+    counts = Counter()
+    alphabet = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_"
+    for sid, (key, card) in cards.items():
+        assert key == details[sid][0]
+        counts.update(card.keys())
+        if "sea" in card:
+            sea = card["sea"]
+            assert len(sea["q"]) == 4 and sorted(sea["q"]) == sea["q"]
+            assert 0 <= sea["r"] <= 100 and sea["n"] > 0
+        if "fog" in card:
+            fog = card["fog"]
+            assert 0 < fog["f"] <= fog["d"] and len(fog["m"]) == 12
+            assert all(0 <= v <= 1000 for v in fog["m"])
+        if "tell" in card:
+            t = card["tell"]
+            assert t["w"] == len(shared.get(sid, {sid})) - 1
+            assert t["n"] <= min(t["w"], t["p"]) and len(t["s"]) == min(8, t["n"])
+            for other, gap in t["s"]:
+                assert (
+                    other != sid
+                    and other in shared[sid]
+                    and other in cards
+                    and "tell" in cards[other][1]
+                    and gap >= 0
+                )
+        if "edge" in card:
+            series = card["edge"]["d"]
+            assert len(series) == 9 and sum(v is not None for v in series) >= 7
+        if "dates" in card:
+            counts["date_rows"] += len(card["dates"])
+        if "relief" in card:
+            r = card["relief"]
+            assert r["l"] == sorted(r["l"]) and r["s"] == sorted(r["s"])
+            assert (
+                len(r["s"]) == len(r["l"]) and 0 <= min(r["s"]) <= max(r["s"]) <= 1000
+            )
+            j, data = grids[sid]
+            assert j == key and len(data) % 2 == 0 and data
+            allowed = set(alphabet[: len(r["l"]) + 1] + alphabet[15])
+            assert set(data[::2]) <= allowed
+            assert sum(alphabet.index(n) for n in data[1::2]) == 240 * 92
+    for field in ("sea", "fog", "edge", "relief", "tell", "dates", "date_rows"):
+        assert counts[field] == totals[field], field
+    heights = read("extra/towers.json")
+    rows = heights["rows"]
+    assert len(rows) == len({r[0] for r in rows}) == totals["towers"]
+    assert [r[1] for r in rows] == sorted((r[1] for r in rows), reverse=True)
+    assert len(heights["outlines"]) == totals["outlines"]
+    assert heights["credits"].keys() == heights["outlines"].keys()
+    for sid, m, kind, *_ in rows:
+        assert m == details[sid][1]["tower"]["m"], sid
+        assert (kind == "o") == (sid in heights["outlines"]), sid
+        if kind == "o":
+            outline = details[sid][1]["outline"]
+            assert heights["credits"][sid] == [
+                outline[k] for k in ("by", "license", "page", "license_url")
+            ], sid
+    plate = read("extra/lenses.json")
+    assigned = {sid for order in plate["orders"] for sid in order["ids"]}
+    assert assigned <= ids and len(assigned) == totals["lens_stations"]
+    for order in plate["orders"]:
+        assert (
+            order["f"] > 0
+            and order["h"] > 0
+            and len(order["ids"]) == len(set(order["ids"]))
+        )
+    assert len(plate["conversions"]) == totals["conversions"]
+    assert all(sid in ids for sid, *_ in plate["conversions"])
+    print("Extra sheets and plates", dict(counts))
+
+
 def check():
     counts = read("counts.json")
     lights = read("lights.json")["lights"]
     assert len(lights) == len({l["i"] for l in lights}) == counts["stations"]
     assert len({l["c"] for l in lights if l["c"]}) == counts["countries"]
     details = packs("details", 128)
+    verify_supplements(lights, details)
     reach = packs("reach", 256)
     credits = read("image-credits.json")
     archived = {v["descriptionurl"] for v in credits.values()}
     images = set()
+    used_photos = set()
+    sites = {
+        "Wikimedia Commons": "https://commons.wikimedia.org/wiki/Category:",
+        "Fyrwiki": "https://wiki.fyr.org/index.php?curid=",
+        "DGLL": "https://www.dgll.nic.in/DGLL-light-house-location/",
+        "KEGM": "https://www.kiyiemniyeti.gov.tr/yer-detay/",
+    }
     total = Counter()
     for l in lights:
         sid = l["i"]
@@ -122,6 +218,12 @@ def check():
                 and len(o["xy"]) >= 6
                 and len(o["xy"]) % 2 == 0
             ), sid
+        total["gallery"] += int("gallery" in d)
+        if "gallery" in d:
+            assert "photo" not in d
+            g = d["gallery"]
+            check_url(g["url"])
+            assert g["url"].startswith(sites[g["by"]]), sid
         for k in ("photo", "outline"):
             if k in d:
                 p = d[k]
@@ -138,6 +240,16 @@ def check():
                         "thumb.wikimedia.org",
                         "upload.wikimedia.org",
                     }
+                    assert p["page"] not in used_photos, sid
+                    used_photos.add(p["page"])
+                    check_url(p["thumb"])
+                    assert (
+                        p["thumb"].startswith("https://") and p["w"] > 0 and p["h"] > 0
+                    )
+                    assert p.get("kind") in (None, "context", "archive")
+                    assert "kind" not in p or p["alt"] == 1
+                    for kind in ("archive", "context"):
+                        total["photos_" + kind] += int(p.get("kind") == kind)
                     total["photos_primary"] += int(not p.get("alt"))
         assert ("v" in l) == ("reach" in d), sid
         if "v" not in l:

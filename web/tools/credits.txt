@@ -36,9 +36,34 @@ Taiwan MOTC, the Queensland Heritage Register, Heritage Council of Victoria
 and Australian Maritime Safety Authority (Australian sources CC BY 4.0).
 First lighting is distinct from construction, reconstruction and lens changes.
 
+Weather, coastal observations and lenses
+
+NOAA National Centers for Environmental Information (1999). Global Surface
+Summary of the Day, GSOD 1.0. Daily fog indicators, 2015–2024, accessed
+15 December 2026. Check the WMO terms before commercial reuse.
+https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ncdc:C00516/html
+https://www.ncei.noaa.gov/data/global-summary-of-the-day/archive/
+Regional wave heights from NOAA/NCEP, GFS-Wave analyses, 2022–2025.
+https://registry.opendata.aws/noaa-gfs-bdp-pds/
+
+Waterline estimates derived from the water class of the 10 m Annual Land Use
+Land Cover product, Impact Observatory, Microsoft and Esri, CC BY 4.0.
+Contains modified Copernicus Sentinel data 2017–2025.
+https://registry.opendata.aws/io-lulc/  https://creativecommons.org/licenses/by/4.0/
+Cross-checks include ESA WorldCover 2020 and 2021 products © ESA WorldCover
+project / Contains modified Copernicus Sentinel data (2020, 2021) processed
+by ESA WorldCover consortium. CC BY 4.0. https://esa-worldcover.org/
+Tidal screening uses HAMTIDE11a, Taguchi et al., Integrated Climate Data
+Center (ICDC), CEN, University of Hamburg, Hamburg, Germany.
+Use for exploration only. Changes in mapped water do not establish cliff retreat.
+
+Lens dimensions adapted from the U.S. Lighthouse Society reference table.
+https://uslhs.org/node/1427
+See data/extra/extra.json for the sources of the architectural and historical notes.
+
 Pictures and drawings
 
-Photographs remain with their authors on Wikimedia Commons and are requested
+Photographs and archive images are credited on Wikimedia Commons and requested
 directly as thumbnails. The caption links to the source and individual terms.
 The separate file image-credits.json lists authors, sources, credits, licences
 and modifications by original file hash. Some outlines are traced, simplified
@@ -46,6 +71,15 @@ and scaled from these images. Where share-alike applies the outline carries
 the same licence as its source. Other drawings are schematic interpretations
 of reported height, colour or construction. The human reference is 1.75 m.
 https://commons.wikimedia.org/  https://creativecommons.org/licenses/
+
+Archive views may include drawings, postcards or earlier towers. A landscape
+shows the surroundings. Additional illustrations were checked by AI and may
+be misidentified. Links to external albums open separate source pages.
+They include Wikimedia Commons, Svenska Fyrsällskapets Fyrwiki
+(https://wiki.fyr.org/), the Directorate General of Lighthouses and Lightships
+of India (DGLL, https://www.dgll.nic.in/) and Türkiye’s Directorate General
+of Coastal Safety (KEGM, https://www.kiyiemniyeti.gov.tr/). Their own terms
+apply. External album links do not transfer any image rights.
 
 Chart and type
 
