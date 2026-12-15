@@ -1,0 +1,596 @@
+"""Build an offline catalogue. Keep experimental layers and rights-separated assets distinct."""
+
+from pathlib import Path
+import os, shutil, subprocess, json, tempfile, gzip, argparse
+import duckdb
+import geopandas as gpd
+import pandas as pd
+import pyarrow.parquet as pq
+import numpy as np
+from .sources import write, sha, OUT
+
+DEST = OUT / "release"
+LAYERS = {
+    "world": "world",
+    "potential": "potential",
+    "hydro": "hydro",
+    "separate/odbl/views": "odbl",
+}
+TABLES = {
+    "vintage": "global/vintage",
+    "event_claims": "global/event_claims",
+    "spanish_1847": "transcripts/es1847",
+    "historic_towers": "transcripts/towers1847",
+    "stations": "global/stations",
+    "entities": "global/PharosGlobal",
+    "membership": "global/membership",
+    "lights": "global/lights",
+    "national_links": "global/national_links",
+    "signal_programs": "signals",
+    "towers": "global/tower_observations",
+    "lenses": "global/lens_dimensions",
+    "structures": "hybrid/structures",
+    "optics": "world/optics",
+    "photometry": "world/photometry",
+    "footprints": "world/footprints",
+    "sectors": "world/sectors",
+    "heroes": "hybrid/hero_candidates",
+    "details": "hybrid/details",
+    "neighbors": "hybrid/knn",
+    "shortlist": "hybrid/shortlist",
+    "service_claims": "global/service_claims",
+}
+KEYS = {
+    "vintage": "light_id",
+    "event_claims": "event_id",
+    "stations": "station_id",
+    "entities": "entity_id",
+    "membership": "entity_id",
+    "lights": "light_id",
+    "signal_programs": "record_id",
+    "lenses": '"order"',
+    "structures": "record_id",
+    "optics": "light_id",
+    "heroes": "qid",
+    "details": "qid",
+    "neighbors": "qid,rank",
+    "sectors": "light_id,ordinal",
+    "photometry": "light_id,colour",
+    "footprints": "fid_opt",
+}
+EXTRA = [
+    "transcripts/iberia_sources.json",
+    "global/laboratory.json",
+    "global/ontology.json",
+    "global/station_coverage.csv",
+    "global/stations.json",
+    "hybrid/dinov2.npy",
+    "hybrid/calibration.json",
+    "hybrid/comparison.json",
+    "world/report.json",
+    "world/dem_manifest.json",
+]
+SIDE = {
+    "vintages": [
+        "vintages/" + n
+        for n in (
+            "new_catalogs.parquet",
+            "new_sectors.parquet",
+            "fi_lamps.parquet",
+            "fi_photometry.json",
+            "new_catalogs_summary.json",
+        )
+    ],
+    "monthly_corpus": [
+        "monthly_corpus/" + n
+        for n in (
+            "monthly.parquet",
+            "cells.parquet",
+            "checks.csv",
+            "pages.csv",
+            "metrics.json",
+            "annual_checks.csv",
+            "coverage.csv",
+            "manifest.json",
+        )
+    ],
+    "maritime": [
+        "research_only/maritime/" + n
+        for n in (
+            "losses.parquet",
+            "station_losses.parquet",
+            "optical_context.parquet",
+            "matched_distances.parquet",
+            "report.json",
+        )
+    ],
+    "ocr": [
+        "cells/monthly.parquet",
+        "cells/metrics.json",
+        "cells/checks.csv",
+        "transcripts/report.json",
+        "transcripts/spanish_locator.parquet",
+    ],
+    "nearby": [
+        "research_only/nearby/" + name
+        for name in (
+            "references.parquet",
+            "nearby.parquet",
+            "modern_context.parquet",
+            "report.json",
+            "dated_claims.parquet",
+        )
+    ],
+    "odbl": [
+        "odbl/license.json",
+        "odbl/sector_agreement.json",
+        "odbl/sector_agreement.parquet",
+        "odbl/tower_links.parquet",
+        "odbl/seamarks.parquet",
+        "odbl/qid_links.parquet",
+        "odbl/coverage.json",
+    ],
+    "coast": [
+        "coast/" + f
+        for f in (
+            "coast.parquet",
+            "annual.parquet",
+            "station_map.parquet",
+            "scenes.parquet",
+            "NOTICE.txt",
+            "GSHHG_LICENSE.txt",
+            "metrics.json",
+        )
+    ],
+    "weather": [
+        "research_only/visibility/" + f
+        for f in ("weather_links.parquet", "weather_stations.parquet", "report.json")
+    ],
+    "history": [
+        "history/nps.json",
+        "history/nps_links.parquet",
+        "history/nps_inventory.parquet",
+        "history/nps_former.parquet",
+        "research_only/manufacturers.parquet",
+        "research_only/optic_intervals.parquet",
+        "research_only/censuses.parquet",
+        "research_only/national_crosswalk.parquet",
+        "research_only/census_crosswalk.parquet",
+    ],
+    "research": ["research_only/hotham/diagnostics.json", "designs/eligibility.json"],
+}
+
+
+def copy(root, src, dst=None):
+    target = root / (dst or src)
+    target.parent.mkdir(exist_ok=True, parents=True)
+    # Only immutable reference vector runs are hard-linked. No raw data are copied.
+    if any(str(src).startswith(k + "/vectors/") for k in LAYERS):
+        os.link(OUT / src, target)
+    else:
+        shutil.copyfile(OUT / src, target)
+
+
+def catalogue(root):
+    stations = gpd.read_parquet(root / "global/stations.parquet")
+    t = stations[["station_id", "name", "country", "lat", "lon"]].copy()
+    t[["lat", "lon"]] = t[["lat", "lon"]].round(6)
+    t = t.sort_values(["name", "station_id"])
+    index = dict(
+        columns=t.columns.to_list(),
+        rows=json.loads(t.to_json(orient="values", force_ascii=False)),
+    )
+    data = json.dumps(
+        index, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+    ).encode()
+    (root / "search.json").write_bytes(data)
+    (root / "search.json.gz").write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
+    geo = stations[stations.has_coordinates][
+        ["station_id", "name", "country", "cohort", "geometry"]
+    ]
+    if not geo.is_valid.all() or geo.geometry.isna().any():
+        raise ValueError("Check station geometries")
+    geo.to_file(root / "stations.fgb", driver="FlatGeobuf", index=False)
+    pts = gpd.read_file(root / "stations.fgb")
+    if set(pts.station_id) != set(geo.station_id):
+        raise ValueError("FlatGeobuf keys")
+    mercator = geo[geo.geometry.y.abs() <= 85.05112878]
+    mercator.to_crs(3857).to_file(
+        root / "stations.pmtiles",
+        layer="stations",
+        driver="PMTiles",
+        dataset_options={
+            "DESCRIPTION": "PharosAtlas. Experimental. Not for navigation.",
+            "MINZOOM": "0",
+            "MAXZOOM": "8",
+            "MAX_FEATURES": "50000",
+            "MAX_SIZE": "6000000",
+            "EXTENT": "8192",
+            "BUFFER": "0",
+        },
+        index=False,
+    )
+    display = gpd.read_file(root / "stations.pmtiles", layer="stations", zoom_level=8)
+    missing = set(mercator.station_id) - set(display.station_id)
+    if missing:
+        raise ValueError(f"PMTiles missing stations: {len(missing)}")
+    return dict(
+        geocoded=len(geo),
+        maxzoom_ids=display.station_id.nunique(),
+        excluded_polar=len(geo) - len(mercator),
+    )
+
+
+def database(root):
+    c = duckdb.connect()
+    c.execute("SET threads=3")
+    c.execute("SET enable_geoparquet_conversion=false")
+    c.execute(
+        f"ATTACH '{(root / 'pharos.duckdb').as_posix()}' AS pharos (STORAGE_VERSION 'v1.2.0')"
+    )
+    c.execute("USE pharos")
+    counts = {}
+    for name, src in TABLES.items():
+        path = root / (src + ".parquet")
+        c.execute(f"CREATE TABLE {name} AS SELECT * FROM read_parquet(?)", [str(path)])
+        counts[name] = c.execute(f"SELECT count(*) FROM {name}").fetchone()[0]
+        if counts[name] != pq.read_metadata(path).num_rows:
+            raise ValueError(src)
+        if name in KEYS:
+            c.execute(f"CREATE UNIQUE INDEX key_{name} ON {name}({KEYS[name]})")
+    for table, col in [
+        ("membership", "station_id"),
+        ("lights", "record_id"),
+        ("lights", "entity_id"),
+        ("footprints", "light_id"),
+        ("stations", "country"),
+        ("entities", "qid"),
+        ("towers", "station_id"),
+        ("event_claims", "station_id"),
+    ]:
+        c.execute(f"CREATE INDEX lookup_{table}_{col} ON {table}({col})")
+    c.execute("""CREATE VIEW station_lights AS
+         SELECT m.station_id,l.*,o.status AS optical_status,o.shard,s.signature,s.timing,s.audio, v.status_evidence,v.optical_mismatch,v.suppress_current_display,v.present_day_claim_allowed
+         FROM lights l JOIN membership m USING(entity_id) JOIN optics o USING(light_id)
+         JOIN vintage v USING(light_id)
+         LEFT JOIN signal_programs s ON s.record_id=l.record_id""")
+    c.execute("""CREATE VIEW station_images AS
+        SELECT h.* FROM heroes h""")
+    c.execute("""CREATE VIEW catalog_light_candidates AS
+        SELECT * FROM station_lights WHERE NOT suppress_current_display AND
+        status_evidence IN ('listed_active','uscg_snapshot')""")
+    for sql, want in [
+        ("SELECT count(*) FROM vintage WHERE present_day_claim_allowed", 0),
+        (
+            "SELECT count(*) FROM vintage WHERE status_evidence='possible_extinction' AND NOT suppress_current_display",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM vintage WHERE perm_ref_license_tier IS NOT NULL AND perm_ref_license_tier NOT IN ('public_domain_cc0','permissive_attribution')",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM event_claims WHERE treatment_eligible OR review_source IS NULL",
+            0,
+        ),
+        ("SELECT count(*) FROM station_lights", counts["lights"]),
+        ("SELECT count(*) FROM station_images", counts["heroes"]),
+        (
+            "SELECT count(*) FROM heroes ANTI JOIN membership m ON 'wd:'||qid=m.entity_id AND heroes.station_id=m.station_id",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM heroes WHERE station_id IN (SELECT station_id FROM heroes GROUP BY 1 HAVING COUNT(*)>1)",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM event_claims ANTI JOIN membership USING(station_id,entity_id)",
+            0,
+        ),
+        (
+            "SELECT count(*) FROM event_claims WHERE NOT open_redistribution_ok OR review_status!='candidate'",
+            0,
+        ),
+        ("SELECT count(*) FROM details WHERE NOT scored OR scored IS NULL", 0),
+        (
+            "SELECT count(*) FROM neighbors",
+            counts["heroes"] * min(counts["heroes"] - 1, 10),
+        ),
+        ("SELECT count(*) FROM membership ANTI JOIN stations USING(station_id)", 0),
+        ("SELECT count(*) FROM footprints ANTI JOIN optics USING(light_id)", 0),
+        (
+            "SELECT count(*) FROM neighbors WHERE neighbor=qid OR cosine NOT BETWEEN -1 AND 1",
+            0,
+        ),
+        ("SELECT count(*) FROM neighbors n ANTI JOIN heroes h ON n.neighbor=h.qid", 0),
+        ("SELECT count(*) FROM heroes ANTI JOIN details USING(sha1,qid)", 0),
+        (
+            "SELECT count(*) FROM heroes WHERE NOT license_complete OR NOT chromatic OR NOT candidate",
+            0,
+        ),
+    ]:
+        if c.execute(sql).fetchone()[0] != want:
+            raise ValueError(sql)
+    c.execute("CHECKPOINT pharos")
+    c.close()
+    return counts
+
+
+def check_vision(root):
+    heroes = pd.read_parquet(root / "hybrid/hero_candidates.parquet")
+    vectors = np.load(root / "hybrid/dinov2.npy", allow_pickle=False)
+    knn = pd.read_parquet(root / "hybrid/knn.parquet")
+    if (
+        vectors.dtype != np.float32
+        or vectors.shape != (len(heroes), 1024)
+        or not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-5)
+    ):
+        raise ValueError("DINO layout")
+    ix = heroes.set_index("qid").embedding_row
+    if sorted(ix) != list(range(len(heroes))):
+        raise ValueError("Index vector")
+    for start in range(0, len(knn), 2000):
+        q = knn.iloc[start : start + 2000]
+        dots = np.sum(vectors[ix.loc[q.qid]] * vectors[ix.loc[q.neighbor]], axis=1)
+        if not np.allclose(dots, q.cosine, atol=1e-5):
+            raise ValueError("KNN cosine")
+
+
+def inventory(root):
+    meta = {}
+    for path in sorted(root.rglob("*")):
+        if (
+            not path.is_file()
+            or path.parent == root
+            and path.name in ["manifest.json", "SHA256SUMS"]
+        ):
+            continue
+        key = path.relative_to(root).as_posix()
+        row = dict(bytes=path.stat().st_size, sha256=sha(path))
+        if path.suffix == ".parquet":
+            md = pq.ParquetFile(path)
+            row["rows"] = md.metadata.num_rows
+            row["schema"] = {a.name: str(a.type) for a in md.schema_arrow}
+            if b"geo" in (md.schema_arrow.metadata or {}):
+                row["crs"] = "EPSG:4326"
+        meta[key] = row
+    return meta
+
+
+def pack(root):
+    for src in [n + ".parquet" for n in TABLES.values()] + EXTRA:
+        copy(root, src)
+    for group, paths in SIDE.items():
+        for path in paths:
+            copy(root, path, "separate/" + group + "/" + Path(path).name)
+    for layer, label in LAYERS.items():
+        if layer != "world":
+            if layer != "potential":
+                for name in ("source.json", "sectors.parquet"):
+                    copy(root, layer + "/" + name)
+            for name in (
+                "report.json",
+                "optics.parquet",
+                "footprints.parquet",
+                "photometry.parquet",
+                "dem_manifest.json",
+            ):
+                copy(root, layer + "/" + name)
+        report = json.loads((root / layer / "report.json").read_bytes())
+        if not report["strict"] or report["processed"] != report["requests"]:
+            raise ValueError("Incomplete grid analysis")
+        manifests = sorted((OUT / layer / "vectors").glob("*/*/manifest.json"))
+        if report["shards"] != len(manifests):
+            raise ValueError("Missing receipts")
+        for manifest in manifests:
+            f = json.loads(manifest.read_bytes())
+            for file in [*f["sha256"], manifest.name]:
+                src = manifest.parent / file
+                if file != manifest.name and sha(src) != f["sha256"][file]:
+                    raise ValueError(src)
+                copy(root, src.relative_to(OUT))
+        shards = pd.read_parquet(root / layer / "footprints.parquet").shard.unique()
+        if len(shards) != report["vector_shards"]:
+            raise ValueError("Vector layer drift")
+        tiles = layer + "/tiles/"
+        copy(root, tiles + "manifest.json")
+        receipt = json.loads((root / tiles / "manifest.json").read_bytes())
+        if receipt["layer"] != label or set(receipt["inputs"]) != set(shards):
+            raise ValueError("PMTiles inputs do not match vector index")
+        matrix = pd.read_parquet(root / layer / "footprints.parquet")
+        expected = (
+            (
+                matrix.kind
+                + "-"
+                + matrix.visibility_nm.astype(int).astype(str)
+                + ".pmtiles"
+            )
+            .value_counts()
+            .to_dict()
+        )
+        if {k: v["features"] for k, v in receipt["archives"].items()} != expected:
+            raise ValueError("Scenario cardinality mismatch")
+        for name, item in receipt["archives"].items():
+            copy(root, tiles + name)
+            file = root / tiles / name
+            if sha(file) != item["sha256"] or file.stat().st_size != item["bytes"]:
+                raise ValueError("PMTiles digest mismatch")
+        for shard in shards:
+            if receipt["inputs"][shard] != sha(root / shard / "views.pmtiles"):
+                raise ValueError("Stale PMTiles source")
+            if (
+                not shard.startswith(layer + "/vectors/")
+                or not (root / shard / "views.pmtiles").exists()
+            ):
+                raise ValueError(shard)
+    p = pd.read_parquet(root / "potential/optics.parquet")
+    g = pd.read_parquet(root / "world/optics.parquet")
+    if (
+        p.station_id.isin(g[g.samples.notna()].station_id).any()
+        or p.status.eq("visible").any()
+    ):
+        raise ValueError("Misleading potential layer")
+    osm = pd.read_parquet(root / "separate/odbl/views/optics.parquet")
+    if (
+        not osm.light_id.str.startswith("osm:").all()
+        or osm.loc[osm.samples.notna(), "station_id"]
+        .isin(
+            set(g.loc[g.samples.notna(), "station_id"])
+            | set(p.loc[p.samples.notna(), "station_id"])
+        )
+        .any()
+    ):
+        raise ValueError("Overlapping ODbL coverage")
+    process = root / "separate/maritime"
+    audit = json.loads((process / "report.json").read_bytes())
+    if (
+        audit["publishable"]
+        or audit["estimate"] is not None
+        or any(sha(Path(k)) != v for k, v in audit["inputs"].items())
+    ):
+        raise ValueError("Stale maritime evidence")
+    for name, digest in audit["outputs"].items():
+        if sha(process / (name + ".parquet")) != digest:
+            raise ValueError("Unexpected maritime output")
+    records = pd.read_parquet(process / "losses.parquet")
+    assoc = pd.read_parquet(process / "station_losses.parquet")
+    ctx = pd.read_parquet(process / "optical_context.parquet")
+    stations = pd.read_parquet(root / "global/stations.parquet", columns=["station_id"])
+    if (
+        records.causal_eligible.any()
+        or ctx.historical_exposure.notna().any()
+        or not assoc.station_id.isin(stations.station_id).all()
+        or not assoc.reference_id.isin(records.reference_id).all()
+    ):
+        raise ValueError("Invalid station-loss joins")
+    for name in ("references", "nearby", "modern_context"):
+        r = pd.read_parquet(root / ("separate/nearby/" + name + ".parquet"))
+        if name == "references":
+            ref = set(r.reference_id)
+            if r.causal_eligible.any():
+                raise ValueError("Unreviewed archive entry")
+        elif not set(r.reference_id) <= ref:
+            raise ValueError("Unknown reference")
+    if r.historical_exposure.notna().any():
+        raise ValueError("Modern optics leaked into historical inference")
+    obs = pd.read_parquet(root / "separate/coast/coast.parquet").reset_index()
+    obs["entity_id"] = obs.site_id.where(
+        ~obs.site_id.str.startswith("Q"), "wd:" + obs.site_id
+    )
+    lookup = pd.read_parquet(root / "global/membership.parquet")
+    coverage = obs[["site_id", "entity_id"]].merge(
+        lookup, on="entity_id", validate="1:1"
+    )
+    if len(coverage) != len(obs):
+        raise ValueError("Unmapped coastal geometry")
+    coverage.to_parquet(root / "separate/coast/entity_links.parquet", index=False)
+    status = json.loads((root / "separate/research/eligibility.json").read_text())
+    if status["publishable"] or any(
+        d["estimate"] is not None for d in status["designs"].values()
+    ):
+        raise ValueError("Unexpected effect in screening artifact")
+    if any(
+        sha(Path(name)) != digest for name, digest in status["inputs_sha256"].items()
+    ):
+        raise ValueError("Stale historical audit")
+    write(
+        root / "causal_status.json",
+        {"publishable": False, "designs": status["designs"]},
+    )
+    (
+        root / "NOTICE.txt"
+    ).write_text("""PharosAtlas — experimental research snapshot. Not for navigation.
+Local evaluation only until source, station status and rights review is complete.
+Preserve attribution and verify source-specific terms in docs/FRONTEND_DATA_CONTRACT.md.
+No binary photographs included. Individual file terms in hybrid/hero_candidates.parquet.
+The separate/odbl directory is © OpenStreetMap contributors, ODbL 1.0.
+https://www.openstreetmap.org/copyright
+potential/ is unrestricted terrain line-of-sight at a reported focal height with no sector evidence.
+No optical layer attests current operation or historical exposure.
+hydro/ uses SHOM Balisage June 2026 (Licence Ouverte 2.0) and Väylävirasto December 2026 (CC BY 4.0).
+Derived data. Individual attributions, terms and links in optics.parquet and separate/vintages.
+Terrain is Copernicus DEM GLO-30. Retain the attribution in each vector NOTICE.txt.
+Vintage checks reference the national sources in global/vintage.parquet.
+All multimedia credits must be preserved. Treat Commons attribution strings as untrusted text.
+Events are claims. Verify each transcription and licence before further use.
+Do not merge separate/ into the independent catalog or ship its contents without a rights review.
+""")
+    points = catalogue(root)
+    print(points, flush=True)
+    counts = database(root)
+    check_vision(root)
+    env = {**os.environ, "NODE_PATH": str(Path("_local/wasm/node_modules").resolve())}
+    wasm = subprocess.run(
+        ["node", "pipeline/check_wasm.cjs", str(root)],
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    test = json.loads(wasm.stdout.strip().splitlines()[-1])
+    print(test, flush=True)
+    assets = inventory(root)
+    write(
+        root / "manifest.json",
+        dict(
+            schema_version="0.3.0",
+            release_ready=False,
+            points=points,
+            table_rows=counts,
+            wasm=test,
+            files=assets,
+        ),
+    )
+    hashes = {key: v["sha256"] for key, v in assets.items()}
+    hashes["manifest.json"] = sha(root / "manifest.json")
+    (root / "SHA256SUMS").write_text(
+        "".join(f"{k}  {f}\n" for f, k in sorted(hashes.items()))
+    )
+    print(
+        len(assets),
+        sum(x["bytes"] for x in assets.values()),
+        sha(root / "manifest.json"),
+    )
+
+
+def publish():
+    with tempfile.TemporaryDirectory(dir=OUT, prefix=".pack-") as temp:
+        p = Path(temp) / "release"
+        p.mkdir()
+        try:
+            pack(p)
+        except subprocess.CalledProcessError as e:
+            print(e.stderr[-1400:])
+            raise
+        if DEST.exists():
+            if not (DEST / "manifest.json").exists():
+                raise FileExistsError(DEST)
+            DEST.rename(Path(temp) / "old")
+        try:
+            p.rename(DEST)
+        except BaseException:
+            if (Path(temp) / "old").exists():
+                (Path(temp) / "old").rename(DEST)
+            raise
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--verify", action="store_true")
+    if parser.parse_args().verify:
+        inventory_files = inventory(DEST)
+        manifest = json.loads((DEST / "manifest.json").read_bytes())
+        if inventory_files != manifest["files"]:
+            raise ValueError("Unexpected or changed release contents")
+        lines = (DEST / "SHA256SUMS").read_text().splitlines()
+        if len(lines) != len(inventory_files) + 1 or {
+            line.split("  ", 1)[1] for line in lines
+        } != set(inventory_files) | {"manifest.json"}:
+            raise ValueError("Incomplete checksums")
+        for line in lines:
+            expected, name = line.split("  ", 1)
+            if sha(DEST / name) != expected:
+                raise ValueError(name)
+        print("Verified", sha(DEST / "manifest.json"))
+    else:
+        publish()

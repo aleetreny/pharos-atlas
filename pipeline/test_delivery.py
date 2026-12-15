@@ -1,0 +1,212 @@
+"""Cross-layer invariants and adversarial cases. Run after the offline bundle has been built."""
+
+import json
+import gzip
+import unittest
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import duckdb
+from .release import DEST, LAYERS, TABLES, check_vision
+from .tilepack import scale
+from .maritime_screen import probe, match_balance
+from .odbl_optics import attributes
+from .hydro import check_lamps
+from .photometric_audit import phases
+from .sources import OUT
+
+
+class TransformationTests(unittest.TestCase):
+    def test_mvt_zigzag(self):
+        # (1,-1) and a triangle with a negative delta
+        self.assertEqual(
+            scale([9, 2, 1, 18, 4, 4, 7, 3, 15], 2), [9, 4, 3, 18, 8, 8, 15, 7, 15]
+        )
+        for bad in ([9], [14], [0], [9, 2**32 - 1, 0], [8, 9]):
+            with self.assertRaises(ValueError):
+                scale(bad, 2)
+        with self.assertRaises(ValueError):
+            scale([15], 3)
+
+    def test_finnish_phase_totals(self):
+        self.assertEqual(
+            phases("2*(0,75+3,05) + 10,80 + 0,75 + 10,85=30,00 s", "Fl (2 + 1) 30 s"),
+            [750, 3050, 750, 13850, 750, 10850],
+        )
+        self.assertEqual(
+            phases("6*(0,15+0,45) + 2,00 + 4,40=10,00 s", "VQ (6) + LFl 10 s"),
+            [150, 450] * 6 + [2000, 4400],
+        )
+        self.assertEqual(
+            phases("3*(0,15+0,45) + 3,20=5,00 s", "VQ (3) 5 s"),
+            [150, 450, 150, 450, 150, 3650],
+        )
+        with self.assertRaises(ValueError):
+            phases("4*(0,5+1,5) + 7,5=15,0 s", "Fl (4) 15 s")
+        with self.assertRaises(ValueError):
+            phases("0,2+0,5=0,7 s", "Fl 1 s")
+
+    def test_lamp_ambiguity(self):
+        self.assertEqual(
+            check_lamps([("R", 21, 15, 345, 12), ("W", 21, 21, 12, 23)])["range_raw"],
+            "R 15 W 21",
+        )
+        for second in [
+            ("R", 20, 12, 32, 40),
+            ("G", 21, 12, 0, 72),
+            ("W", 21, 12, None, None),
+            ("R", 21, 12, 32, 40),
+        ]:
+            with self.assertRaises(ValueError):
+                check_lamps([("R", 21, 15, 345, 12), second])
+        tags = {
+            "seamark:light:height": "23",
+            "seamark:light:range": "12",
+            "seamark:light:colour": "white",
+        }
+        self.assertEqual(attributes(tags)["focal_m"], 23)
+        for k, v in [
+            ("colour", "red;white"),
+            ("range", "5km"),
+            ("sector_start", "84"),
+            ("orientation", "45"),
+        ]:
+            with self.assertRaises(ValueError):
+                attributes({**tags, "seamark:light:" + k: v})
+
+    def test_perturbation_retains_unknown_and_outer_points(self):
+        grid = dict(
+            lat=0,
+            lon=0,
+            step_m=30,
+            edges=np.arange(0, 361, 90),
+            colours=np.array(list("WGRB")),
+            state=np.array([[4, 2]] * 4),
+        )
+        s, c, d = probe(grid, np.array([0.0]), np.array([0.0]), np.array([100.0]))
+        self.assertEqual(s.tolist(), [[4] + [2] * 8 + [5] * 8])
+        self.assertEqual(c.shape, d.shape)
+        self.assertEqual(set(c[0]), set("WGRB"))
+
+    def test_balance_pairs_are_disjoint(self):
+        a = pd.DataFrame(
+            dict(
+                light_id=["a"] * 4,
+                source_id=["s"] * 4,
+                decade=[1850, 1850, 1850, 1860],
+                reference_id=list("jkln"),
+                modern_state=["open", "shadow", "shadow", "open"],
+                light_distance_m=[10, 11, 12, 12],
+            )
+        )
+        b = match_balance(a)
+        self.assertEqual(len(b), 3)
+        self.assertEqual(set(b.open_reference), {"j"})
+
+
+class BundleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.info = json.loads((DEST / "manifest.json").read_bytes())
+
+    def test_table_counts(self):
+        with duckdb.connect(str(DEST / "pharos.duckdb"), read_only=True) as db:
+            for table, name in TABLES.items():
+                n = db.execute("SELECT count(*) FROM " + table).fetchone()[0]
+                self.assertEqual(n, self.info["files"][name + ".parquet"]["rows"])
+            self.assertFalse(
+                db.execute(
+                    "SELECT count(*) FROM vintage WHERE present_day_claim_allowed"
+                ).fetchone()[0]
+            )
+            self.assertGreater(
+                db.execute(
+                    "SELECT count(*) FROM vintage WHERE status_evidence='possible_extinction' AND suppress_current_display"
+                ).fetchone()[0],
+                0,
+            )
+            self.assertEqual(
+                db.execute(
+                    "SELECT COUNT(*) FROM catalog_light_candidates WHERE suppress_current_display"
+                ).fetchone()[0],
+                0,
+            )
+            self.assertFalse(
+                db.execute(
+                    "SELECT COUNT(*) FROM event_claims WHERE treatment_eligible"
+                ).fetchone()[0]
+            )
+
+    def test_manifest_does_not_include_restricted_rasters(self):
+        self.assertFalse(self.info["release_ready"])
+        for f in self.info["files"]:
+            self.assertNotIn(
+                Path(f).suffix.lower(),
+                {".img", ".tif", ".pdf", ".jpg", ".png", ".jpeg", ".npz"},
+            )
+            self.assertFalse(".." in Path(f).parts or Path(f).is_absolute())
+            if "odbl" in f:
+                self.assertTrue(f.startswith("separate/odbl/"))
+
+    def test_station_search_keys(self):
+        search = (DEST / "search.json").read_bytes()
+        self.assertEqual(
+            gzip.decompress((DEST / "search.json.gz").read_bytes()), search
+        )
+        js = json.loads(search)
+        idx = js["columns"].index("station_id")
+        keys = [r[idx] for r in js["rows"]]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(
+            set(keys),
+            set(
+                pd.read_parquet(
+                    DEST / "global/stations.parquet", columns=["station_id"]
+                ).station_id
+            ),
+        )
+
+    def test_historical_guard(self):
+        status = json.loads((DEST / "causal_status.json").read_bytes())
+        self.assertFalse(status["publishable"])
+        for d in status["designs"].values():
+            self.assertIsNone(d["estimate"])
+        base = DEST / "separate/maritime"
+        pairs = pd.read_parquet(base / "station_losses.parquet")
+        self.assertTrue(pairs.distance_m.le(15 * 1852).all())
+        ctx = pd.read_parquet(base / "optical_context.parquet")
+        self.assertTrue(ctx.historical_exposure.isna().all())
+        self.assertTrue((ctx.modern_n_open + ctx.modern_n_shadow).le(17).all())
+        self.assertFalse((ctx.visible_fog & ~ctx.visible_clear).any())
+        self.assertFalse((ctx.visible_haze & ~ctx.visible_clear).any())
+
+    def test_gdal_coverage(self):
+        report = json.loads((OUT / "vector_audit.json").read_text())
+        self.assertEqual(
+            set(report),
+            {
+                k
+                for k in self.info["files"]
+                if "/tiles/" in k and k.endswith(".pmtiles")
+            },
+        )
+        for name, r in report.items():
+            self.assertEqual(r["sha256"], self.info["files"][name]["sha256"])
+            self.assertEqual(r["zooms"]["10"]["missing"], 0)
+        for path in LAYERS:
+            self.assertTrue(
+                json.loads((DEST / path / "report.json").read_bytes())["strict"]
+            )
+
+    def test_photo_links(self):
+        check_vision(DEST)
+        review = pd.read_csv("research/validation/photo_review.csv")
+        hero = pd.read_parquet(DEST / "hybrid/hero_candidates.parquet")
+        self.assertFalse(
+            set(review.loc[review.visibly_monochrome.eq(1), "sha1"]) & set(hero.sha1)
+        )
+        self.assertTrue(hero.license_complete.all())
+
+
+if __name__ == "__main__":
+    unittest.main()
