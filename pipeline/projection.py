@@ -1,6 +1,7 @@
 """Reconcile the independent source snapshots before release. No silent merges of tower episodes."""
 
-import csv, json
+import csv, json, hashlib
+from pathlib import Path
 import pandas as pd
 import geopandas as gpd
 from .sources import OUT, RAW, sha, write
@@ -142,6 +143,79 @@ def identities(n, r, v, l, m):
     return v, len(conflicts)
 
 
+def dated_events(s):
+    """Project only explicit, individually reviewed federal claims. These are station episodes."""
+    review = Path("research/validation/chronicle_projection.csv")
+    keys = ["event_id", "station_id", "event_year", "event_type"]
+    events = pd.read_parquet(BASE / "event_claims.parquet")
+    x = events.merge(
+        pd.read_csv(review), on=keys, how="outer", validate="1:1", indicator=True
+    )
+    evidence = pd.read_parquet(OUT / "chronicles/chronicle_events.parquet").set_index(
+        "event_id"
+    )
+    if (
+        len(x) != 42
+        or not x._merge.eq("both").all()
+        or not x.match_status.eq("matched_high").all()
+        or not x.open_redistribution_ok.all()
+        or x.treatment_eligible.any()
+        or not x.event_id.map(evidence.evidence_quote)
+        .map(lambda q: hashlib.sha256(q.encode()).hexdigest())
+        .eq(x.evidence_sha256)
+        .all()
+    ):
+        raise ValueError("Changed federal evidence")
+    x = x.sort_values("event_id")
+    for kind, label, target in [
+        ("first_lit", "explicit_first_exhibition", "year_first_lit"),
+        ("fresnel_conversion", "explicit_optic_replacement", "year_fresnel_upgrade"),
+    ]:
+        a = x[x.assessment.eq(label)]
+        if (
+            not a.event_type.eq(kind).all()
+            or a.groupby("station_id").event_year.nunique().gt(1).any()
+        ):
+            raise ValueError("Inconsistent station dates")
+        a = a.drop_duplicates("station_id").set_index("station_id")
+        use = s.station_id.isin(a.index)
+        years = s.station_id.map(a.event_year)
+        if (
+            use.sum() != len(a)
+            or s.loc[use, "code_conflict"].any()
+            or s.loc[use, target].notna().any()
+            or not s.loc[use, "country"].eq("US").all()
+        ):
+            raise ValueError("Disputed tower identity")
+        if (
+            kind == "fresnel_conversion"
+            and not (s.loc[use, "year_first_lit"].fillna(9999) < years[use]).all()
+        ):
+            raise ValueError("Installation must follow first exhibition")
+        s.loc[use, target] = years.loc[use].astype("Int16")
+        s[target + "_claim_id"] = s.station_id.map(a.event_id)
+        s.loc[use & s.date_source.isna(), "dates_basis"] = "reviewed_federal_episode"
+        s.loc[use & s.date_source.notna(), "dates_basis"] = "multiple_federal_episodes"
+        for i in s.index[use]:
+            r = a.loc[s.at[i, "station_id"]]
+            for col, val in [
+                ("date_source", r.review_source),
+                ("date_license", r.license),
+            ]:
+                old = s.at[i, col]
+                s.at[i, col] = (
+                    val
+                    if pd.isna(old)
+                    else " + ".join(dict.fromkeys([*old.split(" + "), val]))
+                )
+    return dict(
+        review_sha256=sha(review),
+        first_lit=int(s.year_first_lit.count()),
+        tower_built=int(s.year_tower_built.count()),
+        fresnel_upgrade=int(s.year_fresnel_upgrade.count()),
+    )
+
+
 def build():
     ROOT.mkdir(exist_ok=True, parents=True)
     load = lambda k: pd.read_parquet(BASE / (k + ".parquet"))
@@ -192,6 +266,20 @@ def build():
     s.loc[s.station_id.eq("wd:Q2508238"), "date_source"] = (
         "https://www.nps.gov/caha/planyourvisit/chls.htm + " + nps["url"]
     )
+    dates_report = dated_events(s)
+    coverage = (
+        s[s.count_default]
+        .groupby(["continent", "country"], dropna=False)
+        .agg(
+            stations=("station_id", "size"),
+            with_position=("has_coordinates", "sum"),
+            first_lit=("year_first_lit", "count"),
+            tower_built=("year_tower_built", "count"),
+            fresnel_upgrade=("year_fresnel_upgrade", "count"),
+            disputed=("code_conflict", "sum"),
+        )
+    )
+    coverage.to_csv(ROOT / "counted_coverage.csv")
     files = {}
     for k, table in [
         ("stations", s),
@@ -214,6 +302,7 @@ def build():
     write(ROOT / "registers.json", first)
     payload = dict(
         stations=len(s),
+        dates=dates_report,
         count_ids=s.count_id.nunique(),
         default_coordinates=int((s.count_default & s.has_coordinates).sum()),
         code_conflicts=len(a),

@@ -80,6 +80,7 @@ KEYS = {
     "footprints": "fid_opt",
 }
 EXTRA = [
+    "global/counted_coverage.csv",
     "global/projection.json",
     "global/measured.json",
     "global/registers.json",
@@ -102,6 +103,10 @@ EXTRA = [
     "world/dem_manifest.json",
 ]
 SIDE = {
+    "transfer": [
+        "research_only/transfer/" + n
+        for n in ("support.parquet", "support.json", "pairs.parquet", "report.json")
+    ],
     "profiles": ["profiles/outlines.parquet", "profiles/report.json"],
     "experimental": ["hybrid/detail_hypotheses.parquet"],
     "monthly_review": [
@@ -185,6 +190,7 @@ SIDE = {
         )
     ],
     "odbl": [
+        "odbl/transfer.json",
         "odbl/license.json",
         "odbl/admission.json",
         "odbl/sector_agreement.json",
@@ -391,6 +397,18 @@ def database(root):
         ),
         ("SELECT count(*) FROM entities WHERE year_tower_built IS NOT NULL", 0),
         (
+            """SELECT count(*) FROM stations s ANTI JOIN event_claims e
+            ON e.event_id=s.year_first_lit_claim_id AND e.station_id=s.station_id AND e.event_year=s.year_first_lit
+            AND e.event_type='first_lit' WHERE s.year_first_lit_claim_id IS NOT NULL""",
+            0,
+        ),
+        (
+            """SELECT count(*) FROM stations s ANTI JOIN event_claims e
+            ON e.event_id=s.year_fresnel_upgrade_claim_id AND e.station_id=s.station_id AND e.event_year=s.year_fresnel_upgrade
+            AND e.event_type='fresnel_conversion' WHERE s.year_fresnel_upgrade_claim_id IS NOT NULL""",
+            0,
+        ),
+        (
             "SELECT count(*) FROM registers WHERE identity_disputed AND candidate_station_id IS NOT NULL",
             0,
         ),
@@ -537,6 +555,15 @@ def check_extensions(root):
     def data(name):
         return pd.read_parquet(side / (name + ".parquet"))
 
+    support = json.loads((side / "transfer/support.json").read_bytes())
+    if (
+        support["gate"] != "research_only"
+        or support["code_sha256"] != sha(Path("pipeline/support.py"))
+        or any(sha(Path(p)) != h for p, h in support["inputs"].items())
+        or sha(side / "transfer/support.parquet") != support["scores_sha256"]
+        or sha(side / "transfer/pairs.parquet") != receipt("transfer")["pairs_sha256"]
+    ):
+        raise ValueError("Stale classifier comparison")
     for name in ("england", "irish"):
         report = receipt(name)
         for src, expected in report["inputs"].items():
@@ -633,6 +660,7 @@ def pack(root):
 
     reconcile()
     sources = set(json.loads((reviewed / "projection.json").read_bytes())["hashes"]) | {
+        "counted_coverage.csv",
         "registers.json",
         "projection.json",
     }

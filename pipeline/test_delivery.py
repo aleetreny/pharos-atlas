@@ -294,6 +294,42 @@ class BundleTests(unittest.TestCase):
                 0,
             )
 
+    def test_reviewed_episodes(self):
+        t = pd.read_parquet(DEST / "global/stations.parquet").set_index("station_id")
+        self.assertEqual(t.loc["wd:Q4286368", "year_first_lit"], 1823)
+        self.assertEqual(t.loc["wd:Q4286368", "year_fresnel_upgrade"], 1854)
+        self.assertEqual(t.loc["wd:Q7995888", "year_fresnel_upgrade"], 1857)
+        self.assertTrue(
+            t.loc[["wd:Q5451374", "wd:Q7207938"], "year_first_lit"].isna().all()
+        )
+        self.assertTrue(
+            t.loc[["wd:Q2503276", "wd:Q5451374", "wd:Q5069654"], "year_fresnel_upgrade"]
+            .isna()
+            .all()
+        )
+        c = pd.read_csv(DEST / "global/counted_coverage.csv")
+        self.assertEqual(c.stations.sum(), t.count_default.sum())
+        self.assertEqual(
+            c.first_lit.sum(), t.loc[t.count_default, "year_first_lit"].notna().sum()
+        )
+
+    def test_scan_review(self):
+        p = DEST / "separate/passages"
+        x = pd.read_parquet(p / "review.parquet")
+        d = pd.read_parquet(p / "passages.parquet")
+        keys = ["volume", "pdf_page", "line", "sha256"]
+        self.assertEqual(
+            len(x.merge(d[d.review & d.light & d.visibility], on=keys, validate="1:1")),
+            38,
+        )
+        self.assertFalse(x.causal_eligible.any())
+        self.assertEqual(x.explicit_stratum.sum(), 13)
+        self.assertFalse(
+            x.loc[x.explicit_stratum, "event_light_category"]
+            .str.contains("clock")
+            .any()
+        )
+
     def test_projection_stations(self):
         import geopandas as gpd
 
