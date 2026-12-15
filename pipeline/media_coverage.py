@@ -65,6 +65,22 @@ def check_sources(table):
     )
 
 
+def check_gallery(review, hashes, selected):
+    kept = review.loc[review.decision.eq("no_obvious_defect"), "sha1"]
+    if (
+        not review.sha1.is_unique
+        or not review.sha1.map(hashes).eq(review.thumb_sha256).all()
+        or not selected.sha1.is_unique
+        or set(kept) != set(selected.sha1)
+        or not selected.gallery_decision.eq("no_obvious_defect").all()
+        or not selected.image_rank.eq(
+            selected.groupby("station_id").cumcount() + 1
+        ).all()
+    ):
+        raise ValueError("Changed thumbnails or inconsistent editorial shortlist")
+    return review.decision.value_counts().to_dict()
+
+
 def build():
     a = OUT / "hybrid"
     t = inventory()
@@ -105,7 +121,12 @@ def build():
     ):
         raise ValueError("Unsafe shortlist")
     available = eligible[eligible.sha1.isin(enc)]
+    gallery_path = Path("research/validation/gallery.csv")
+    info["gallery_decisions"] = check_gallery(
+        pd.read_csv(gallery_path), hashes, selected
+    )
     paths = [
+        gallery_path,
         OUT / "commons.parquet",
         OUT / "commons_p373.parquet",
         a / "triage.parquet",

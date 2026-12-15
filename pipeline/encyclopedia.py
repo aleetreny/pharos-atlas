@@ -208,6 +208,37 @@ def structures():
     return d
 
 
+def screen_gallery(ranked, review):
+    """Freeze the top three before applying editorial vetoes. Never backfill unseen files."""
+    ordered = ranked.loc[ranked.candidate].sort_values(
+        ["category_only", "joint_score", "sha1"], ascending=[True, False, True]
+    )
+    pool = ordered.groupby("station_id").head(3)
+    codes = {
+        "no_obvious_defect",
+        "reject_crop",
+        "reject_scale",
+        "reject_light",
+        "reject_subject",
+        "reject_quality",
+    }
+    if (
+        not review.sha1.is_unique
+        or not pool.sha1.is_unique
+        or set(pool.sha1) != set(review.sha1)
+        or not review.decision.isin(codes).all()
+    ):
+        raise ValueError("Gallery review does not cover the frozen shortlist")
+    ranked["gallery_decision"] = ranked.sha1.map(
+        review.set_index("sha1").decision
+    ).fillna("not_screened")
+    ranked["before_gallery"] = ranked.candidate
+    ranked["candidate"] &= ranked.gallery_decision.eq("no_obvious_defect")
+    picks = ranked.loc[pool.index].loc[lambda x: x.candidate].copy()
+    picks["image_rank"] = 1 + picks.groupby("station_id").cumcount()
+    return picks
+
+
 def index():
     raw = read("enc")
     fields = list(raw)
@@ -309,16 +340,9 @@ def index():
         review.exterior_candidate.eq(0) | review.visibly_monochrome.eq(1), "sha1"
     ]
     ranked.loc[ranked.sha1.isin(veto), "candidate"] = False
+    picks = screen_gallery(ranked, pd.read_csv(REVIEW / "gallery.csv"))
     ranked.to_parquet(ASSETS / "triage.parquet", index=False)
-    picks = (
-        ranked[ranked.candidate]
-        .sort_values(
-            ["category_only", "joint_score", "sha1"], ascending=[True, False, True]
-        )
-        .copy()
-    )
-    picks["image_rank"] = 1 + picks.groupby("station_id").cumcount()
-    picks[picks.image_rank.le(3)].drop(columns=["scores", "row_id"]).to_parquet(
+    picks.drop(columns=["scores", "row_id"]).to_parquet(
         ASSETS / "shortlist.parquet", index=False
     )
     hero = picks[picks.image_rank.eq(1)].reset_index(drop=True)

@@ -12,6 +12,38 @@ from .escarpments import find_edge, bearing_estimate
 
 
 class Tests(unittest.TestCase):
+    def test_gallery_veto(self):
+        from .encyclopedia import screen_gallery
+        from .media_coverage import check_gallery
+
+        ranked = pd.DataFrame(
+            dict(
+                sha1=list("dcba"),
+                station_id="tower",
+                candidate=True,
+                category_only=[True, False, False, False],
+                joint_score=[1, 0.8, 0.9, 0.9],
+            )
+        )
+        labels = pd.DataFrame(
+            dict(
+                sha1=list("abc"),
+                thumb_sha256=list("XYZ"),
+                decision=["reject_subject", "no_obvious_defect", "no_obvious_defect"],
+            )
+        )
+        hashes = dict(zip(labels.sha1, labels.thumb_sha256))
+        kept = screen_gallery(ranked, labels)
+        self.assertEqual(kept.sha1.tolist(), ["b", "c"])
+        self.assertEqual(kept.image_rank.tolist(), [1, 2])
+        self.assertEqual(check_gallery(labels, hashes, kept)["reject_subject"], 1)
+        with self.assertRaises(ValueError):
+            check_gallery(labels, hashes | {"a": "new"}, kept)
+        with self.assertRaises(ValueError):
+            check_gallery(labels, hashes, kept.iloc[::-1])
+        with self.assertRaises(ValueError):
+            screen_gallery(ranked.assign(candidate=True), labels.iloc[:2])
+
     def test_retrospective_totals(self):
         from .annual import bookkeeping
 

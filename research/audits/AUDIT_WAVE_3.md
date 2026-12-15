@@ -43,3 +43,31 @@ La [revisión de materiales](../fabric.md) admite 1.135 evidencias en 963 estaci
 El [laboratorio](../../pipeline/physical.py) incluye nueve tamaños según [USLHS](https://uslhs.org/node/1427). La potencia luminosa depende de la fuente, transmisión, divergencia y duración del destello. No se asigna una candela fija por orden. La tabla de fabricantes queda aislada para revisar derechos. Los datos de torre separan la cota de la lámpara de la dimensión física del edificio.
 
 Dos controles independientes de escala son [Cape Hatteras](https://www.nps.gov/caha/learn/historyculture/constructionandmaintenancefaqs.htm) hasta el remate, 58.887,36 mm, y [Bodie Island, pp. 6–9](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/03000607_text#page=6) hasta el ventilador, 50.109,12 mm. Los decimales proceden de la conversión de unidades. La anchura aparente de una fotografía incluye perspectiva y elementos de la base. La comparación 1:1 solo escala el eje vertical. No se dispone de alzados ortográficos medidos de todo el inventario.
+
+## Cobertura de Commons y similitud
+
+Se verificaron todas las solicitudes P18 y las 4.094 categorías P373 distintas, archivos directos y continuaciones incluidas. De 4.140 QID con declaración P373, 4.095 aportan archivos. Hay 5.746 títulos P18 y 78.268 P373, con 79.698 archivos únicos en la unión y 1.587 asociados a varios QID. Son instantáneas de las consultas, sin recorrido de subcategorías. Véase [el comprobador de cobertura](../../pipeline/media_coverage.py).
+
+El filtro de medio, autor, licencia, restricciones, atribución y unicidad, más los filtros de título y resolución para categorías, deja 61.876 archivos. Se ejecutaron ambos codificadores sobre 6.791 miniaturas. Al completar los metadatos se apartaron 163 por ambigüedad de QID y otras 25 por criterios de admisión. Quedan las 5.237 P18 elegibles y 1.366 P373. Se ha analizado al menos la primera candidata por cada uno de los 5.227 QID elegibles. Las 55.273 restantes de categoría no tienen inferencia. Se aplicó una pausa tras un 429 y se limitó la descarga secuencial con caché. Véanse las [reglas de Wikimedia](https://wikitech.wikimedia.org/wiki/Robot_policy) y la [política de uso](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines). No se ha verificado que cada imagen de categoría corresponda a la torre atribuida.
+
+Antes de la inspección editorial había 2.702 candidatas, 2.654 de ellas principales. El [control de las 2.702 miniaturas](../validation/gallery.md) rechazó 109. Una segunda opción pasó a primera. Quedan 2.593 candidatas en listas de hasta tres por estación. De las 2.547 principales, 2.349 proceden de P18 y 198 solo de P373. Las 373 marcadas como `reviewed` pertenecen a los conjuntos de lectura detallada por agentes. Se contrastaron metadatos y créditos entre asociaciones. La entrega no incluye binarios fotográficos. Los campos de texto se conservan con el HTML eliminado. La autoría y la licencia deben reconfirmarse en la ficha de Commons al reutilizar una foto o su silueta.
+
+Qwen2.5-VL procesó las 2.547 fotos principales finales. De 126 que además tienen un control de atributos finos, 119 conservan algún acuerdo verificable. Se admiten 17 valores de material, 46 de entorno, 109 de estado aparente y 21 de forma. Los atributos se solapan. Esta selección incorpora la lectura del evaluador y carece de validación independiente posterior. El paquete conserva por separado el resultado sin adjudicar.
+
+Los 25.470 vínculos por coseno se contrastan por rango contra la matriz completa en doble precisión, con tolerancia absoluta de 0,000002. Entre los diez vecinos, la coincidencia media del atributo observado en una descripción hidrográfica unívoca se compara con la esperanza de seleccionar una estación del país del vecino, excluyendo el propio origen. Cada origen aporta el mismo peso entre quienes tienen algún par comparable.
+
+| Atributo | Orígenes | Pares | Vecinos DINOv2 | Control por país |
+|---|---:|---:|---:|---:|
+| Forma | 980 | 4.512 | 49,64 % | 33,47 % |
+| Patrón | 363 | 1.627 | 83,41 % | 77,37 % |
+| Base | 1.428 | 9.442 | 70,58 % | 63,26 % |
+
+La similitud de un encuadre completo capta también paisaje y estilo fotográfico. Esta comparación describe asociaciones en el subconjunto observable. No demuestra parentesco arquitectónico ni proporciona negativos independientes.
+
+## Segmentación y lectura de los contornos
+
+Grounding DINO Tiny y SAM ViT-B produjeron las máscaras candidatas. En [512 controles ciegos](../validation/outline_review.md) previos a la última depuración, 198 máscaras eran completas, 249 parciales, 64 equivocadas y una dudosa. El filtro automático seleccionó 176 completas y 141 inadecuadas. Omitió 22 completas. Precisión 0,555, exhaustividad 0,889 y F1 0,683. La segmentación automática por sí sola no basta.
+
+Los lotes adicionales [par](../validation/outline_east.md) e [impar](../validation/outline_west.md) reúnen 312 completas de 874 candidatas filtradas. En el [seguimiento](../validation/outline_followup.csv) se revisaron por IA otras 106 comparaciones entre foto, recorte y máscara superpuesta. Hay 30 completas, 74 parciales y dos erróneas. La última sustitución conserva la fotografía y se descarta el perfil por la ocultación de la base. El seguimiento incluye el piloto de desarrollo. Ninguna de estas ampliaciones estima el rendimiento fuera de muestra.
+
+Con la selección final hay 1.935 entradas de segmentación, contando los controles de escala. Las 1.259 que pasan los filtros y tienen una altura de referencia se han revisado. Se conservan **503 siluetas**. Se verifica la correspondencia con la foto principal, la escala vertical normalizada y los datos de atribución de la obra derivada. En Cape Hatteras y Bodie Island la anchura proyectada supera en 56,79 % y 40,45 % la referencia respectivamente. El contrato excluye expresamente medir anchuras físicas con estos perfiles.
