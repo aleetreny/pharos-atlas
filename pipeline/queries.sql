@@ -1,0 +1,41 @@
+-- Recuento provisional sin duplicar estaciones en conflicto
+SELECT country, count(*) AS sites, count(year_first_lit) AS dated
+FROM counted_stations GROUP BY country ORDER BY sites DESC;
+
+-- Identidad y programa de cada señal de Eddystone, incluyendo la secundaria
+SELECT station_id, light_id, is_primary, kind, timing, signature, audio
+FROM station_signals WHERE parent_light_id = 'nga:114-132'
+ORDER BY is_primary DESC, light_id;
+
+-- Arcos de Eddystone con sus rumbos de publicación y de emisión
+SELECT s.station_id, a.light_id, a.published_from, a.published_to,
+       a.from_light_deg, a.to_light_deg, a.colour
+FROM station_signals s
+JOIN (SELECT * FROM sectors UNION ALL BY NAME SELECT * FROM additional_sectors) a
+  USING (light_id)
+WHERE s.parent_light_id = 'nga:114-132';
+
+-- Archivos de detalle para el escenario de 5 millas y sus sombras
+SELECT c.light_id, f.fid_opt, f.shard || '/views.parquet' AS file, f.geodesic_km2
+FROM station_lights c JOIN footprints f USING (light_id)
+WHERE c.light_id = 'nga:114-132' AND f.visibility_nm IN (0, 5)
+ORDER BY f.fid_opt;
+
+-- Procedencia por evento y primer cambio documentado de óptica
+SELECT s.station_id, s.name, s.year_first_lit, s.year_tower_built,
+       s.year_fresnel_upgrade, e.review_source, e.treatment_eligible
+FROM counted_stations s
+LEFT JOIN event_claims e ON s.year_fresnel_upgrade_claim_id = e.event_id
+WHERE s.year_fresnel_upgrade IS NOT NULL;
+
+-- Vecinos visuales con su referencia fotográfica y atribución
+SELECT a.station_id AS origin, b.station_id AS neighbour, n.rank, n.cosine,
+       b.embedding_row, b.title, b.descriptionurl, b.Artist, b.Credit,
+       b.Attribution, b.LicenseShortName, b.LicenseUrl, b.UsageTerms
+FROM heroes a JOIN neighbors n ON a.qid = n.qid
+JOIN heroes b ON n.neighbor = b.qid
+WHERE a.embedding_row = 0 ORDER BY n.rank;
+
+-- Muestra de referencias con posible actividad en la fecha de sus listas
+SELECT station_id, light_id, status_evidence, optical_status
+FROM catalog_light_candidates ORDER BY station_id, light_id LIMIT 25;

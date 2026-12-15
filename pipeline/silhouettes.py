@@ -140,7 +140,37 @@ def compare(data, folder=Path("research/validation")):
     return reviews.set_index("sha1").verdict, stats
 
 
-def build():
+def conditional_reviews(data, verdict, folder=Path("research/validation")):
+    """Review the screened remainder separately. It cannot estimate recall."""
+    groups = [verdict]
+    reports = {}
+    for key in ("east", "west"):
+        sample = folder / f"outline_{key}_sample.csv"
+        path = folder / f"outline_{key}.csv"
+        keys = pd.read_csv(sample)
+        reviews = pd.read_csv(path)
+        check = keys.merge(
+            data[["sha1", "job", "status"]], on=["sha1", "job"], validate="1:1"
+        )
+        if (
+            len(check) != 437
+            or not check.status.eq("screened").all()
+            or not keys.sha1.equals(reviews.sha1)
+            or not reviews.verdict.isin(
+                ["complete", "partial", "uncertain", "wrong", "missing"]
+            ).all()
+        ):
+            raise ValueError(f"Unexpected conditional review: {key}")
+        groups.append(reviews.set_index("sha1").verdict)
+        reports[key] = dict(
+            sample_sha256=sha(sample),
+            review_sha256=sha(path),
+            verdicts=reviews.verdict.value_counts().to_dict(),
+        )
+    return pd.concat(groups, verify_integrity=True), reports
+
+
+def build(conditional=True):
     refs = pd.read_parquet(OUT / "global/tower_observations.parquet")
     refs = (
         refs[~refs.conflict]
@@ -155,6 +185,9 @@ def build():
     )
     data = pd.DataFrame(observations())
     verdict, stats = compare(data)
+    supplemental = {}
+    if conditional:
+        verdict, supplemental = conditional_reviews(data, verdict)
     data["review"] = data.sha1.map(verdict).fillna(data.review)
     t = t.merge(data, on="sha1", validate="1:1", how="left")
     if t.status.isna().any():
@@ -206,7 +239,9 @@ def build():
         controls=checks,
         models=MODELS,
         prompt=PROMPT,
-        n_reviewed=int(ok.review.ne("unreviewed").sum()),
+        conditional_reviews=supplemental,
+        n_reviewed=int(ok.sha1.isin(verdict.index).sum()),
+        withheld_without_review=int((~ok.sha1.isin(verdict.index)).sum()),
         sha256=sha(ROOT / "outlines.parquet"),
         unverified=True,
     )

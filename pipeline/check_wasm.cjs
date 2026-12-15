@@ -37,7 +37,21 @@ async function check() {
   assert.equal(count("SELECT count(*) FROM read_parquet('parquet_probe.parquet') WHERE station_id IS NOT NULL"),stations)
   const visible = count("SELECT count(*) FROM optics WHERE status='visible'")
   assert(visible > 0)
-  console.log(JSON.stringify({version:db.getVersion(),stations,counted,signals,observations,visible}))
+  const queries = {}
+  for (const file of ["queries.sql", "side_queries.sql"]) {
+    const sql = fs.readFileSync(path.join(__dirname,file), "utf8")
+    const sources = new Set([...sql.matchAll(/read_parquet\('([^']+)'\)/g)].map(x=>x[1]))
+    for (const src of sources) {
+      assert(src.startsWith("separate/") && !src.includes(".."))
+      db.registerFileBuffer(src,new Uint8Array(fs.readFileSync(path.join(folder,src))))
+    }
+    queries[file] = sql.split(";").filter(q=>q.trim()).map(q=>{
+      const rows = c.query(q).numRows
+      assert(rows > 0, q)
+      return rows
+    })
+  }
+  console.log(JSON.stringify({version:db.getVersion(),stations,counted,signals,observations,visible,queries}))
   c.close()
   db.reset()
 }
