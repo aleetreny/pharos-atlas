@@ -33,3 +33,14 @@ Corte de trabajo del 15 de diciembre de 2026. Inventario abierto. Una URL locali
 ## Presupuesto
 
 Según las [tarifas publicadas](https://modal.com/pricing), estimar GPU, CPU, memoria, arranque y transferencia antes de lanzar. Las reservas del [registro](../../pipeline/MODAL_BUDGET_LEDGER.md) cuentan contra el tope hasta conciliarlas por aplicación con el [informe horario](https://modal.com/docs/cli/latest/billing). Los pilotos tienen tope individual inferior a un dólar. Conservar $3 de margen y bloquear GPU desde $32. No alterar límites de cuenta compartidos.
+
+## Resolución de los pilotos
+
+| Piloto | Evidencia | Decisión |
+|---|---|---|
+| [OCR](AUDIT_WAVE_4.md) | 257/270 subtotales frente al consenso en 30 páginas mensuales ya utilizadas en evaluación. El primer lector congelado obtuvo 255/270. Solo 13 de 38 pasajes preseleccionados aportan episodio individual, ejercicio, régimen explícito de luz y visibilidad | No se acredita el umbral conjunto en tres series ni cobertura de covariables del 75 % |
+| [CUDA](AUDIT_WAVE_2.md) | 100 luces, 81.638.004 celdas concordantes entre CPU y GPU y p95 de 20,21 ms. En el piloto, el 25,04 % del agua elegible hasta 15 millas quedó en sombra | Apto para cálculo en entradas válidas. La visibilidad histórica necesita configuración y relieve de época |
+| [Identidad y fechas](AUDIT_WAVE_1.md) | F1 de admisión 0,986 nacional, 0,913 en el contraste OSM y 0,705 al trasladar el criterio a otra mezcla de ayudas. P571 discrepa en 16/89 crónicas comparables | No se acredita F1 mundial de 0,92. LAN y F-LAN no aportan encendido exacto para todos los casos |
+| [Texto y foto](AUDIT_WAVE_3.md) | 500 parejas. En 200 textos adicionales, la política léxica supera 0,90 en los tres atributos agregados. El VLM sobre la foto da F1 de material 0,230 en una reserva distinta | Mantener el color documental y restringir la salida visual. Falta validación humana |
+
+Una consulta final a la [API de NGA](https://msi.nga.mil/api/publications/ngalol?output=json) a las 05:04 UTC del 15 de diciembre volvió a dar HTTP 503. El comprobante local es `data/raw/nga/bulletins/final_check.json`. La [WLOL](https://wlol.arlhs.com/) declara 15.579 registros en 235 áreas de indicativos y requiere permiso escrito incluso para uso no comercial. Su unidad de recuento difiere de la estación y de la luz. No se incorporó esa base. El [balance final](FINAL_COMPLETENESS_AUDIT.md) distingue la facturación bruta de las reservas.

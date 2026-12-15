@@ -6,6 +6,14 @@
 
 ---
 
+## Estado del backend · 15 de diciembre de 2026
+
+El corte experimental 0.4.0 se encuentra en `data/processed/release/` en el equipo de trabajo. Conserva 15.106 unidades de recuento provisionales, 14.789 de ellas con posición. La validación científica sigue abierta. No se publican estimaciones de eficacia ni pronósticos de daños. Las metas de la sección siguiente describen el proyecto previsto.
+
+- [Balance de entrega, límites y costes](research/audits/FINAL_COMPLETENESS_AUDIT.md)
+- [Contrato de datos, consultas e inventario](docs/FRONTEND_DATA_CONTRACT.md)
+- [Reproducción y comprobaciones locales](pipeline/README.md)
+
 ## Visión de Triple Salida
 
 1. **Dataset Mundial Citable (`PharosGlobal v1.0` · *Nature Scientific Data* / *ESSD*):**
@@ -42,6 +50,6 @@ pharos-atlas/
 
 ---
 
-## Próximo Paso
+## Validación
 
-Ejecutar las **4 pruebas Go/No-Go de 72 horas (<$5)** descritas en [`docs/PLAN_VALIDACION_72H.md`](docs/PLAN_VALIDACION_72H.md).
+El [plan original](docs/PLAN_VALIDACION_72H.md) fija los cuatro pilotos. La [auditoría inicial](research/audits/AUDIT_WAVE_0.md) resume los resultados de cada prueba.

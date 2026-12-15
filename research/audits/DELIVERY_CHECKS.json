@@ -1,0 +1,132 @@
+{
+  "summary": {
+    "tests": 212,
+    "skipped": 1,
+    "modules": 17,
+    "manifest_sha256": "5a1300b7d62bf800d16653e98caa637c9d2366433612ddc432239f63b26f8ce2",
+    "archives": 21,
+    "contract": "e80aa60852cf9b524f7e9b2174e7f466ac45632b2c67baa93c377f1b6ddabfc7",
+    "budget": {
+      "jobs": 68,
+      "micro_usd": 11022623,
+      "available": 23977377,
+      "ledger": "29cc67a13be2e9553a1626611659b36104521fc6f0180863a29a3f8735a7d9e2"
+    },
+    "cuda": {
+      "receipt": "8978e868840eebb49c94aca20dd7930fcf22fbe2cc46c67058efa881ff34a20a",
+      "cells": 81638004,
+      "gpu": "NVIDIA L4"
+    }
+  },
+  "tests": {
+    "pipeline/archives/tests/test_archives.py": {
+      "tests": 21,
+      "skipped": []
+    },
+    "pipeline/cells/test_cells.py": {
+      "tests": 11,
+      "skipped": []
+    },
+    "pipeline/chronicles/test_chronicles.py": {
+      "tests": 12,
+      "skipped": []
+    },
+    "pipeline/coast/test_coast.py": {
+      "tests": 12,
+      "skipped": []
+    },
+    "pipeline/designs/test_designs.py": {
+      "tests": 9,
+      "skipped": []
+    },
+    "pipeline/designs/test_historical.py": {
+      "tests": 1,
+      "skipped": []
+    },
+    "pipeline/fabric/test_fabric.py": {
+      "tests": 14,
+      "skipped": []
+    },
+    "pipeline/irish_places/test_irish_places.py": {
+      "tests": 11,
+      "skipped": []
+    },
+    "pipeline/maritime/test_maritime.py": {
+      "tests": 15,
+      "skipped": []
+    },
+    "pipeline/monthly_corpus/test_monthly_corpus.py": {
+      "tests": 14,
+      "skipped": []
+    },
+    "pipeline/national/test_national.py": {
+      "tests": 7,
+      "skipped": []
+    },
+    "pipeline/optics/test_optics.py": {
+      "tests": 17,
+      "skipped": [
+        "test_cuda_agreement (pipeline.optics.test_optics.Physics.test_cuda_agreement) ... skipped 'needs NVIDIA GPU'"
+      ]
+    },
+    "pipeline/regional/test_regional.py": {
+      "tests": 14,
+      "skipped": []
+    },
+    "pipeline/test_delivery.py": {
+      "tests": 20,
+      "skipped": []
+    },
+    "pipeline/test_extensions.py": {
+      "tests": 18,
+      "skipped": []
+    },
+    "pipeline/test_ingestion.py": {
+      "tests": 6,
+      "skipped": []
+    },
+    "pipeline/vintages/test_vintages.py": {
+      "tests": 10,
+      "skipped": []
+    }
+  },
+  "wasm": {
+    "version": "v1.5.4",
+    "stations": 15329,
+    "counted": 15106,
+    "signals": 12322,
+    "observations": 11088,
+    "visible": 8424,
+    "queries": {
+      "queries.sql": [
+        181,
+        3,
+        1,
+        2,
+        3,
+        10,
+        25,
+        1
+      ],
+      "side_queries.sql": [
+        27,
+        874,
+        10
+      ]
+    },
+    "query_sha256": {
+      "queries.sql": "6750be03df33b5100e51a832e034c03257eee34a6fb31e1264898f076db97045",
+      "side_queries.sql": "fa1812b363b0c461e7cc7a3bae3ea2a7c2fdbdd0d5df2b6f804b4ab7349dcdad"
+    },
+    "coverage": {
+      "positioned": 14789,
+      "with_photo": 2454,
+      "three_scenarios_and_program": 8197,
+      "also_photo": 1188,
+      "also_dated": 4,
+      "also_listed_constrained": 100
+    }
+  },
+  "vectors": "e158b491304baa8088e0eca86bff99e27dc7a9ad358526b01d419adc742967fb",
+  "release_ready": false
+}
