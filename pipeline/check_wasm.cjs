@@ -31,13 +31,15 @@ async function check() {
   assert.equal(count("SELECT count(*) FROM catalog_light_candidates WHERE suppress_current_display"),0)
   assert(count("SELECT count(*) FROM catalog_light_candidates")>0)
   assert.equal(count("SELECT count(*) FROM station_images JOIN details USING(qid,sha1)"),count("SELECT count(*) FROM heroes"))
+  assert.equal(count("SELECT count(*) FROM details WHERE scored IS NOT TRUE"),0)
+  assert.equal(count("SELECT count(*) FROM shortlist WHERE gallery_decision IS DISTINCT FROM 'no_obvious_defect'"),0)
   assert.equal(count("SELECT count(*) FROM neighbors"),count("SELECT count(*) FROM heroes")*10)
   assert.equal(count("SELECT count(*) FROM stations WHERE year_first_lit=1803 AND year_fresnel_upgrade=1854 AND year_tower_built=1870 AND station_id='wd:Q2508238'"),1)
   db.registerFileBuffer("parquet_probe.parquet", new Uint8Array(fs.readFileSync(path.join(folder,"global/stations.parquet"))))
   assert.equal(count("SELECT count(*) FROM read_parquet('parquet_probe.parquet') WHERE station_id IS NOT NULL"),stations)
   const visible = count("SELECT count(*) FROM optics WHERE status='visible'")
   assert(visible > 0)
-  const queries = {}, query_sha256 = {}
+  const queries = {}, query_sha256 = {}, coverage = {}
   for (const file of ["queries.sql", "side_queries.sql"]) {
     const sql = fs.readFileSync(path.join(__dirname,file), "utf8")
     query_sha256[file] = require("node:crypto").createHash("sha256").update(sql).digest("hex")
@@ -47,12 +49,22 @@ async function check() {
       db.registerFileBuffer(src,new Uint8Array(fs.readFileSync(path.join(folder,src))))
     }
     queries[file] = sql.split(";").filter(q=>q.trim()).map(q=>{
-      const rows = c.query(q).numRows
+      const table = c.query(q)
+      const rows = table.numRows
       assert(rows > 0, q)
+      if (file === "queries.sql" && table.getChild("positioned")) {
+        assert.equal(rows,1)
+        for (const field of table.schema.fields) {
+          const n = Number(table.getChild(field.name).get(0))
+          assert(Number.isSafeInteger(n) && n >= 0 && n <= counted)
+          coverage[field.name] = n
+        }
+      }
       return rows
     })
   }
-  console.log(JSON.stringify({version:db.getVersion(),stations,counted,signals,observations,visible,queries,query_sha256}))
+  assert.equal(coverage.positioned,count("SELECT count(*) FROM counted_stations WHERE has_coordinates"))
+  console.log(JSON.stringify({version:db.getVersion(),stations,counted,signals,observations,visible,queries,query_sha256,coverage}))
   c.close()
   db.reset()
 }

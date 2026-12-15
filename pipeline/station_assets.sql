@@ -17,8 +17,8 @@ WITH visible AS (
     LEFT JOIN catalog_light_candidates a USING (light_id)
 ), by_station AS (
     SELECT station_id, count(*) AS main_lights,
-        countif(playable) AS playable_lights,
-        countif(has_area) AS mapped_lights,
+        countif(playable)::BIGINT AS playable_lights,
+        countif(has_area)::BIGINT AS mapped_lights,
         min(light_id) FILTER (WHERE all_scenarios AND playable) AS example_light_id,
         min(light_id) FILTER (WHERE all_scenarios AND constrained AND listed) AS listed_example_light_id
     FROM light GROUP BY station_id

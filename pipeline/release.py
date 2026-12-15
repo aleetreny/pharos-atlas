@@ -720,6 +720,8 @@ def check_extensions(root):
     if (
         report["sha256"] != sha(side / "profiles/outlines.parquet")
         or report["admitted"] != len(outlines)
+        or report["withheld_without_review"] != 0
+        or report["n_reviewed"] != report["screened"]
         or not outlines.review.eq("complete").all()
         or not outlines.status.eq("screened").all()
         or outlines.physical_width_known.any()

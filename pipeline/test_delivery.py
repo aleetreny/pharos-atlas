@@ -157,18 +157,81 @@ class BundleTests(unittest.TestCase):
             )
 
     def test_station_assets(self):
+        import pyarrow.parquet as pq
+
         with duckdb.connect(str(DEST / "pharos.duckdb"), read_only=True) as db:
             path = DEST / "global/station_assets.parquet"
-            expected = db.execute(Path("pipeline/station_assets.sql").read_text()).df()
-            actual = pd.read_parquet(path)
-            pd.testing.assert_frame_equal(actual, expected, check_dtype=False)
-            self.assertTrue(actual.station_id.is_unique)
+            expected = db.sql(
+                Path("pipeline/station_assets.sql").read_text()
+            ).to_arrow_table()
+            indexed = db.sql(
+                "SELECT * FROM station_assets ORDER BY station_id"
+            ).to_arrow_table()
+            actual = pq.read_table(path)
+            for table in (actual, indexed):
+                # Parquet encodes required columns where the query permits NULL.
+                # Compare the exact physical types, values and actual null positions.
+                self.assertEqual(table.schema.names, expected.schema.names)
+                self.assertEqual(table.schema.types, expected.schema.types)
+                for key in expected.column_names:
+                    self.assertTrue(table[key].equals(expected[key]), key)
+            self.assertEqual(len(set(actual["station_id"].to_pylist())), len(actual))
             self.assertEqual(
                 db.execute("""SELECT count(*) FROM station_assets a
                 LEFT JOIN catalog_light_candidates c ON a.station_id=c.station_id AND a.listed_example_light_id=c.light_id
                 WHERE a.listed_example_light_id IS NOT NULL AND
                 (c.light_id IS NULL OR c.timing LIKE 'assumed%')""").fetchone()[0],
                 0,
+            )
+
+    def test_wasm_station_intersections(self):
+        """Independently intersect light and station sets without station_assets."""
+        with duckdb.connect(str(DEST / "pharos.duckdb"), read_only=True) as db:
+
+            def keys(sql):
+                return {r[0] for r in db.execute(sql).fetchall()}
+
+            positioned = keys(
+                "SELECT station_id FROM counted_stations WHERE has_coordinates"
+            )
+            photos = keys("SELECT station_id FROM heroes")
+            dated = keys(
+                "SELECT station_id FROM stations WHERE year_first_lit IS NOT NULL"
+            )
+            listed = keys("SELECT light_id FROM catalog_light_candidates")
+            areas = [
+                keys(
+                    f"SELECT light_id FROM footprints WHERE kind='visible' AND visibility_nm={visibility}"
+                )
+                for visibility in (1, 5, 20)
+            ]
+            visible = set.intersection(*areas)
+            constrained = {
+                "published",
+                "published_repeated",
+                "constant",
+                "equal_halves",
+            }
+            illustration = {"assumed_widths", "assumed_period"}
+            playable, documented = set(), set()
+            for station, light, timing in db.execute(
+                "SELECT station_id,light_id,timing FROM station_lights"
+            ).fetchall():
+                if light in visible and timing in constrained | illustration:
+                    playable.add(station)
+                    if light in listed and timing in constrained:
+                        documented.add(station)
+            combined = positioned & photos & playable
+            self.assertEqual(
+                self.info["wasm"]["coverage"],
+                {
+                    "positioned": len(positioned),
+                    "with_photo": len(positioned & photos),
+                    "three_scenarios_and_program": len(positioned & playable),
+                    "also_photo": len(combined),
+                    "also_dated": len(combined & dated),
+                    "also_listed_constrained": len(positioned & photos & documented),
+                },
             )
 
     def test_manifest_does_not_include_restricted_rasters(self):

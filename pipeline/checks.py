@@ -136,9 +136,10 @@ def main():
     result = OUT / "checks.json"
     manifest = DEST / "manifest.json"
     before = sha(manifest)
-    tests = test_files()
     run(sys.executable, "-m", "pipeline.release", "--verify")
     run(sys.executable, "-m", "pipeline.contract", "--check")
+    run(sys.executable, "-m", "pipeline.vector_audit")
+    tests = test_files()
     check_extensions(DEST)
     wasm = json.loads(
         run(
@@ -153,7 +154,6 @@ def main():
     m = json.loads(manifest.read_bytes())
     if wasm != m["wasm"]:
         raise ValueError("WASM counts changed")
-    run(sys.executable, "-m", "pipeline.vector_audit")
     vectors = json.loads((OUT / "vector_audit.json").read_bytes())
     if not vectors or sha(manifest) != before:
         raise ValueError("Missing vectors or concurrent change")
