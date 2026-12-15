@@ -7,6 +7,15 @@ are left blank. Positions, timing, weather and visibility may be approximate.
 A listed signal describes an observation, not current operation. The sound
 is a musical interpretation of the light. Fog calls are synthesized separately.
 
+How to cite this chart
+
+Treny Ortega, A. (2026). Pharos Atlas: An interactive world atlas of
+lighthouses and coastal lights (15 December 2026 edition).
+https://aleetreny.github.io/pharos-atlas/
+
+For a particular light, include the link to its entry. When reusing a
+photograph or dataset, also credit its creator and observe its own terms.
+
 Catalogue and light characteristics
 
 This web edition adapts selected records from PharosGlobal 0.5.6 and its
