@@ -50,3 +50,19 @@ La [reserva](holdout_aids.md) contiene 2.738 referencias. El cruce pasa de 268 a
 Con 108 aciertos positivos, ocho falsos positivos y seis omisiones, la precisión es 0,931 y la sensibilidad 0,947. Intervalo F1 de 0,904 a 0,969 sobre 44 celdas. Al variar el radio a 25 y 150 m, se obtiene respectivamente 0,951 en 190 parejas y 0,930 en 276. De las 1.645 boyas de referencia, solo una entra en el cruce de 75 m. La mayoría de negativos son balizas y enfilaciones. La cifra global no mide por sí sola la separación frente a boyas.
 
 Los [controles posteriores](../pipeline/role_holdout.py) conservan el resultado principal. Al exigir ambas clases por proveedor quedan 177 observaciones en Estonia y Letonia, con F1 de 0,916. Sin etiqueta de entrenamiento débil quedan 158 y F1 0,865. Maritime NZ ya aparecía como fuente de crónicas históricas. Excluir sus 11 cruces deja F1 0,933. En las 17 torres que hacen de enfilación se admitieron 14. Solo los diez registros islandeses fuera del radio de 1 km de toda estación del catálogo requieren estudiar una posible ampliación espacial entre las 204 referencias positivas. El término *viti* también puede abarcar luces menores. Quedan en revisión, sin altas automáticas. El derivado no redistribuye las filas de la reserva.
+
+## De la reserva completa al conjunto evaluable
+
+Se revisaron las 2.738 filas de la reserva antes de filtrar las parejas, incluidas ayudas interiores. `holdout.json` conserva también el subconjunto marítimo. En esta comprobación posterior, una referencia cuenta una vez si hay algún punto en el radio. Las coincidencias sin verificar pueden ser objetos distintos y varias referencias pueden compartir punto. La columna de parejas sí exige reciprocidad, márgenes e independencia. La cartografía final puede incluir fuentes ajenas a las listas hidrográficas.
+
+| Clase oficial | Filas | Ayuda bruta a menos de 75 m | Parejas evaluadas | Estación del mapa a menos de 75 m | A menos de 150 m | A menos de 1 km |
+|---|---:|---:|---:|---:|---:|---:|
+| Faro | 204 | 117 | 114 | 167 | 173 | 194 |
+| Boya | 1.645 | 18 | 1 | 0 | 2 | 48 |
+| Baliza | 355 | 82 | 62 | 10 | 10 | 12 |
+| Enfilación | 144 | 84 | 65 | 2 | 4 | 20 |
+| Indeterminada | 390 | 13 | 0 | 0 | 0 | 20 |
+
+La falta de boyas junto a estaciones a 75 m no prueba sensibilidad de clasificación. Solo 18 tenían siquiera una ayuda hidrográfica candidata a esa distancia. El F1 de las parejas debe interpretarse condicionado a esta selección.
+
+Las diez referencias islandesas alejadas tienen código Admiralty único en los insumos de la clasificación. Cuatro están en revisión, cuatro se asignaron a otras ayudas y dos se admitieron como luces costeras. Tres códigos difieren en más de un kilómetro y dos en más de cinco, entre ellos L4608 (Seljanesviti frente a Selsker) y L4736 (Mjóeyrarviti). Se preservan las discordancias. El código por sí solo no permite añadir ni trasladar estaciones.

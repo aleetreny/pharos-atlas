@@ -56,3 +56,7 @@ Para contrastar la carencia de tráfico y visibilidad se localizaron [CLIWOC 2.1
 La [revisión de Japón](../japan.md) incorpora la [guía nacional de ayudas a la navegación](https://www.kaiho.mlit.go.jp/soshiki/koutsuu/kikaku/kourohyousikipanfu.pdf#page=10), otro folleto de contraste y fichas de distrito de la Japan Coast Guard. Se verificaron los 16 documentos del [inventario](../validation/jcg_sources.csv), incluidas las condiciones de uso. Se separaron las fechas de encendido de una torre y las del primer servicio. Este material histórico deja pendiente el acceso a la lista hidrográfica japonesa completa.
 
 El último intento de lectura del servicio NGA sigue devolviendo HTTP 503 en `data/raw/nga/bulletins/availability_050.json`. La consulta no cambió el inventario de vigencias ni el presupuesto de Modal.
+
+## Ampliación del corte 0.5.3
+
+Se descargaron [seis fuentes de balizamiento](../holdout_aids.md) de Estonia, Islandia, Letonia y Nueva Zelanda, con la partición no comercial aislada y sin incorporar sus etiquetas al entrenamiento. El [control de definiciones](../roles.md) revisa las tipologías nacionales y la distinción brasileña entre faros y faroletes. Se añadieron [21 volúmenes para investigar siniestros](../inquiries.md) sin duplicar los 47 originales. Incluyen fallos de Rothery, compendios y expedientes canadienses. Distinguir la fecha de investigación de la de pérdida y el alcance temporal del informe de cada hecho individual.

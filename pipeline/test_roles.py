@@ -121,3 +121,21 @@ class RoleTests(unittest.TestCase):
         self.assertLessEqual(
             osm["without_overlap"]["n"] + osm["repeated_ids"], osm["all_rows"]["n"]
         )
+
+    def test_all_reference_rows_in_coverage(self):
+        report = json.loads((DEST / "holdout.json").read_bytes())
+        h = pd.read_parquet(OUT / "holdout_aids/aids.parquet")
+        support = report["spatial_support"]
+        self.assertEqual(support["interpretation"], "proximity_only")
+        for name, g in (("by_type", h), ("maritime_by_type", h[h.is_maritime_aton])):
+            self.assertEqual(
+                {k: v["records"] for k, v in support[name].items()},
+                g.station_type.value_counts().to_dict(),
+            )
+            for row in support[name].values():
+                self.assertLessEqual(row["paired"], row["raw_within_m"]["75"])
+                for attr in ("raw_within_m", "map_within_m"):
+                    counts = [row[attr][str(r)] for r in [25, 75, 150, 1000]]
+                    self.assertEqual(sorted(counts), counts)
+                    self.assertLessEqual(counts[-1], row["records"])
+        self.assertEqual(sum(v["paired"] for v in support["by_type"].values()), 242)

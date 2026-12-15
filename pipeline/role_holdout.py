@@ -10,15 +10,77 @@ from .sources import OUT, sha, write
 from .transfer import DEST
 
 
+def spatial_support(h, d, sites, compared):
+    """Count all reference rows, before matching. Nearness is neither identity nor class."""
+    t = h.dropna(subset=["lat", "lon"]).copy()
+    if len(t) != len(h) or t.duplicated(["source", "source_id"]).any():
+        raise ValueError("Incomplete reserve")
+    t["raw_m"] = nearest(t, d.dropna(subset=["lat", "lon"]))[1]
+    t["map_m"] = nearest(t, sites[sites.count_default & sites.has_coordinates])[1]
+    keys = ["source", "source_id"]
+    t["paired"] = pd.MultiIndex.from_frame(t[keys]).isin(
+        pd.MultiIndex.from_frame(compared[keys])
+    )
+    if int(t.paired.sum()) != len(compared):
+        raise ValueError("Unrecognised reference keys")
+
+    def coverage(g):
+        return dict(
+            records=len(g),
+            paired=int(g.paired.sum()),
+            raw_within_m={
+                str(r): int(g.raw_m.lt(r).sum()) for r in (25, 75, 150, 1000)
+            },
+            map_within_m={
+                str(r): int(g.map_m.lt(r).sum()) for r in (25, 75, 150, 1000)
+            },
+        )
+
+    remote = t[t.station_type.eq("lighthouse") & t.map_m.gt(1000)]
+    codes = d[d.admiralty.notna() & ~d.admiralty.duplicated(keep=False)]
+    linked = remote.merge(
+        codes[["admiralty", "class", "lat", "lon"]],
+        how="inner",
+        left_on="admiralty_id_raw",
+        right_on="admiralty",
+        validate="m:1",
+        suffixes=("", "_list"),
+    )
+    from .chronology import coords
+    import numpy as np
+
+    delta = np.linalg.norm(
+        coords(linked)
+        - coords(linked[["lat_list", "lon_list"]].set_axis(["lat", "lon"], axis=1)),
+        axis=1,
+    )
+    return dict(
+        interpretation="proximity_only",
+        by_type={k: coverage(g) for k, g in t.groupby("station_type")},
+        maritime_by_type={
+            k: coverage(g) for k, g in t[t.is_maritime_aton].groupby("station_type")
+        },
+        remote_lighthouses=dict(
+            total=len(remote),
+            unique_list_code=len(linked),
+            by_class=linked["class"].value_counts().to_dict(),
+            code_over_1km=int((delta > 1000).sum()),
+            code_over_5km=int((delta > 5000).sum()),
+        ),
+    )
+
+
 def compare():
     refs = OUT / "holdout_aids/aids.parquet"
     stations = OUT / "global/stations.parquet"
     raw = OUT / "classified.parquet"
+    projected = OUT / "reviewed/global/stations.parquet"
     paths = [
         Path("pipeline/role_holdout.py"),
         refs,
         raw,
         stations,
+        projected,
         DEST / "roles.parquet",
         DEST / "roles.json",
     ]
@@ -52,6 +114,7 @@ def compare():
     return {
         "gate": "diagnostic_only",
         "inputs": {str(p): sha(p) for p in paths},
+        "spatial_support": spatial_support(h, d, pd.read_parquet(projected), clean),
         "coverage": {
             k: dict(
                 available=len(g),
