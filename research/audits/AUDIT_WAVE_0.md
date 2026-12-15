@@ -60,3 +60,5 @@ El último intento de lectura del servicio NGA sigue devolviendo HTTP 503 en `da
 ## Ampliación del corte 0.5.3
 
 Se descargaron [seis fuentes de balizamiento](../holdout_aids.md) de Estonia, Islandia, Letonia y Nueva Zelanda, con la partición no comercial aislada y sin incorporar sus etiquetas al entrenamiento. El [control de definiciones](../roles.md) revisa las tipologías nacionales y la distinción brasileña entre faros y faroletes. Se añadieron [21 volúmenes para investigar siniestros](../inquiries.md) sin duplicar los 47 originales. Incluyen fallos de Rothery, compendios y expedientes canadienses. Distinguir la fecha de investigación de la de pérdida y el alcance temporal del informe de cada hecho individual.
+
+Se contrastaron las 55 fichas de faros del [registro de Estonia](https://nma.transpordiamet.ee/open_lighthouses/) con el XML oficial de 1.682 señales. Se mantienen [recuentos agregados](../estonia.md) debido a la discrepancia de licencias entre catálogos. El análisis se hizo tras cerrar la prueba de transferencia.

@@ -18,7 +18,7 @@ DURATION = r"(\d+(?:\.\d{1,3})?)\s*s"
 PULSE = re.compile(r"(fl|ec)\.\s*" + DURATION, re.I)
 PERIOD = re.compile(r"(?:period\s*)?" + DURATION + r"\b", re.I)
 HEAD = re.compile(
-    r"(?P<count>\d+)?(?P<dir>DIR)?(?P<alt>AL)?(?P<code>FFL|LFL|FL|ISO|OC|IVQ|IUQ|IQ|UQ|VQ|Q|MO|F)?"
+    r"(?P<count>\d+)?(?P<dir>DIR)?(?P<alt>AL)?(?P<code>FLFL|FFL|LFL|FL|ISO|OC|IVQ|IUQ|IQ|UQ|VQ|Q|MO|F)?"
     r"(?:\((?P<group>\d+(?:\+\d+)*|[A-Z]{1,4})\))?(?P<long>\+LFL)?"
     r"(?P<colors>(?:BU|VI|OR|[WRGYB])*)(?P<arr>VERT|HORIZ)?"
 )
@@ -191,16 +191,26 @@ def compile_light(raw):
     elif code == "F" and not alt:
         mode = "constant"
         seq = [[True, None, None]]
-    elif code == "FFL" and period and not alt:
-        # Fixed and flashing. The background stays on between peaks. Relative
-        # intensity is unspecified, so keep the levels categorical.
+    elif code in ("FFL", "FLFL") and period and not alt and not result["long_flash"]:
         mode = "assumed_widths"
-        result["levels"] = ["peak", "fixed"] * sum(groups)
-        seq = [
-            [True, t, None]
-            for on, t, c in rhythm("FL", groups, None, False, colors, False, period)
-        ]
-    elif code in ("DIR", "FFL") or (code == "F" and alt):
+        if code == "FLFL":
+            # Illustrative 2 s peaks. Preserve group boundaries and abstain
+            # if there is not enough time for a longer low phase.
+            gaps = [3 if i == n - 1 else 1 for n in groups for i in range(n)]
+            if period <= 4000 * len(gaps):
+                mode, seq = "insufficient", []
+            else:
+                rest = partition(period - 2000 * len(gaps), gaps)
+                seq = [
+                    step
+                    for gap in rest
+                    for step in ([True, 2000, None], [False, gap, None])
+                ]
+        elif period < 2 * sum(groups):
+            mode, seq = "insufficient", []
+        else:
+            seq = rhythm("FL", groups, None, False, colors, False, period)
+    elif code in ("DIR", "FFL", "FLFL") or (code == "F" and alt):
         mode = "insufficient"
         seq = []
     else:
@@ -216,6 +226,19 @@ def compile_light(raw):
             if period
             else []
         )
+    if code in ("FFL", "FLFL") and seq:
+        # IALA R0110, class 9. An "ec." in the list marks the lower
+        # constant phase. Levels are categorical, intensity is unknown.
+        if alt or result["long_flash"]:
+            mode, seq = "insufficient", []
+        elif len(seq) != 2 * expected or any(
+            on != (i % 2 == 0) or (code == "FLFL" and on and dt < 2000)
+            for i, (on, dt, _) in enumerate(seq)
+        ):
+            mode, seq = "timing_conflict", []
+        else:
+            result["levels"] = ["peak" if on else "fixed" for on, _, _ in seq]
+            seq = [[True, dt, c] for _, dt, c in seq]
     return dict(result, period_ms=period, timing=mode, steps=seq)
 
 

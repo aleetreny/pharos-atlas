@@ -86,6 +86,33 @@ class Checks(unittest.TestCase):
             compile_light(repeated + "\nfl. 3s")["timing"], "timing_conflict"
         )
 
+    def test_fixed_background(self):
+        for raw, mode, durations in [
+            ("F.Fl.W. 4s\nfl. 0.3s, ec. 3.7s", "published", [300, 3700]),
+            (
+                "F.Fl.W. 30s\nfl. 0.3s, ec. 29.7s\nfl. 0.3s, ec. 29.7s",
+                "published_repeated",
+                [300, 29700],
+            ),
+            (
+                "F.L.Fl.(2)W.\nperiod 15s\nfl. 2s, ec. 2s\nfl. 2s, ec. 9s",
+                "published",
+                [2000, 2000, 2000, 9000],
+            ),
+            ("FLFl W 10s", "assumed_widths", [2000, 8000]),
+        ]:
+            p = compile_light(raw)
+            self.assertEqual(p["timing"], mode)
+            self.assertEqual(p["levels"], ["peak", "fixed"] * (len(durations) // 2))
+            self.assertEqual(p["steps"], [[True, n, None] for n in durations])
+        for raw in (
+            "F.Fl.W. 4s\nec. 3s, fl. 1s",
+            "FLFl W 4s",
+            "FLFl W 8s\nfl. 1s, ec. 7s",
+        ):
+            self.assertEqual(compile_light(raw)["steps"], [])
+        self.assertFalse(compile_light("LFl W 10s\nfl. 3s, ec. 7s")["steps"][1][0])
+
     def test_acoustic(self):
         self.assertEqual(
             sound_signal("HORN: 1 blast ev 30s (3s bl).", "")["on_off_ms"],

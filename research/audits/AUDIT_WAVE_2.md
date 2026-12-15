@@ -47,3 +47,7 @@ El coste de 0,795883 USD anterior corresponde al primer corte. La conciliación 
 Las 14.930 claves de estación anteriores a la revisión de códigos con algún cálculo de relieve incluyen escenarios hipotéticos. La cifra de estaciones con al menos una zona visible en la capa primaria sigue siendo 8.394. Ninguna prueba autoriza a llamar cuenca óptica real a una malla sin señal, cota o sector confirmado.
 
 En el corte 0.5.2, 8.394 de las 14.744 estaciones representativas georreferenciadas presentan alguna superficie visible en la rama principal. El ajuste de prefijos y de Kurasaki afecta al denominador. Se conservaron las claves originales de los emisores y las mallas. En 8.197 estaciones hay programa y visibilidad en las tres condiciones en una misma luz. Las 269 parejas con códigos o etiquetas en conflicto permanecen sujetas a revisión, sin transferencia de mallas entre los miembros.
+
+## Control de sectores y alcance en Estonia
+
+El [contraste con el registro nacional](../estonia.md) verifica el cambio de 180° entre demora observada y azimut desde el faro. De 16 luces con sectores direccionales, 14 tienen límites interpretables en las dos fuentes. Coinciden 13 completas y una discrepa en 2°. Sin la rotación no coincide ninguna. Se comparan límites publicados, antes de la oclusión por terreno. La inversión de Allard a diez millas de visibilidad da un error absoluto mediano de 0,181 millas en 97 sectores de torres con intensidad requerida en el XML. El percentil 90 llega a 3,158 millas. El contraste no acredita intensidad medida en servicio.

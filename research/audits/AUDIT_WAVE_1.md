@@ -52,11 +52,13 @@ La admisión original acierta 228 positivos, omite seis y admite tres negativos 
 
 ## Señales
 
-De 70.021 filas con señal, 1.459 son RACON y 254 carecen de característica óptica. En las 68.308 restantes hay 68.214 reconocidas (99,86 %) y 67.224 con reproducción determinista (98,41 %). Se informan 518 conflictos y 472 casos con tiempos insuficientes, además de 93 expresiones desconocidas y una inválida.
+De 70.021 filas con señal, 1.459 son RACON y 254 carecen de característica óptica. En las 68.308 restantes hay 68.218 reconocidas (99,87 %) y 67.228 con reproducción determinista (98,42 %). Se informan 518 conflictos y 472 casos con tiempos insuficientes, además de 89 expresiones desconocidas y una inválida.
 
-De las reproducibles hay 15.072 con fases publicadas, 217 con repetición explícita inferida de la suma, 6.215 fijas, 4.710 isofases, 34.161 con anchuras ilustrativas y 6.849 con periodo supuesto. Las dos últimas categorías no prueban la duración real. El audio tiene 539 patrones publicados, 118 conflictos y 1.147 casos sin patrón verificable. RACON es radio y queda fuera del audio.
+De las reproducibles hay 15.076 con fases publicadas, 217 con repetición explícita inferida de la suma, 6.215 fijas, 4.710 isofases, 34.161 con anchuras ilustrativas y 6.849 con periodo supuesto. Las dos últimas categorías no prueban la duración real. El audio tiene 539 patrones publicados, 118 conflictos y 1.147 casos sin patrón verificable. RACON es radio y queda fuera del audio.
 
-Un [segundo extracto NGA](https://artwaste.land/data/navigation-lights/) de Artificial Wasteland con 40.559 filas dio 39.464 coincidencias por clave, posición dentro de 100 m y primera línea idéntica. Entre ellas concuerdan 31.475/31.476 periodos impresos y 39.459/39.459 conjuntos de colores normalizados. Se contrasta la interpretación del texto compartido. No es una medición física ni una comprobación de vigencia. Véanse `research_only/nga_comparison.*`.
+Un [segundo extracto NGA](https://artwaste.land/data/navigation-lights/) de Artificial Wasteland con 40.559 filas dio 39.464 coincidencias por clave, posición dentro de 100 m y primera línea idéntica. Entre ellas concuerdan 31.479/31.480 periodos impresos y 39.463/39.463 conjuntos de colores normalizados. Se contrasta la interpretación del texto compartido. No es una medición física ni una comprobación de vigencia. Véanse `research_only/nga_comparison.*`.
+
+El [contraste estonio](../estonia.md) llevó a corregir el fondo fijo en 11 programas con fases explícitas y reconocer cuatro `F.L.Fl.` más. Coinciden las duraciones de las 26 secuencias publicadas comparables. Ninguna de las tres de anchura supuesta coincide. Entre 30 estaciones enlazadas con dos años de terminación distintos en orden cronológico y P571, este último coincide 18 veces con la primera estructura y seis con la actual. Ninguna fecha de terminación se ha promovido a primer servicio.
 
 ## Fechas
 
