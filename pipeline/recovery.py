@@ -1,4 +1,4 @@
-"""Validate and resume the frozen category shortlist of version 0.5.3."""
+"""Validate and resume the frozen, station-level Commons shortlists."""
 
 import json
 from pathlib import Path
@@ -20,12 +20,26 @@ ROUNDS = {
         256,
         "one remaining direct P373 file per unserved site, prioritising documented dates and listed lights then playable lights by country",
     ),
+    "recovery_056": (
+        614,
+        "first remaining P373 file at every unserved non-conflicting mapped station with a dated light, dated tower or three playable scenarios in 0.5.5",
+    ),
+    "recovery_057": (
+        548,
+        "complement of recovery_056 at the same 0.5.5 cut, one remaining P373 file per unserved non-conflicting mapped site without dated or playable light or dated tower",
+    ),
 }
+DATE_FRAME = Path("research/validation/dated_stations_055.csv")
 
 
 def paths(name):
     folder = Path("research/validation")
     return folder / (name + "_targets.csv"), folder / (name + ".csv")
+
+
+def valid_stratum(name, t):
+    priority = t.dated_first_light | t.tower | t.listed | t.get("playable", False)
+    return not priority.any() if name == "recovery_057" else priority.all()
 
 
 def cohort(name):
@@ -38,12 +52,28 @@ def cohort(name):
         or not t.station_id.is_unique
         or not t.sha1.equals(targets.sha1)
         or len(t) != ROUNDS[name][0]
-        or not (
-            t.dated_first_light | t.tower | t.listed | t.get("playable", False)
-        ).all()
+        or not valid_stratum(name, t)
     ):
         raise ValueError("Changed category targets")
     return t
+
+
+def frozen_dates(sites):
+    """Keep subsequent discoveries out of the original sampling frame."""
+    if (
+        sha(DATE_FRAME)
+        != "b734381474e5b6926ad1f8bbdd75526bae46787cf7d35e8fc2381fe0372c534c"
+    ):
+        raise ValueError("Changed pre-recovery dates")
+    dates = pd.read_csv(DATE_FRAME)
+    fixed = sites.loc[
+        sites.count_default & sites.has_coordinates & ~sites.code_conflict
+    ].copy()
+    if not dates.station_id.isin(fixed.station_id).all():
+        raise ValueError("Unresolved historical station")
+    return fixed[["station_id", "country"]].merge(
+        dates, on="station_id", how="left", validate="1:1"
+    )
 
 
 def replay_selection(eligible, members, sites, assets, hero, encoded):
@@ -51,12 +81,7 @@ def replay_selection(eligible, members, sites, assets, hero, encoded):
     q = members[members.entity_id.str.startswith("wd:")].copy()
     q["qid"] = q.entity_id.str.removeprefix("wd:")
     q = q[["qid", "station_id"]]
-    fixed = sites[
-        sites.count_default & sites.has_coordinates & ~sites.code_conflict
-    ].copy()
-    fixed = fixed[
-        ["station_id", "country", "year_tower_built", "year_first_lit"]
-    ].merge(
+    fixed = frozen_dates(sites).merge(
         assets[["station_id", "example_light_id", "listed_example_light_id"]],
         on="station_id",
         validate="1:1",
@@ -87,34 +112,48 @@ def replay_selection(eligible, members, sites, assets, hero, encoded):
                 ["dated_first_light", "tower", "listed", "sha1"],
                 ascending=[False, False, False, True],
             )
-        elif name == "recovery_054":
+        elif name in ("recovery_054", "recovery_056", "recovery_057"):
             x["within_country"] = x.groupby(
                 ["priority", "playable", "country"], dropna=False
             ).cumcount()
             y = x.sort_values(
                 ["priority", "playable", "within_country", "rank", "sha1"],
                 ascending=[False, False, True, True, True],
-            ).head(ROUNDS[name][0])
+            )
+            if name == "recovery_054":
+                y = y.head(ROUNDS[name][0])
+            elif name == "recovery_056":
+                y = y[y.priority | y.playable]
+            else:
+                y = y[~(y.priority | y.playable)]
         else:
             raise ValueError("Unspecified sampling")
         pd.testing.assert_frame_equal(
             y[t.columns].reset_index(drop=True), t, check_dtype=False
         )
+        # Both complementary strata were frozen together before any scoring.
+        if name == "recovery_056":
+            continue
+        if name == "recovery_057":
+            future -= set(targets["recovery_056"].sha1)
         future -= set(t.sha1)
     return counts
 
 
-def retrieve(name):
+def retrieve(name, *, stage=False):
+    destination = FOLDER.parent / name if stage else FOLDER
     with lock("media.lock"):
-        for row in cohort(name).itertuples():
+        destination.mkdir(exist_ok=True, parents=True)
+        targets = cohort(name)
+        for index, row in enumerate(targets.itertuples(), 1):
             if urlsplit(row.thumburl).hostname not in {
                 "upload.wikimedia.org",
                 "thumb.wikimedia.org",
             }:
                 raise ValueError("Unexpected origin")
-            f = FOLDER / (row.sha1 + ".img")
+            f = destination / (row.sha1 + ".img")
             if not f.exists():
-                staged = FOLDER.parent / name / f.name
+                staged = (FOLDER if stage else FOLDER.parent / name) / f.name
                 if staged.exists():
                     meta = json.loads(staged.with_suffix(".img.meta.json").read_bytes())
                     if meta["url"] != row.thumburl or sha(staged) != meta["sha256"]:
@@ -124,8 +163,15 @@ def retrieve(name):
                 else:
                     media((row, f))
             info = json.loads(f.with_suffix(".img.meta.json").read_bytes())
-            if info["url"] != row.thumburl or sha(f) != info["sha256"]:
+            if (
+                info["url"] != row.thumburl
+                or sha(f) != info["sha256"]
+                or info["bytes"] != f.stat().st_size
+                or info["license"] != row.LicenseShortName
+            ):
                 raise ValueError(f)
+            if index % 50 == 0 or index == len(targets):
+                print(name, index, "of", len(targets), flush=True)
 
 
 def extend_gallery(ranked, name):
@@ -162,4 +208,10 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
     parser.add_argument("name", choices=ROUNDS)
-    retrieve(parser.parse_args().name)
+    parser.add_argument(
+        "--stage",
+        action="store_true",
+        help="keep downloads outside the active model inputs",
+    )
+    args = parser.parse_args()
+    retrieve(args.name, stage=args.stage)

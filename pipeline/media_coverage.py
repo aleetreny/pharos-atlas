@@ -191,7 +191,7 @@ def build():
     info["dated_alternatives"] = dated_alternatives(
         pd.read_csv(trial_path), hashes, eligible, alignment, selected
     )
-    from .recovery import ROUNDS, paths as round_paths
+    from .recovery import DATE_FRAME, ROUNDS, paths as round_paths, valid_stratum
 
     earlier = set(pd.read_csv(trial_path).sha1)
     files = []
@@ -203,12 +203,7 @@ def build():
             len(targets) != size
             or not targets.sha1.equals(votes.sha1)
             or targets.sha1.isin(earlier).any()
-            or not (
-                targets.dated_first_light
-                | targets.tower
-                | targets.listed
-                | targets.get("playable", False)
-            ).all()
+            or not valid_stratum(name, targets)
         ):
             raise ValueError("Changed recovery frame")
         earlier.update(targets.sha1)
@@ -227,6 +222,7 @@ def build():
         }
     paths = [
         *files,
+        DATE_FRAME,
         Path("pipeline/recovery.py"),
         trial_path,
         gallery_path,

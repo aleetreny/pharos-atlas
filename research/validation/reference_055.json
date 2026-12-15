@@ -1,0 +1,21 @@
+{
+  "manifest_sha256": "355d3a3555e0a0f634d638f78cc079d5eda4ed9e9308b4f90e220dd72c076e6e",
+  "sha256": {
+    "PharosGlobal": "53ef6d2f9ded23f42b33a829f2ae46eeb464bf5765c17783d668f15c14d14c8a",
+    "code_conflicts": "295a1ad37ba1e4275009e4bb5844ceef59e6368f3d8ba021182c08892ae7c911",
+    "components": "ec824ea4a8cd99783e0d4b2350d607d680ac6bb7e7562097dc474b42706e462f",
+    "design_claims": "152011e63e45c5cb5f489725ba9b6d458b684ba1fec9c6c42aeb3e01d70ba90a",
+    "event_claims": "a68440e113a018326b1b0d0255e5b39f194e33fe975891d69e03d58108912d18",
+    "identity_conflicts": "02b85309209474ed33224c328ae653e0eb147b4c5e49802b1b9179aab1d7309b",
+    "lens_dimensions": "7e48b3e441a6606084ebb69b00600fec03a619dfcf82d9c5d1f2c14ee075f109",
+    "lights": "58d96c494f76fd90c6b7a8c10c19874ad6fb5c8cf4032a1d90cd67205745bc46",
+    "membership": "b20f26fbe8b7741f5ee473e50d1a51af9b31b7bc66f60414283a867069fbb010",
+    "national_links": "5cf91cc31e4e2f4f622d81b2dc0f86103b0dad35ed2edd54e385187f9453d00d",
+    "registers": "27c8b9bae49c488334fc72176f45d065a7b982be901ae697dfdce921f4e274fa",
+    "service_claims": "e6f8fa53333ce35267bc02fefc8bb7b017a1bc7e84fe9b36011f5913e09c6c20",
+    "station_assets": "091632bb09c64a002f13890b7ca8072aadd0d811dcdb9fc7d39fccb14ae85636",
+    "stations": "7002bfad9a6f294b6092910e04be8033402bbbb6044391bdc5dba29d79bafeb0",
+    "tower_observations": "ce515f7c32f3245d2e56ec98ae1667e5ce5cd540b44b563da68d314e467120e3",
+    "vintage": "721d9fac627ceb486b2e9691adcc7ebaf18833cd1b851fd2716b10e5911ba79e"
+  }
+}

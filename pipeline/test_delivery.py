@@ -532,6 +532,20 @@ class BundleTests(unittest.TestCase):
         )
         self.assertEqual(summary["recovery_053"]["priority"], 133)
         self.assertEqual(summary["recovery_054"], dict(available=1218, priority=103))
+        self.assertEqual(summary["recovery_056"], dict(available=1162, priority=81))
+        self.assertEqual(summary["recovery_057"], summary["recovery_056"])
+
+    def test_sampling_snapshot_stable_after_date_updates(self):
+        from pipeline.recovery import frozen_dates, paths
+
+        sites = pd.read_parquet(DEST / "global/stations.parquet")
+        before = frozen_dates(sites)
+        sites["year_first_lit"] = 1900
+        sites["year_tower_built"] = 1900
+        pd.testing.assert_frame_equal(before, frozen_dates(sites))
+        left, right = (pd.read_csv(paths("recovery_" + n)[0]) for n in ("056", "057"))
+        self.assertEqual(len(set(left.station_id) | set(right.station_id)), 1162)
+        self.assertFalse(right[["dated_first_light","tower","listed","playable"]].any().any())
 
     def test_category_recovery(self):
         from pipeline.recovery import ROUNDS, paths
@@ -548,18 +562,14 @@ class BundleTests(unittest.TestCase):
                 self.check_recovery(name, trial, votes, size)
 
     def check_recovery(self, name, trial, votes, size):
+        from pipeline.recovery import frozen_dates
+
         self.assertTrue(trial.sha1.equals(votes.sha1))
         self.assertTrue(trial.station_id.is_unique)
         self.assertEqual(len(trial), size)
         t = trial.merge(votes, on="sha1", validate="one_to_one")
-        st = (
-            pd.read_parquet(DEST / "global/stations.parquet")
-            .set_index("station_id")
-            .loc[t.station_id]
-        )
-        self.assertTrue(
-            (st.count_default & st.has_coordinates & ~st.code_conflict).all()
-        )
+        sites = pd.read_parquet(DEST / "global/stations.parquet")
+        st = frozen_dates(sites).set_index("station_id").loc[t.station_id]
         self.assertEqual(
             st.year_first_lit.notna().tolist(), t.dated_first_light.tolist()
         )
