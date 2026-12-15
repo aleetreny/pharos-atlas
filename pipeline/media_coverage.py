@@ -143,6 +143,52 @@ def dated_alternatives(
     )
 
 
+def recovery_test(frame, aligned, train, hashes):
+    """Measure the P373 decision before the visual veto, once per unserved site."""
+    from .classify import measures
+
+    keys = ["station_id", "sha1"]
+    trial = frame.merge(
+        aligned[keys + ["before_gallery", "category_only", "reviewed"]],
+        on=keys,
+        how="left",
+        validate="1:1",
+    )
+    if (
+        not trial.station_id.is_unique
+        or not trial.sha1.is_unique
+        or trial.before_gallery.isna().any()
+        or not trial.category_only.all()
+        or trial.reviewed.any()
+        or trial.sha1.isin(train.sha1).any()
+        or not train.sha1.map(hashes).notna().all()
+        or not trial.sha1.map(hashes).eq(trial.thumb_sha256).all()
+    ):
+        raise ValueError("Unverified station trial")
+    prior_site = trial.station_id.isin(train.station_id)
+    prior_bytes = trial.thumb_sha256.isin(train.sha1.map(hashes))
+    fresh = trial[~(prior_site | prior_bytes)]
+
+    def evaluate(g):
+        if g.empty:
+            return None
+        ok = g.decision.eq("no_obvious_defect")
+        result = measures(ok, g.before_gallery)
+        result["tn"] = int((~ok & ~g.before_gallery).sum())
+        result["countries"] = int(g.country.nunique())
+        return result
+
+    return dict(
+        reference="independent AI photo review, no human labels or identity confirmation",
+        decision="before_gallery, category threshold 0.90 and fixed vetoes",
+        all=evaluate(trial),
+        training_station_overlap=int(prior_site.sum()),
+        training_byte_overlap=int(prior_bytes.sum()),
+        unseen=evaluate(fresh),
+        unseen_by_stratum={name: evaluate(g) for name, g in fresh.groupby("stratum")},
+    )
+
+
 def build():
     a = OUT / "hybrid"
     t = inventory()
@@ -195,6 +241,7 @@ def build():
 
     earlier = set(pd.read_csv(trial_path).sha1)
     files = []
+    trials = []
     for name, (size, sampling) in ROUNDS.items():
         target_file, vote_file = round_paths(name)
         targets = pd.read_csv(target_file, keep_default_na=False, na_values=[""])
@@ -209,6 +256,8 @@ def build():
         earlier.update(targets.sha1)
         files.extend((target_file, vote_file))
         trial = targets.merge(votes, on="sha1", validate="one_to_one")
+        if name in {"recovery_056", "recovery_057"}:
+            trials.append(trial.assign(stratum=name))
         info[name] = dated_alternatives(
             trial, hashes, eligible, alignment, selected, sampling=sampling
         )
@@ -220,7 +269,12 @@ def build():
             for key in ("dated_first_light", "tower", "listed", "playable")
             if key in trial
         }
+    groups = Path("research/validation/train_groups.csv")
+    info["station_recovery_test"] = recovery_test(
+        pd.concat(trials, ignore_index=True), alignment, pd.read_csv(groups), hashes
+    )
     paths = [
+        groups,
         *files,
         DATE_FRAME,
         Path("pipeline/recovery.py"),
