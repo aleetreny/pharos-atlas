@@ -4,6 +4,7 @@
 // The lens: how Fresnel's rings of glass gather a flame, and the orders of the
 // reference table drawn to scale. Both lead back to the sheets of the chart.
 import { h, link, ORDER_NAME } from "./leaf.js?ed=plates";
+import { plain } from "./search.js";
 import { PERSON } from "./elevation.js?ed=plates";
 
 const INK = "#37322a", SOFT = "#5d5443", SLIP = "#f3e9cf", STONE = "#e6d9b8", GAMBOGE = "#f7c325", WASH = "rgba(247, 195, 37, .2)";
@@ -619,142 +620,245 @@ function legend() {
 const TITLE = { hyper: "Hyperradiant", meso: "Meso-radial", 1: "First order", 2: "Second order", 3: "Third order", 3.5: "Third and a half order", 4: "Fourth order", 5: "Fifth order", 6: "Sixth order" };
 const SHORT = { hyper: "Hyper", meso: "Meso", 1: "1st", 2: "2nd", 3: "3rd", 3.5: "3½", 4: "4th", 5: "5th", 6: "6th" };
 const MODES = [
-  ["Bare flame", "Without glass, a flame spreads its light every way: most of it goes up into the sky or down to the ground, and little of it reaches the horizon."],
-  ["Middle rings", "The rings around the middle are prisms. Each bends the light passing through it, so that it leaves level, towards the horizon."],
-  ["Whole lens", "Above and below, other prisms catch the light that would escape, reflect it inside the glass and send it out level too. Only a little is lost. Where the glass is built in panels and turns, the level light sweeps the sea as flashes."],
+  ["Bare flame", "Light spreads in every direction. Only a narrow part of it travels towards the horizon."],
+  ["Middle rings", "The rings of glass bend rays from the flame into a level beam. Light still escapes above and below."],
+  ["Whole lens", "Prisms above and below the rings turn more light towards the horizon. As a panel turns past you, the beam appears as a flash."],
 ];
 
 class Lens {
   constructor(root, data) {
-    this.orders = data.orders ?? [];
-    this.chosen = null;
-    this.mode = 2;
-    const name = "lensmode";
-    this.say = h("p", { class: "note", "aria-live": "polite" }, MODES[2][1]);
-    this.diagram = diagram();
-    const modes = h("div", { class: "air modes", role: "radiogroup", "aria-label": "What the light passes through" },
-      MODES.map(([label], i) => h("label", {}, h("input", { type: "radio", name, checked: i === 2, onchange: () => this.show(i) }), label)));
-    this.first = modes.querySelector("input:checked");
+    this.root = root;
+    this.orders = data.orders;
     this.buttons = new Map();
-    const tallest = Math.max(...this.orders.map((o) => o.h), 1750), k = 150 / tallest;
-    const row = h("div", { class: "orders" }, h("div", { class: "who", "aria-hidden": "true" },
-      svg("svg", { viewBox: `-20 ${-1750 * k - 2} 40 ${1750 * k + 4}`, width: 40, height: 1750 * k + 4 },
-        svg("g", { transform: `scale(${(1750 * k) / 100})`, fill: INK }, svg("circle", { cx: 0, cy: -93, r: 7 }), svg("path", { d: PERSON }))),
-      h("span", {}, "1.75 m")));
+    this.mode = 2;
+    this.diagram = diagram();
+    // All captions occupy one grid cell so that switching modes never moves the plate.
+    this.say = h("p", { class: "optical-note", "aria-live": "polite" },
+      MODES.map(([, note]) => h("span", {}, note)));
+    this.modes = h("div", { class: "air modes", role: "radiogroup", "aria-label": "What the light passes through" },
+      MODES.map(([label], i) => h("label", {}, h("input", { type: "radio", name: "lensmode", checked: i === this.mode, onchange: () => this.show(i) }), label)));
+    const opening = h("div", { class: "optics" },
+      h("h2", {}, "Fresnel’s lens"), this.diagram, this.modes, this.say);
+    const row = h("div", { class: "orders", role: "group", "aria-label": "Select a lens order" });
+    const person = svg("svg", { viewBox: "-18 -101 36 102", "aria-hidden": "true" },
+      svg("circle", { cx: 0, cy: -93, r: 7, fill: INK }), svg("path", { d: PERSON, fill: INK }));
+    row.append(h("div", { class: "who" }, h("div", { class: "specimen" }, person),
+      h("span", { class: "label" }, "1.75 m")));
+    const max = Math.max(...this.orders.map(o => o.h));
     for (const o of this.orders) {
-      const b = h("button", { type: "button", class: "order", "aria-pressed": "false", "aria-label": `${TITLE[o.o]} lens: ${n(o.f)} mm focal distance, ${metres(o.h / 1000)} high. ${n(o.ids.length)} on this chart.`, onclick: () => this.pick(o.o, false) },
-        beehive(o, k), h("span", { class: "label" }, SHORT[o.o]), h("span", { class: "small" }, `${n(o.f)} mm`));
+      const b = h("button", { type: "button", class: "order", "aria-pressed": "false",
+        "aria-label": `${TITLE[o.o]} lens, focal length ${n(o.f)} mm, height ${metres(o.h / 1000)}, ${n(o.ids.length)} lights`,
+        onclick: () => this.pick(o.o) },
+        h("span", { class: "specimen" }, beehive(o)),
+        h("span", { class: "label" }, SHORT[o.o]));
+      b.style.setProperty("--relative-height", o.h / max);
       this.buttons.set(o.o, b);
       row.append(b);
     }
-    this.detail = h("div", { class: "order-detail", "aria-live": "polite" });
-    const dated = (data.conversions ?? []).map(([id, year, order]) => [act.light(id), year, order]).filter(([l]) => l);
-    const source = this.orders.find((o) => o.u)?.u;
-    root.replaceChildren(
-      h("h2", {}, "Fresnel’s lens"),
-      h("p", { class: "lede" }, "A lighthouse lamp sits inside rings of glass. Choose what the light passes through, and follow it."),
-      modes,
-      h("figure", { class: "rays" }, this.diagram, h("figcaption", { class: "note" }, "A slice through the lens, not to scale.")),
-      this.say,
-      h("h3", {}, "The orders, to scale"),
-      h("p", {}, "Lenses are graded by their focal distance, from the flame to the glass. Here are the sizes of the reference table, all at one scale with the figure. Choose one to see which lights on this chart list it."),
-      row, this.detail,
-      ...(dated.length ? [h("h3", {}, "Lenses fitted, with a date"),
-        h("ol", { class: "fitted" }, dated.map(([l, year, order]) => h("li", {}, h("span", { class: "year" }, String(year)),
-          h("button", { type: "button", class: "link", onclick: () => go(l.i) }, l.n), order ? ` · ${ORDER_NAME[order]}` : " · Fresnel lens")))] : []),
-      h("p", { class: "credit" }, "Focal distances and heights: ", link(source, "U.S. Lighthouse Society"), ", reference table of Fresnel lens orders. The order of each light and the dates fitted come from its entry and the sources on its sheet."));
-    this.show(2);
+    row.firstChild.style.setProperty("--relative-height", 1750 / max);
+    row.addEventListener("keydown", e => {
+      const buttons = [...this.buttons.values()], index = buttons.indexOf(e.target);
+      const to = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: buttons.length - 1 }[e.key];
+      if (index < 0 || !Number.isInteger(to)) return;
+      e.preventDefault();
+      const next = buttons[(to + buttons.length) % buttons.length];
+      next.focus({ preventScroll: true });
+      next.click();
+    });
+
+    this.detail = h("div", { class: "order-detail" });
+    const collection = h("section", { class: "calibres" },
+      h("h3", { class: "ruled-title" }, "The nine orders"),
+      h("p", { class: "calibre-note" }, "Choose a lens to see its dimensions and lights. All nine are drawn to the same scale."),
+      row, this.detail);
+    const dated = data.conversions.map(([id, year, order]) => [act.light(id), year, order]).filter(([l]) => l);
+    const source = this.orders.find(o => o.u)?.u;
+    root.replaceChildren(opening, collection,
+      dated.length ? h("details", { class: "ledger" },
+        h("summary", {}, "Dated installations", h("span", {}, `${dated[0][1]}–${dated.at(-1)[1]}`)),
+        h("ol", { class: "fitted" }, dated.map(([l, year, order]) => h("li", {},
+          h("span", { class: "year" }, String(year)),
+          h("button", { type: "button", class: "link", onclick: () => go(l.i) }, l.n),
+          h("span", { class: "fit-order" }, order ? ORDER_NAME[order] : "Fresnel"))))) : "",
+      h("details", { class: "ledger reference" },
+        h("summary", {}, "Scale and sources"),
+        h("p", {}, "Focal length is measured from the flame to the glass. It determines the order of the lens. The upper drawing shows the path of the rays in section and is schematic."),
+        h("p", {}, "The elevations compare reference heights. The rings and fittings are illustrative. A light may have used several orders during its lifetime."),
+        h("p", {}, "Dimensions from the ", link(source, "U.S. Lighthouse Society"), ". Each light’s sheet gives the sources for its recorded lenses and dates.")));
+    this.show(this.mode);
   }
 
   show(mode) {
     this.mode = mode;
     this.diagram.dataset.mode = String(mode);
-    this.say.textContent = MODES[mode][1];
+    this.diagram.setAttribute("aria-label", MODES[mode].join(". "));
+    [...this.say.children].forEach((el, i) => el.setAttribute("aria-hidden", String(i !== mode)));
   }
 
   enter(order) {
-    const b = order && this.buttons.get(order);
-    if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: "center", behavior: "instant" }); }
-    else this.first?.focus({ preventScroll: true });
+    const b = this.buttons.get(order);
+    (b ?? this.modes.querySelector("input:checked")).focus({ preventScroll: true });
+    if (b) this.detail.parentElement.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
 
   pick(order) {
-    const key = order ?? this.chosen, o = this.orders.find((x) => x.o === key);
-    for (const [key, b] of this.buttons) b.setAttribute("aria-pressed", String(key === o?.o));
-    this.chosen = o?.o ?? null;
-    if (!o) { this.detail.replaceChildren(); return; }
-    const all = o.ids.map((id) => act.light(id)).filter(Boolean), first = all.slice(0, 24);
-    const list = h("ul", { class: "kin" }, first.map((l) => h("li", {}, h("button", { type: "button", onclick: () => go(l.i) }, l.n))));
-    const more = all.length > first.length ? h("button", { type: "button", class: "link", onclick: () => {
-      list.replaceChildren(...all.map((l) => h("li", {}, h("button", { type: "button", onclick: () => go(l.i) }, l.n))));
-      more.remove();
-    } }, `Show all ${n(all.length)}`) : null;
-    this.detail.replaceChildren(h("h3", {}, `${TITLE[o.o]} lens`),
-      h("p", {}, `Focal distance ${n(o.f)} mm. The whole lens stands ${metres(o.h / 1000)} high${o.h > 1750 ? ", taller than the figure" : ""}.`),
-      h("p", {}, all.length ? `${n(all.length)} ${all.length === 1 ? "light" : "lights"} on this chart list a lens of this order:` : "No light on this chart lists a lens of this order."),
-      ...[all.length ? list : null, more].filter(Boolean));
+    const key = this.buttons.has(order) ? order : this.chosen ?? "1";
+    if (this.chosen === key && !order) return;
+    const o = this.orders.find(x => x.o === key);
+    if (!o) return;
+    this.chosen = key;
+    for (const [id, b] of this.buttons) b.setAttribute("aria-pressed", String(id === key));
+    const label = h("h4", {}, TITLE[key]);
+    const measures = h("dl", { class: "dimensions" },
+      h("div", {}, h("dt", {}, "Focal length"), h("dd", {}, `${n(o.f)} mm`)),
+      h("div", {}, h("dt", {}, "Height"), h("dd", {}, metres(o.h / 1000))));
+    const results = h("div", { class: "light-register", hidden: true });
+    const toggle = h("button", { type: "button", class: "link show-lights", "aria-expanded": "false",
+      onclick: () => {
+        if (!results.hasChildNodes()) this.index(o.ids, results);
+        results.hidden = !results.hidden;
+        toggle.setAttribute("aria-expanded", String(!results.hidden));
+        toggle.textContent = results.hidden ? view : "Hide lights";
+        if (!results.hidden) {
+          const top = this.detail.getBoundingClientRect().top - this.root.getBoundingClientRect().top;
+          if (top > this.root.clientHeight / 2) this.root.scrollTop += top - 12;
+        }
+      } });
+    const view = `View ${n(o.ids.length)} lights`;
+    toggle.textContent = view;
+    this.detail.replaceChildren(h("div", { class: "reading" },
+      h("div", { class: "measure", "aria-live": "polite", "aria-atomic": "true" }, label, measures), toggle), results);
+  }
+
+  index(ids, root) {
+    const all = ids.map(id => act.light(id)).filter(Boolean).sort((a, b) => a.n.localeCompare(b.n, "en"));
+    const list = h("ul", { class: "lens-lights" });
+    const search = h("input", { type: "search", placeholder: "Find a light or country", "aria-label": "Filter lights of this order", autocomplete: "off" });
+    const total = h("span", { role: "status" });
+    const perPage = 12;
+    let at = 0, found = all;
+    const prev = h("button", { type: "button", class: "link", onclick: () => { at -= perPage; draw(); } }, "Previous");
+    const next = h("button", { type: "button", class: "link", onclick: () => { at += perPage; draw(); } }, "Next");
+    const paging = h("div", { class: "register-tools" }, search, total, prev, next);
+    function draw() {
+      list.replaceChildren(...found.slice(at, at + perPage).map(l => h("li", {}, h("button", { type: "button", onclick: () => go(l.i) },
+        h("span", {}, l.n), h("small", {}, act.land(l.c) ?? "")))));
+      prev.disabled = at === 0;
+      next.disabled = at + perPage >= found.length;
+      total.textContent = found.length ? `${n(at + 1)}–${n(Math.min(at + perPage, found.length))} of ${n(found.length)}` : "No matches";
+    }
+    if (all.length > perPage) root.append(paging);
+    search.addEventListener("input", () => {
+      const words = plain(search.value).split(" ");
+      found = all.filter(l => {
+        const name = plain(l.n + " " + (act.land(l.c) ?? ""));
+        return words.every(w => name.includes(w));
+      });
+      at = 0;
+      draw();
+    });
+    root.append(list);
+    draw();
   }
 }
 
-function beehive(o, k) {
-  const hh = o.h * k, w = 2 * o.f * k, id = `glass${o.o}`.replace(".", "");
-  const shape = `M${-w * 0.31} ${-hh}L${-w * 0.5} ${-hh * 0.7}L${-w * 0.5} ${-hh * 0.3}L${-w * 0.36} 0H${w * 0.36}L${w * 0.5} ${-hh * 0.3}L${w * 0.5} ${-hh * 0.7}L${w * 0.31} ${-hh}Z`;
-  let rings = "";
-  const step = Math.max(2.2, hh / 12);
-  for (let y = -hh + step; y < -1; y += step) rings += `M${-w * 0.5} ${y}H${w * 0.5}`;
-  return svg("svg", { viewBox: `${-w / 2 - 2} ${-hh - 2} ${w + 4} ${hh + 4}`, width: w + 4, height: hh + 4, "aria-hidden": "true" },
-    svg("defs", {}, svg("clipPath", { id }, svg("path", { d: shape }))),
-    svg("path", { d: shape, fill: "#f7efd8" }),
-    svg("path", { d: rings, stroke: SOFT, "stroke-width": 0.6, "clip-path": `url(#${id})` }),
-    svg("path", { d: `M${-w * 0.5} ${-hh * 0.56}H${w * 0.5}M${-w * 0.5} ${-hh * 0.44}H${w * 0.5}`, stroke: INK, "stroke-width": 0.9 }),
-    svg("path", { d: shape, fill: "none", stroke: INK, "stroke-width": 1 }));
+// Elevations have one common height scale. The framing, glass facets and
+// bull's-eye are illustrative, not reconstructions of individual lanterns.
+function beehive(o) {
+  const w = 100 * o.f / o.h, tint = "#fbf4df";
+  const art = svg("svg", { viewBox: `${-w - 1} -1 ${2 * w + 2} 102`, "aria-hidden": "true",
+    fill: "none", stroke: INK, "stroke-linejoin": "round", "stroke-width": 0.85 });
+  const r = w * 0.68;
+  const arc = (a, y, dip = 2) => `M${-a} ${y}Q0 ${y + dip} ${a} ${y}`;
+  const band = (y) => w * (0.55 + 0.45 * Math.sin(Math.min(1, y / 32) * Math.PI / 2));
+  const steps = o.h > 1500 ? 8 : o.h > 800 ? 5 : 3;
+  for (const scale of [1, -1]) {
+    const cap = svg("g", { transform: scale === 1 ? "translate(0 0)" : "translate(0 100) scale(1 -1)" });
+    for (let j = 0; j < steps; j++) {
+      const y = 2 + j * 30 / steps, end = y + 30 / steps, a = band(y), b = band(end);
+      cap.append(svg("path", { d: `${arc(a, y)}L${b} ${end}Q0 ${end + 2} ${-b} ${end}Z`, fill: j % 2 ? SLIP : tint, "stroke-width": 0.65 }),
+        svg("path", { d: `M${-a} ${y}h${a / 3}L${-b * 0.7} ${end}H${-b}Z`, fill: SOFT, opacity: 0.2, stroke: "none" }));
+    }
+    cap.append(svg("path", { d: arc(band(2), 1, 0) + arc(w, 32, 0), "stroke-width": 2 }));
+    art.append(cap);
+  }
+  art.append(svg("rect", { x: -w, y: 32, width: w * 2, height: 36, fill: tint }));
+  const panel = Math.min(w * 0.74, 18);
+  for (const side of [-1, 1]) {
+    const rails = svg("g", { transform: `scale(${side} 1)` });
+    rails.append(svg("path", { d: `M${panel} 32V68M${w - 2} 32V68M${r * 0.72} 2L${r} 32M${r} 68L${r * 0.72} 98`, "stroke-width": 1.3 }));
+    for (let y = 35; y < 68; y += 3.2) rails.append(svg("path", { d: `M${panel} ${y}H${w}`, "stroke-width": 0.55 }));
+    art.append(rails);
+  }
+  for (let radius = panel - 0.2; radius > 3; radius -= o.h < 800 ? 5 : 3.3) {
+    art.append(svg("circle", { cx: 0, cy: 50, r: radius, "stroke-width": 0.85 }));
+  }
+  art.append(svg("circle", { cx: 0, cy: 50, r: 3.2, class: "lens-eye" }),
+    svg("path", { d: `M${-w} 32H${w}M${-w} 68H${w}M${-band(2)} 99H${band(2)}`, "stroke-width": 1.5 }));
+  return art;
 }
 
-// A vertical slice: the flame at the focus, refracting prisms in the middle belt,
-// reflecting prisms above and below. Rays are drawn for the three arrangements.
+// Optical section. Rays meet the glass at the centre of each facet. A change
+// of mode removes the corresponding glass as well as changing the ray paths.
 function diagram() {
-  const F = 120, R = 152, edge = 300, sky = 150;
-  const art = svg("svg", { class: "slice", viewBox: `${-edge} ${-sky - 6} ${edge * 2} ${sky * 2 + 12}`, role: "img",
-    "aria-label": "Slice through a Fresnel lens. Rays from the flame at the centre leave in every direction without glass; refracting prisms around the middle bend them level, and reflecting prisms above and below turn the rest level too." });
-  const glass = { fill: "#efe3c2", stroke: INK, "stroke-width": 1.1, "stroke-linejoin": "round" };
-  const out = (x, y, t) => { // to the frame along direction t (radians, up positive)
-    const dx = Math.cos(t), dy = -Math.sin(t);
-    const k = Math.min((edge - Math.abs(x)) / Math.max(1e-6, Math.abs(dx)), (sky - Math.sign(dy) * y) / Math.max(1e-6, Math.abs(dy)));
-    return [x + dx * k, y + dy * k];
+  const art = svg("svg", { class: "slice", viewBox: "-306 -152 612 310", role: "img" });
+  const defs = svg("defs", {});
+  const beam = svg("linearGradient", { id: "glass-ink", gradientUnits: "userSpaceOnUse", x1: 0, x2: 300 });
+  const light = svg("radialGradient", { id: "glass-light" });
+  for (const [offset, opacity] of [[0, 1], [0.72, 0.92], [1, 0.12]])
+    beam.append(svg("stop", { offset, "stop-color": "#b77d16", "stop-opacity": opacity }));
+  for (const [offset, opacity] of [[0, 0.75], [0.3, 0.32], [1, 0]])
+    light.append(svg("stop", { offset, "stop-color": GAMBOGE, "stop-opacity": opacity }));
+  defs.append(beam, light);
+  art.append(defs, svg("circle", { cx: 0, cy: 0, r: 64, fill: "url(#glass-light)" }));
+  const side = svg("g", { "stroke-linejoin": "round" });
+  const glass = { fill: "#fbf4df", stroke: INK, "stroke-width": 1.1 };
+  const rings = svg("g", { class: "belt" }), prisms = svg("g", { class: "outer" });
+  const straight = [], bent = [], collected = [];
+  const ray = (x, y) => {
+    const k = Math.min(300 / x, 146 / Math.abs(y));
+    return `M0 0L${x * k} ${y * k}`;
   };
-  const angles = [-78, -70, -62, -54, -46, -38, -30, -22, -14, -7, 0, 7, 14, 22, 30, 38, 46, 54, 62, 70, 78];
-  const bare = [], belt = [], whole = [];
-  for (const side of [1, -1]) for (const deg of angles) {
-    const t = (deg * Math.PI) / 180, dir = side > 0 ? t : Math.PI - t;
-    const [fx, fy] = out(0, 0, dir);
-    bare.push(`M0 0L${fx} ${fy}`);
-    const y = -F * Math.tan(t);
-    const level = `M0 0L${side * F} ${y}H${side * edge}`;
-    if (Math.abs(deg) <= 30) { belt.push(level); whole.push(level); continue; }
-    belt.push(`M0 0L${fx} ${fy}`);
-    if (Math.abs(deg) <= 62) {
-      const px = side * R * Math.cos(t), py = -R * Math.sin(t), qx = px + side * 13, qy = py - Math.sign(deg) * 7;
-      whole.push(`M0 0L${px} ${py}L${qx} ${qy}H${side * edge}`);
-    } else whole.push(`M0 0L${fx} ${fy}`);
-  }
-  const rays = (d, mode) => svg("path", { d: d.join(""), class: `ray ray${mode}`, fill: "none", stroke: "#c48f05", "stroke-width": 1.4 });
-  art.append(rays(bare, 0), rays(belt, 1), rays(whole, 2));
-  // Middle belt: refracting prisms, outer faces leaning toward the centre line.
-  for (const side of [1, -1]) {
-    const thick = (y) => side * (F + 17 - Math.abs(y) * 0.07);
-    for (let i = -3; i < 3; i++) {
-      const y0 = i * 24, y1 = y0 + 24;
-      art.append(svg("path", { d: `M${side * F} ${y0}L${side * F} ${y1}L${thick(y1)} ${y1 - 1.5}L${thick(y0)} ${y0 + 1.5}Z`, ...glass }));
+  rings.append(svg("path", { d: "M105 -10Q131 0 105 10Z", ...glass }));
+  for (const d of [straight, bent, collected]) d.push("M0 0H300");
+  for (const sign of [1, -1]) {
+    const belt = svg("g", { transform: `scale(1 ${sign})` });
+    const crown = svg("g", { transform: `scale(1 ${sign})` });
+    for (let j = 0; j < 4; j++) {
+      const top = 10 + j * 15, bottom = top + 15, y = sign * (top + 7);
+      belt.append(svg("path", { d: `M105 ${top}L119 ${top}Q${117 - j * 1.6} ${top + 8} 109 ${bottom}H105Z`, ...glass }),
+        svg("path", { d: `M107 ${top + 2}v11M109 ${top + 2}v7`, stroke: SOFT, "stroke-width": 0.5 }));
+      straight.push(ray(105, y));
+      for (const d of [bent, collected]) d.push(`M0 0L105 ${y}H300`);
     }
-    // Upper and lower belts: reflecting prisms, each a small triangle.
-    for (const deg of [-62, -54, -46, -38, 38, 46, 54, 62]) {
-      const t = (deg * Math.PI) / 180, px = side * R * Math.cos(t), py = -R * Math.sin(t), s = Math.sign(deg);
-      art.append(svg("path", { d: `M${px - side * 5} ${py + s * 6}L${px + side * 17} ${py - s * 1}L${px + side * 3} ${py - s * 12}Z`, ...glass }));
+    for (let j = 0; j < 5; j++) {
+      const a = (39 + j * 8) * Math.PI / 180;
+      const x = 122 * Math.cos(a), y = 122 * Math.sin(a);
+      // One turning prism per ray, in an arc above or below the belt.
+      crown.append(svg("path", { d: `M${x - 6} ${y + 4}l12 -8 9 11Z`, ...glass }),
+        svg("path", { d: `M${x + 5} ${y - 1}l4 6m-7 -4 2 3`, stroke: SOFT, "stroke-width": 0.65 }));
+      straight.push(ray(x, sign * y));
+      bent.push(ray(x, sign * y));
+      collected.push(`M0 0L${x} ${sign * y}l12 ${sign * 4}H300`);
     }
+    rings.append(belt);
+    prisms.append(crown);
   }
-  art.append(svg("circle", { cx: 0, cy: 0, r: 9, fill: GAMBOGE, stroke: INK, "stroke-width": 1.2 }),
-    svg("text", { x: 0, y: 30, "text-anchor": "middle", class: "small" }, "flame"),
-    svg("text", { x: -edge + 6, y: -sky + 14, "text-anchor": "start", class: "small" }, "reflecting prisms"),
-    svg("text", { x: -edge + 6, y: sky - 4, "text-anchor": "start", class: "small" }, "refracting belt in the middle"));
+  side.append(rings, prisms);
+  [straight, bent, collected].forEach((d, i) => side.append(svg("path", {
+    class: `ray ray${i}`, d: d.join(""), stroke: "url(#glass-ink)", "stroke-width": 1.25, fill: "none" })));
+  // Keep both sides in the same style scope. SVG use can lose ancestor mode selectors.
+  const mirror = side.cloneNode(true);
+  mirror.setAttribute("transform", "scale(-1 1)");
+  art.append(side, mirror);
+  // The lamp and its fluted pedestal sit on the focal axis.
+  const lamp = svg("g", { fill: STONE, stroke: INK, "stroke-width": 1.35, "stroke-linejoin": "round" });
+  lamp.append(svg("path", { d: "M0 14C-20 9 -6 -4 0 -23C0 -13 9 -8 9 2C10 10 5 14 0 14Z", fill: GAMBOGE }),
+    svg("path", { d: "M-2 12Q-7 9 1 -4Q9 12 -2 12Z", fill: "#fff7d2", stroke: "none" }),
+    svg("path", { d: "M-13 15H13L11 22H-11ZM-9 22H9V38H-9ZM-14 38H14V43H-14ZM-12 43Q-13 52 -5 55V112L-9 117H9L5 112V55Q13 52 12 43Z" }),
+    svg("path", { d: "M-17 118H17V122H-17ZM-14 122Q-15 130 -24 134V139H24V134Q15 130 14 122ZM-30 139H30V144H-30Z" }),
+    svg("path", { d: "M-12 19H11M-6 23V38M-3 23V38M5 23V38M-14 41H14M-10 46H8M-7 50H6M-5 56H5M-5 59H5M-3 59V111M-1 59V111M-5 109H5M-5 112H5M-16 120H16M-13 126H13M-17 131H17M-24 136H24M-29 142H29",
+      "stroke-width": 0.8, fill: "none" }));
+  art.append(lamp);
   return art;
 }
