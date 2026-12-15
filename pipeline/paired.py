@@ -24,6 +24,21 @@ def colour_available(raw):
     )
 
 
+def multichromatic(raw):
+    """Conservative extra veto for a single tint, including scanned sepia."""
+    import io
+
+    if not colour_available(raw):
+        return False
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
+    img.thumbnail((180, 180))
+    a = np.asarray(img, dtype=float).reshape(-1, 3)
+    if len(a) < 3:
+        return False
+    chroma = a[:, :2] - a[:, 2:]
+    return bool(np.linalg.eigvalsh(np.cov(chroma.T))[0] > 4.0)
+
+
 def draw():
     d = pd.read_parquet(OUT / "classified.parquet")
     f = pd.read_parquet(OUT / "commons.parquet")

@@ -3,14 +3,12 @@
 from html import unescape
 import argparse
 import hashlib
-import json
 import re
-import time
 from collections import defaultdict
-from urllib.parse import unquote, urlencode, urlsplit
+from urllib.parse import unquote, urlencode
 
 import pandas as pd
-from .sources import RAW, OUT, fetch
+from .sources import RAW, OUT
 from .registry import values
 
 API = "https://commons.wikimedia.org/w/api.php?"
@@ -23,10 +21,11 @@ def query(kind, **kw):
         dict(action="query", format="json", formatversion=2, maxlag=5, **kw)
     )
     key = "commons/" + kind + "/" + hashlib.sha256(url.encode()).hexdigest() + ".json"
-    if not (RAW / key).exists():
-        time.sleep(1.1)
-    path = fetch(key, url, META, "query", attempts=3)
-    return json.loads(path.read_bytes())
+    from .wikimedia_http import action
+
+    path = RAW / key
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return action(path, url, META)
 
 
 def pairs(prop):
@@ -135,38 +134,9 @@ def inventory(ncat=0):
 
 
 def thumbs(limit):
-    images = pd.read_parquet(OUT / "commons.parquet")
-    images = images[
-        images.mime.isin(["image/jpeg", "image/png"])
-        & images.Artist.notna()
-        & images.LicenseShortName.notna()
-        & images.Restrictions.fillna("").eq("")
-    ]
-    count = 0
-    for row in (
-        images.dropna(subset=["thumburl"])
-        .drop_duplicates("qid")
-        .drop_duplicates("sha1")
-        .itertuples()
-    ):
-        if count >= limit:
-            break
-        if urlsplit(row.thumburl).hostname not in {
-            "upload.wikimedia.org",
-            "thumb.wikimedia.org",
-        }:
-            continue
-        key = f"commons/thumbs/{row.sha1}.img"
-        if not (RAW / key).exists():
-            time.sleep(1.05)
-        try:
-            fetch(key, row.thumburl, row.LicenseShortName, attempts=1)
-            count += 1
-        except OSError as err:
-            if "429" in str(err):
-                print("Rate limit, stopping")
-                break
-    print("Thumbnails", count)
+    from .triage import retrieve
+
+    return retrieve(limit, per_site=1)
 
 
 if __name__ == "__main__":

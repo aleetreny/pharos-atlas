@@ -196,11 +196,16 @@ if __name__ == "__main__":
     parser.add_argument("job")
     parser.add_argument("--limit", type=int, default=500)
     parser.add_argument("--visual", action="store_true")
+    parser.add_argument("--heroes", action="store_true")
     parser.add_argument("--batch", action="store_true")
     args = parser.parse_args()
     if args.job == "prepare":
         prepare()
         raise SystemExit
+    if args.heroes:
+        if not args.job.startswith("detail-"):
+            raise ValueError("Expected detail-* job")
+        args.visual = True
     allow = []
     if args.visual:
         import csv
@@ -209,6 +214,14 @@ if __name__ == "__main__":
         with open("research/validation/paired.csv") as f:
             sample = list(csv.DictReader(f))
         done = set()
+        if args.heroes:
+            import pandas as pd
+
+            sample = pd.read_parquet(
+                OUT / "hybrid/hero_candidates.parquet", columns=["sha1"]
+            ).to_dict("records")
+            for file in (OUT / "vision").glob("detail-*.json"):
+                done.update(json.loads(file.read_bytes())["items"])
         for file in (OUT / "vision").glob("paired-*.json"):
             done.update(json.loads(file.read_bytes())["items"])
         data = []
@@ -222,11 +235,11 @@ if __name__ == "__main__":
             ] != sha(path):
                 raise ValueError("Image mismatch")
             data.append((k, path.read_bytes()))
-            if row["chromatic"] == "True":
+            if not args.heroes and row["chromatic"] == "True":
                 allow.append(k)
             if len(data) >= args.limit:
                 break
-        schema = CORE | DETAIL
+        schema = DETAIL if args.heroes else CORE | DETAIL
         model = (
             "Qwen/Qwen2.5-VL-7B-Instruct",
             "cc594898137f460bfe9f0759e9844b3ce807cfb5",
