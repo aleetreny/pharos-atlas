@@ -24,15 +24,15 @@ try {
   });
   await page.goto(site);
   const stats = await page.evaluate(async () => {
-    const { lightSheet } = await import("./js/leaf.js?ed=plates");
-    const { supplement, cells } = await import("./js/extra.js");
+    const { lightSheet } = await import("./js/leaf.js?ed=folio");
+    const { supplement, cells } = await import("./js/extra.js?ed=folio");
     const { clockwork } = await import("./js/rhythm.js");
     const data = name => fetch("data/" + name + ".json").then(r => r.json());
     const [{lights}, meta, lenses] = await Promise.all([data("lights"), data("extra/extra"), data("extra/lenses")]);
     const keys = new Map(lights.map(l => [l.i, l]));
     const orders = new Set(lenses.orders.flatMap(o => o.ids));
     const counts = { sheets: 0, supplements: 0, grids: 0, lenses: 0, towers: 0 };
-    const actions = { credits: meta.dates.credits, counts: meta.counts, groups: meta.tell.groups, find: id => keys.get(id),
+    const actions = { lights, credits: meta.dates.credits, counts: meta.counts, groups: meta.tell.groups, find: id => keys.get(id),
       go() {}, stair() {}, lens() {}, plate() {}, listen() {}, air() {}, fog() {} };
     for (let j = 0; j < 128; j++) {
       const [details, cards, relief] = await Promise.all([
@@ -43,6 +43,23 @@ try {
         l.clock = clockwork(l);
         const sheet = lightSheet(l, d, actions);
         const require = (result, why) => { if (!result) throw Error(sid + " " + why); };
+        const upload = sheet.body.find(node => node.classList?.contains("contribute"));
+        require(Boolean(upload) === (!d.photo || d.photo.kind === "archive"), "unexpected contribution link");
+        if (upload) {
+          const links = upload.querySelectorAll("a");
+          require(links.length === 1 + Number(Boolean(d.photo_search)), "wrong number of photo resources");
+          if (d.photo_search) require(links[0].href === "https://listoflights.org/site/search?q=" + d.photo_search, "invalid lookup");
+          const url = new URL(links[links.length - 1].href);
+          require(url.origin === "https://commons.wikimedia.org" && url.searchParams.get("description").includes(l.y.toFixed(5))
+            && !url.searchParams.has("lat") && !url.searchParams.has("lon"), "wrong camera position");
+        }
+        const plate = sheet.entries.querySelector('[data-k="site"]') ?? sheet.entries.querySelector('[data-k="tower"]');
+        require(plate, "missing plate");
+        plate.open = true;
+        plate.dispatchEvent(new Event("toggle"));
+        require(plate.querySelectorAll(".tower-study, .site-study svg").length === 1, "missing drawing");
+        if (d.list?.structure) require(sheet.entries.querySelector(".quote"), "missing original description");
+        plate.open = false;
         if (card) {
           const old = sheet.entries.childElementCount;
           supplement(sheet.entries, card, l, actions);
@@ -51,7 +68,15 @@ try {
             const fold = sheet.entries.querySelector('[data-k="told"]');
             fold.open = true;
             fold.dispatchEvent(new Event("toggle"));
-            require(fold.querySelectorAll("li button").length === Math.min(16, card.tell.w), "rhythm links");
+            require(fold.querySelectorAll(".pulse-row").length === 1 + Math.min(3, card.tell.p), "missing rhythm strip");
+            require(!fold.querySelector("li button"), "eager matches");
+            if (card.tell.w) {
+              fold.querySelector(".engraving-toggle").click();
+              require(fold.querySelectorAll("li button").length === Math.min(3, card.tell.w), "nearest matches");
+              const more = fold.querySelector(".pulse-index > .link");
+              for (let i = 3; i < card.tell.w; i += 12) more.click();
+              require(more.hidden && fold.querySelectorAll("li button").length === card.tell.w, "rhythm links");
+            }
           }
           for (const item of card.dates ?? []) {
             for (const url of [item.u, ...(item.x?.more ?? [])]) {

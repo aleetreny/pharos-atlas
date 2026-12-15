@@ -262,6 +262,7 @@ def photos_for(more, photos, outlines, sid, credits):
                 "w": p["width"],
                 "h": p["height"],
                 **({} if principal else {"alt": 1}),
+                **({"survey": 1} if p.get("survey") else {}),
                 **(
                     {"kind": p["decision"]}
                     if p.get("decision") in ("archive", "context")
@@ -411,6 +412,22 @@ def main():
                     continue
                 photos[r["station_id"]] = (r, False)
                 used.add(r["sha1"])
+    # The new survey is for previously empty sheets only. Replacing an
+    # existing image or recycling its identity requires a new decision.
+    survey = ROOT / "data/processed/photography/available.parquet"
+    for r in rows(f"SELECT * FROM '{survey}' ORDER BY station_id"):
+        sid = r["station_id"]
+        if sid in photos or r["sha1"] in used or not r["survey"]:
+            raise ValueError(f"Duplicate image or occupied sheet: {sid}")
+        if not credit(r) or r.get("Restrictions"):
+            raise ValueError(f"Missing image rights for {sid}")
+        photos[sid] = (r, False)
+        used.add(r["sha1"])
+    # A search is not an image or an assertion that the directory has a photo.
+    searches = {
+        r["station_id"]: r["admiralty"]
+        for r in rows(f"SELECT station_id, admiralty FROM '{survey.parent}/requests.parquet' WHERE match_by_code")
+    }
     galleries = {
         r["station_id"]: {"by": r["by"], "url": r["url"]}
         for r in rows(f"SELECT * FROM '{album}/galleries.parquet' WHERE {here}")
@@ -671,6 +688,10 @@ def main():
                 "attribution": src["attribution"],
             }
         photos_for(more, photos, outlines, sid, credits)
+        if sid in searches:
+            if "photo" in more and more["photo"].get("kind") != "archive":
+                raise ValueError(f"Obsolete photo request: {sid}")
+            more["photo_search"] = searches[sid]
         if "photo" not in more and sid in galleries:
             more["gallery"] = galleries[sid]
         core.append(row)
@@ -698,6 +719,12 @@ def main():
         "fog_timed": sum("p" in d.get("fog", {}) for d in docs),
         **dict(Counter(k for d in docs for k in d)),
     }
+    # The source tables also contain stations excluded from this maritime map.
+    visible = {r["i"] for r in core}
+    if metrics.get("photo", 0) != len(photos.keys() & visible) or any(
+        p.get("survey") and sid not in visible for sid, (p, _) in photos.items()
+    ):
+        raise ValueError("Missing photograph or invalid thumbnail address")
     write(out, "counts.json", metrics)
     print(metrics)
     write(out, "image-credits.json", dict(sorted(credits.items())))

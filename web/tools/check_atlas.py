@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -175,6 +176,7 @@ def check():
     archived = {v["descriptionurl"] for v in credits.values()}
     images = set()
     used_photos = set()
+    search_codes = set()
     sites = {
         "Wikimedia Commons": "https://commons.wikimedia.org/wiki/Category:",
         "Fyrwiki": "https://wiki.fyr.org/index.php?curid=",
@@ -219,6 +221,12 @@ def check():
                 and len(o["xy"]) % 2 == 0
             ), sid
         total["gallery"] += int("gallery" in d)
+        if "photo_search" in d:
+            code = d["photo_search"]
+            assert code not in search_codes and re.fullmatch(r"[A-Z]\d{4}(?:\.\d+)?", code), sid
+            assert "photo" not in d or d["photo"].get("kind") == "archive", sid
+            search_codes.add(code)
+            total["photo_search"] += 1
         if "gallery" in d:
             assert "photo" not in d
             g = d["gallery"]

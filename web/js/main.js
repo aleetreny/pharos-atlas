@@ -2,7 +2,7 @@ import { Press } from "./press.js";
 import { lat, near, stretch, reachPaths } from "./geo.js";
 import { Chart } from "./chart.js";
 import { plays } from "./rhythm.js";
-import { h, lightSheet, indexSheet, aboutSheet, land } from "./leaf.js?ed=plates";
+import { h, lightSheet, indexSheet, aboutSheet, land } from "./leaf.js?ed=folio";
 import * as sound from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -34,7 +34,7 @@ let packs = new Map(), shards = new Map(), hearing = true, pointer = null, sheet
 // Supplements to the sheets and the plate of towers load only when first wanted.
 let supplements = null, notes = null, plates = null;
 const cards = new Map(), reliefs = new Map();
-const kit = () => (supplements ??= import("./extra.js").catch((error) => { supplements = null; throw error; }));
+const kit = () => (supplements ??= import("./extra.js?ed=folio").catch((error) => { supplements = null; throw error; }));
 const facts = () => (notes ??= fetch("data/extra/extra.json").then((r) => {
   if (!r.ok) throw new Error("Missing chart notes");
   return r.json();
@@ -47,7 +47,7 @@ function cached(store, url, id) {
   }
   return store.get(url).then((all) => all[id] ?? null, () => null);
 }
-const card = (l) => cached(cards, `data/extra/cards/${l.j}.json`, l.i);
+const card = (l) => cached(cards, `data/extra/cards/${l.j}.json?ed=folio`, l.i);
 const veiled = () => !!document.getElementById("compare")?.open;
 
 // ---- the name under the hand -----------------------------------------------
@@ -173,7 +173,7 @@ function close() {
 
 // Each light's entry lives in one of the shards of details, fetched the first time it is needed.
 function entry(l) {
-  const url = `data/details/${l.j}.json?ed=plates`;
+  const url = `data/details/${l.j}.json?ed=folio`;
   if (!shards.has(url)) {
     const ask = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
     ask.catch(() => shards.delete(url));
@@ -208,7 +208,7 @@ async function choose(l, { push = true, fly = true } = {}) {
   if (request !== latest) return;
   const d = record ?? {};
   chart.arcs = d.arcs;
-  sheet = lightSheet(l, d, { listen: () => hear(!hearing), go: (k) => choose(k), air: (nm) => { air = nm; if (chart.small) unfold(false); pour(l); }, fog: blow, plate,
+  sheet = lightSheet(l, d, { lights: chart.lights, listen: () => hear(!hearing), go: (k) => choose(k), air: (nm) => { air = nm; if (chart.small) unfold(false); pour(l); }, fog: blow, plate,
     stair: (k) => compare("towers", { at: k.i }), lens: (order) => compare("lens", { order }) });
   const notice = h("p", { class: "note", role: "status", hidden: true });
   const retry = (label) => {
@@ -326,7 +326,7 @@ $("plate").addEventListener("click", (e) => { if (e.target === e.currentTarget) 
 // The towers side by side and the lens: one window over the chart, opened on demand.
 async function compare(panel, options = {}) {
   let mod;
-  try { mod = await (plates ??= import("./compare.js?ed=lens").catch((error) => { plates = null; throw error; })); }
+  try { mod = await (plates ??= import("./compare.js?ed=folio").catch((error) => { plates = null; throw error; })); }
   catch {
     const said = imprint.textContent;
     imprint.textContent = "The towers could not be opened. Check your connection and try again.";

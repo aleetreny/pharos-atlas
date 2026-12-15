@@ -405,6 +405,9 @@ def tell(db, lights):
         same = sorted((m, s) for s, m in peers.items() if keys[s] == k)
         out[sid] = {
             "p": len(peers),
+            # The plate compares local sequences, including non-matches. Use
+            # the same WGS84 distance and population as the published count.
+            "v": [[s, nm(peers[s])] for s in sorted(peers, key=lambda s: (peers[s], s))[:3]],
             "s": [[s, nm(m)] for m, s in same[:8]],
             "n": len(same),
             "w": len(world[k]) - 1,

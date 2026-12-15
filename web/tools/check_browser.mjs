@@ -12,6 +12,43 @@ const extra = JSON.parse(readFileSync(new URL("data/extra/extra.json", web))).co
 const site = process.argv[2] || "https://pharos.test/pharos-atlas/";
 assert(site.endsWith("/"), "Pass the site address with a trailing slash");
 
+async function folios(page, leaf, press, phone) {
+  const icons = await page.locator('link[rel="icon"]').evaluateAll(nodes => nodes.map(n => n.href));
+  assert.deepEqual(icons.map(url => new URL(url).pathname.split("/").pop()),
+    ["favicon.ico", "beacon.png", "beacon.svg"]);
+  for (const [id, key] of [["wd:Q2753005", "tower"], ["wd:Q28465920", "told"], ["flan_fr:FLAN_1863_138", "site"]]) {
+    await page.evaluate(id => location.hash = "light=" + encodeURIComponent(id), id);
+    await page.waitForFunction(id => window.pharos.chart.selected?.i === id, id);
+    await leaf.locator(".where").waitFor();
+    if (phone && await leaf.locator(".unfold").isVisible()) await press(leaf.locator(".unfold"));
+    const item = leaf.locator(`details[data-k="${key}"]`);
+    await press(item.locator("summary"));
+    await item.locator("svg,.pulse-track").first().waitFor();
+    assert(await item.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+    if (key === "told") {
+      assert.equal(await item.locator(".pulse-track").count(), 4);
+      const play = item.locator(".pulse-key button");
+      await press(play);
+      await item.locator(".playing").waitFor();
+      await press(play);
+      assert.equal(await item.locator(".playing").count(), 0);
+      const more = item.locator(".pulse-index > .link");
+      assert(await more.isHidden());
+      await press(item.locator(".engraving-toggle"));
+      assert.equal(await item.locator("li button").count(), 3);
+      await press(more);
+      assert.equal(await item.locator("li button").count(), 15);
+    } else if (key === "tower") {
+      assert.match(await item.locator("svg").getAttribute("aria-label"), /41 m.*Red band.*1.75 m/);
+    } else {
+      await press(leaf.locator(".contribute button"));
+      const target = await leaf.locator(".contribute a").last().getAttribute("href");
+      assert.match(target, /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:UploadWizard\?/);
+    }
+    await press(leaf.locator(".back"));
+  }
+}
+
 // Use the published station ids, including a file with a non-ASCII Commons title.
 // The web layer is tested independently of the availability of the upstream host.
 async function illustrations(page, leaf, press, phone) {
@@ -263,6 +300,7 @@ async function check(engine, phone) {
     assert.equal(await page.locator("#compare[open]").count(), 0);
     await back();
     await illustrations(page, leaf, press, phone);
+    await folios(page, leaf, press, phone);
     // The longest labels must still leave room for the return and zoom buttons.
     if (await page.locator("#whole").isHidden()) await press(page.locator("#in"));
     await page.locator("#whole").waitFor();

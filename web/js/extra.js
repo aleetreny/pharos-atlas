@@ -2,9 +2,9 @@
 // at a nearby weather station, waves in the open sea, the water's edge in yearly maps,
 // the rhythm among neighbours, dated records, and the sea that land would hide.
 // Distances are in nautical miles or metres. Nothing here is a forecast or a cause.
-import { h, fold, link } from "./leaf.js?ed=plates";
+import { h, fold, link } from "./leaf.js?ed=folio";
 import { apart } from "./geo.js";
-import { PERSON } from "./elevation.js?ed=plates";
+import { PERSON } from "./elevation.js?ed=folio";
 
 const NS = "http://www.w3.org/2000/svg";
 const svg = (tag, props = {}, ...kids) => {
@@ -22,7 +22,7 @@ const LAND_COVER = "https://livingatlas.arcgis.com/landcover/";
 let serial = 0;
 
 // The sheet keeps its own order; supplements take their place among its entries.
-const ORDER = ["tower", "signal", "fogdays", "lit", "history", "protection", "sea", "edge", "relief", "photo", "told"];
+const ORDER = ["site", "tower", "signal", "fogdays", "lit", "history", "protection", "sea", "edge", "relief", "photo", "told"];
 function place(entries, key, el) {
   el.dataset.k = key;
   const rank = ORDER.indexOf(key);
@@ -151,34 +151,122 @@ function edge(e) {
 
 // ---- the rhythm among neighbours ---------------------------------------------------------
 
+// All four rows share a clock and start at the first recorded flash. The
+// alignment is illustrative, never an assertion about absolute phase at sea.
+function pulsePlate(item, light, t, act) {
+  const rows = [[light, null], ...(t.v ?? []).map(([id, miles]) => [act.find(id), miles])]
+    .filter(([l]) => l?.a?.s?.length);
+  const panel = h("div", { class: "pulse-plate" });
+  const periods = rows.map(([l]) => l.a.s.reduce((s, ms) => s + Math.abs(ms), 0));
+  const seconds = Math.max(15, Math.ceil(Math.max(...periods) / 1000));
+  const duration = seconds * 1000;
+  const tracks = rows.map(([l, miles], index) => {
+    const cycle = l.a.s;
+    const bar = h("div", { class: "pulse-track", "aria-hidden": "true" });
+    const stops = [], ends = [];
+    let elapsed = 0;
+    for (const step of cycle) {
+      const begin = elapsed;
+      elapsed += Math.abs(step);
+      stops.push(`${step > 0 ? "var(--gamboge)" : "#534a3a"} ${100 * begin / periods[index]}% ${100 * elapsed / periods[index]}%`);
+      ends.push(elapsed);
+    }
+    bar.style.backgroundImage = `linear-gradient(to right, ${stops.join(",")})`;
+    bar.style.backgroundSize = `${periods[index] / duration * 100}% 100%`;
+    const name = index ? h("button", { type: "button", onclick: () => act.go(l) }, l.n) : h("span", {}, l.n);
+    const row = h("div", { class: "pulse-row" },
+      h("div", { class: "pulse-name" }, name,
+        h("small", {}, index ? miles ? `${fixed(miles)} NM` : "under 0.1 NM" : "Here")),
+      h("span", { class: "unseen" }, cycle.map(ms => `${Math.abs(ms) / 1000} s ${ms > 0 ? "light" : "dark"}`).join(", ")),
+      bar);
+    panel.append(row);
+    return time => {
+      const pos = time % periods[index];
+      row.classList.toggle("lit", cycle[ends.findIndex(end => pos < end)] > 0);
+    };
+  });
+  const label = `Play ${seconds} s`;
+  const play = h("button", { class: "link", type: "button", "aria-label": `Play ${seconds} seconds of visual comparison` }, label);
+  let frame = null;
+  function stop() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    panel.classList.remove("playing");
+    play.textContent = label;
+    play.setAttribute("aria-label", `Play ${seconds} seconds of visual comparison`);
+  }
+  play.onclick = () => {
+    if (frame !== null) return stop();
+    const start = performance.now();
+    play.textContent = "Stop";
+    play.setAttribute("aria-label", "Stop comparison");
+    panel.classList.add("playing");
+    function tick(now) {
+      const elapsed = Math.max(0, now - start);
+      if (elapsed >= duration || !item.open || !item.isConnected || document.hidden) return stop();
+      panel.style.setProperty("--sweep", `${100 * elapsed / duration}%`);
+      tracks.forEach(update => update(elapsed));
+      frame = requestAnimationFrame(tick);
+    }
+    tick(start);
+  };
+  item.addEventListener("toggle", () => { if (!item.open) stop(); });
+  panel.append(h("div", { class: "pulse-key" }, play,
+    h("span", {}, rows.length > 1 ? "From each light’s first flash." : "Gold marks the light.")));
+  return panel;
+}
+
 function told(t, light, act) {
   if (![t.p, t.n, t.w].every(Number.isFinite)) return null;
   const gist = !t.w ? "unique in the index" : t.n ? `shared by ${n(t.n)} nearby`
     : t.p ? "distinct nearby" : "no local comparison";
   const local = !t.p ? "No other light within 13.5 NM has a comparable record."
-    : t.p === 1 ? `The only other timed light within 13.5 NM has ${t.n ? "the same" : "a different"} rhythm.`
-    : `Within 13.5 NM, ${t.n ? n(t.n) : "none"} of ${n(t.p)} other timed lights ${t.n === 1 ? "shares" : "share"} this rhythm.`;
-  const scope = act.counts?.tell ? `Among ${n(act.counts.tell)} timed lights worldwide` : "In the rhythm index";
-  const world = t.w ? `${n(t.w)} other ${t.w === 1 ? "light has" : "lights have"} the same sequence.`
-    : "this is the only one with this sequence.";
-  const list = h("ul", { class: "kin near" });
+    : !t.n ? `Distinct from ${t.p === 1 ? "the other light" : "all " + n(t.p) + " other lights"} timed within 13.5 NM.`
+    : `${n(t.n)} of ${n(t.p)} other timed lights within 13.5 NM ${t.n === 1 ? "shares" : "share"} this rhythm.`;
+  const comparison = h("div", {}), matches = h("div", { class: "pulse-index" });
+  const note = h("p", { class: "credit" },
+    `${act.counts?.tell ? n(act.counts.tell) + " lights" : "Lights"} compared by timing alone. Colour, sectors and estimated timings are excluded.`);
   const item = fold("Told apart", gist,
-    h("p", {}, local), h("p", {}, `${scope}, ${world}`),
-    t.w > 16 ? h("p", { class: "credit" }, "The sixteen nearest matches") : null,
-    list, h("p", { class: "note" }, "The comparison uses recorded intervals of light and darkness, from any point in the cycle. It leaves out colour, sectors, height and estimated timings."));
-  // Only rank the other lights if the reader opens this part of the sheet.
-  if (t.w) item.addEventListener("toggle", () => {
-    if (!item.open || list.childElementCount) return;
-    const group = act.groups?.find(ids => ids.includes(light.i));
-    const members = group?.length === t.w + 1 ? group : (t.s ?? []).map(([id]) => id);
-    const close = new Map(t.s);
-    const matches = members.filter(id => id !== light.i).map(id => act.find?.(id)).filter(Boolean)
-      .map(k => [k, close.get(k.i) ?? apart(k, light) * 60]).sort((a, b) => a[1] - b[1]);
-    for (const [k, nm] of matches.slice(0, 16)) {
-      const miles = nm < 0.1 ? "under 0.1" : close.has(k.i) ? fixed(nm) : "≈" + n(Math.round(nm));
-      list.append(h("li", {}, h("button", { type: "button", onclick: () => act.go(k) },
-        k.n, h("small", {}, ` ${miles} NM`))));
+    h("p", { class: "says-small" }, local), comparison, matches, note);
+  item.addEventListener("toggle", () => {
+    if (!item.open || comparison.childElementCount) return;
+    if (t.p > 3) comparison.append(h("p", { class: "credit" }, "The three nearest timed lights"));
+    comparison.append(pulsePlate(item, light, t, act));
+    if (!t.w) {
+      matches.append(h("p", {}, "No other match worldwide."));
+      return;
     }
+    const list = h("ol", { hidden: true });
+    const button = h("button", { type: "button", class: "engraving-toggle", "aria-expanded": "false" },
+      `${n(t.w)} ${t.w === 1 ? "match" : "matches"} worldwide`);
+    const more = h("button", { type: "button", class: "link", hidden: true });
+    let nearest;
+    const render = () => {
+      const start = list.childElementCount;
+      const limit = start + (start ? 12 : 3);
+      for (const [k, nm] of nearest.slice(start, limit)) {
+        const miles = nm < 0.1 ? "under 0.1" : nm < 100 ? fixed(nm) : "≈" + n(Math.round(nm));
+        list.append(h("li", {}, h("button", { type: "button", onclick: () => act.go(k) },
+          h("span", {}, k.n), h("small", {}, `${miles} NM`))));
+      }
+      const left = nearest.length - list.childElementCount;
+      more.hidden = !left;
+      if (left) more.textContent = left > 12 ? `Show 12 more of ${n(left)}` : `Show ${left} more`;
+    };
+    button.onclick = () => {
+      list.hidden = !list.hidden;
+      button.setAttribute("aria-expanded", String(!list.hidden));
+      if (!nearest) {
+        const group = (act.groups ?? []).find(ids => ids.includes(light.i));
+        const close = new Map(t.s);
+        nearest = (group ?? [...close.keys()]).filter(id => id !== light.i).map(id => act.find(id)).filter(Boolean)
+          .map(k => [k, close.get(k.i) ?? apart(k, light) * 60]).sort((a, b) => a[1] - b[1]);
+        render();
+      }
+      more.hidden = list.hidden || list.childElementCount === nearest.length;
+    };
+    more.onclick = render;
+    matches.append(button, list, more);
   });
   return item;
 }

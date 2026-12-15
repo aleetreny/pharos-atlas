@@ -1,7 +1,7 @@
 // Detail sheets and the catalogue use the same stable station identifiers.
 import { makeIndex, plain } from "./search.js";
-import { elevation, profile } from "./elevation.js?ed=plates";
-import { dms } from "./geo.js";
+import { elevation, profile, towerStudy } from "./elevation.js?ed=folio";
+import { apart, dms } from "./geo.js";
 import { phrase, seconds, timingNote, plays, word } from "./rhythm.js";
 
 export function h(tag, props = {}, ...kids) {
@@ -165,6 +165,67 @@ function towerPlate(d, m) {
     elevation(d), h("span", {}, caption));
 }
 
+// A bearing to a second point in the atlas can be drawn even for a site
+// without a single recorded dimension. Do not supply a fictitious tower.
+function siteStudy(l, act) {
+  const study = h("div", { class: "site-study" });
+  const panel = fold("The site", "Nearest light", study);
+  panel.addEventListener("toggle", () => {
+    if (!panel.open || study.childElementCount) return;
+    let near = null, distance = Infinity;
+    for (const other of act.lights ?? []) {
+      const d = apart(l, other) * 60;
+      if (d > 0.05 && d < distance && other !== l) { near = other; distance = d; }
+    }
+    if (!near) return;
+    const rad = Math.PI / 180, dx = (near.x - l.x) * rad, a = l.y * rad, b = near.y * rad;
+    const angle = Math.atan2(Math.sin(dx) * Math.cos(b), Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(dx)) / rad;
+    const dial = svg("svg", { viewBox: "-70 -74 140 148", "aria-hidden": "true", stroke: "var(--ink)" },
+      ...[47, 51].map(r => svg("circle", { cx: 0, cy: 0, r, fill: "none", "stroke-width": .8 })));
+    for (let j = 0; j < 32; j++) {
+      const az = j * Math.PI / 16;
+      dial.append(svg("path", { transform: `rotate(${j * 11.25})`, d: j % 4 ? "M0 -47V-51" : "M0 -44V-51 M-4 -5L0 -39 4 -5Z",
+        fill: "none", "stroke-width": .75 }));
+      if (j % 8 === 0) dial.append(svg("text", { x: 62 * Math.sin(az), y: 5 - 62 * Math.cos(az),
+        "text-anchor": "middle", stroke: "none", fill: "var(--ink)" }, "NESW"[j / 8]));
+    }
+    dial.append(svg("path", { transform: `rotate(${angle})`, d: "M0 -46L7 0 0 -4 -7 0Z", fill: "var(--carmine)" }),
+      svg("circle", { r: 5, fill: "var(--gamboge)" }));
+    study.append(dial, h("div", {}, "Nearest distinct site in this atlas",
+      h("button", { type: "button", class: "link", onclick: () => act.go(near) }, near.n),
+      h("p", { class: "credit" }, `About ${Number(distance.toFixed(1)).toLocaleString("en")} NM away. Not for navigation.`)));
+  });
+  return panel;
+}
+
+function sourceNote(label, ...nodes) {
+  const content = h("div", { hidden: true }, nodes);
+  const toggle = h("button", { class: "engraving-toggle", type: "button", "aria-expanded": "false",
+    onclick: () => {
+      content.hidden = !content.hidden;
+      toggle.setAttribute("aria-expanded", String(!content.hidden));
+    } }, label);
+  return h("div", { class: "entry-source" }, toggle, content);
+}
+
+// Commons' lat/lon parameters describe the camera, not the photographed site.
+// Offer the subject in plain text only. The photographer chooses the licence.
+function contribute(l, code) {
+  const name = [l.n, land(l.c)].filter(Boolean).join(", ")
+    .replace(/[^\p{L}\p{M}\p{N} .,’'()–-]/gu, " ").replace(/\s+/g, " ").trim();
+  const description = `${name}. Light station near ${l.y.toFixed(5)}, ${l.x.toFixed(5)} (position of the site).`;
+  const params = new URLSearchParams({ description, descriptionlang: "en" });
+  const search = /^[A-Z]\d{4}(?:\.\d+)?$/.test(code ?? "");
+  return h("div", { class: "contribute" }, sourceNote(search ? "Find or share a photograph" : "Have a photograph?",
+    search ? h("p", { class: "credit" },
+      h("a", { href: "https://listoflights.org/site/search?q=" + code,
+        target: "_blank", rel: "noopener noreferrer" }, `Look up ${code} in the Online List of Lights ↗`),
+      " Some entries have no picture.") : null,
+    h("p", { class: "credit" }, "Share your own photograph on Wikimedia Commons. Check the name and position, then choose a free licence. Images are reviewed before inclusion here. ",
+      h("a", { href: "https://commons.wikimedia.org/wiki/Special:UploadWizard?" + params,
+        target: "_blank", rel: "noopener noreferrer" }, "Open the upload form ↗"))));
+}
+
 function voice(listen) {
   const icon = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", stroke: "currentColor", "stroke-width": 1.5, fill: "none" },
     svg("path", { d: "M3 9H7L12 5V19L7 15H3Z", fill: "currentColor" }),
@@ -203,17 +264,27 @@ export function lightSheet(l, d, act) {
     body.push(h("div", { class: "range" }, set));
   } else if (l.r) body.push(h("p", { class: "listed" }, `Listed range · ${l.r} NM`));
 
-  if (m || stuff || d.mark || d.lens) {
+  const drawTower = Boolean(m || profile(d) === "Sketch");
+  if (!drawTower) entries.append(keyed("site", siteStudy(l, act)));
+  if (drawTower || stuff || d.mark || d.lens || d.list?.structure) {
     const shape = readable[d.mark?.shape], look = [d.mark?.base, shape, d.mark?.pattern && d.mark.pattern !== "plain" && d.mark.pattern !== "unknown" ? `with ${d.mark.pattern}` : null].filter(Boolean).join(" ");
     const order = orderOf(d.lens);
-    entries.append(keyed("tower", fold("The tower", [m ? metres(m) : null, stuff ?? null].filter(Boolean).join(", ") || look || "its optic",
-      d.list?.structure ? h("p", { class: "quote" }, `“${d.list.structure.replace(/\s+/g, " ").replace(/\.$/, "")}.”`, d.source === "nga" && /;\s*\d/.test(d.list.structure) ? " Height in feet." : null) : look ? h("p", {}, `${cap(look)}.`) : null,
+    const study = h("figure", { class: "tower-figure" });
+    const record = keyed("tower", fold("The tower", [m ? metres(m) : null, stuff ?? null].filter(Boolean).join(", ") || look || (d.lens ? "its optic" : "listed description"),
+      drawTower ? study : null,
+      d.list?.structure ? sourceNote("Original description", h("p", { class: "quote" }, `“${d.list.structure.replace(/\s+/g, " ").replace(/\.$/, "")}.”`, d.source === "nga" && /;\s*\d/.test(d.list.structure) ? " Height in feet." : null)) : !drawTower && look ? h("p", {}, `${cap(look)}.`) : null,
       stuff ? h("p", {}, `Built of ${stuff}.`) : null,
       d.lens ? h("p", {}, `${cap(d.lens.join(", "))}.`) : null,
       h("p", { class: "credit" }, d.outline ? ["Outline traced from a photograph by ", d.outline.by ?? "its author", ", ", link(d.outline.page, "Commons"), ", ", link(d.outline.license_url, d.outline.license), ". Height is to scale, width is as the camera saw it. "] : "", FROM[d.tower?.basis] ?? ""),
       m && act.stair || order && act.lens ? h("p", { class: "onward" },
         m && act.stair ? h("button", { class: "link", type: "button", "aria-haspopup": "dialog", onclick: () => act.stair(l) }, "Compare with every tower") : null,
-        order && act.lens ? h("button", { class: "link", type: "button", "aria-haspopup": "dialog", onclick: () => act.lens(order) }, `How a ${ORDER_NAME[order]} lens works`) : null) : null)));
+        order && act.lens ? h("button", { class: "link", type: "button", "aria-haspopup": "dialog", onclick: () => act.lens(order) }, `How a ${ORDER_NAME[order]} lens works`) : null) : null));
+    if (drawTower) record.addEventListener("toggle", () => {
+      if (record.open && !study.childElementCount) study.append(towerStudy(d),
+        h("figcaption", {}, d.outline ? "Photographic outline · Height to scale" : !m ? "Type sketch · Height unknown" :
+          profile(d) === "Height only" ? "Scale only · Form unrecorded" : "Schematic elevation · Only height to scale"));
+    });
+    entries.append(record);
   }
 
   if (d.fog) {
@@ -238,6 +309,7 @@ export function lightSheet(l, d, act) {
   else if (d.gallery) entries.append(keyed("photo", gallery(d.gallery)) ?? "");
 
   body.push(entries);
+  if (!d.photo || d.photo.kind === "archive") body.push(contribute(l, d.photo_search));
   const from = given(d.license), tune = a && GIVERS[d.source];
   if (from || tune) body.push(h("p", { class: "credit source" }, tune && tune !== from ? `Rhythm: ${tune}. ` : "", from ? `Entry: ${from}.` : ""));
   return { body, hear, turn, horn, entries };

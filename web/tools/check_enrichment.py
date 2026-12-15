@@ -180,9 +180,12 @@ def main():
                 t["p"] >= t["n"] >= len(t["s"]) >= 0 and len(t["s"]) <= 8,
                 f"{sid} rhythm neighbours {t}",
             )
-            for other, miles in t["s"]:
+            nearby = t["v"]
+            check(len({other for other, _ in nearby}) == len(nearby) == min(3, t["p"])
+                  and nearby == sorted(nearby, key=lambda pair: pair[1]), f"{sid} rhythm strip")
+            for other, miles in t["s"] + nearby:
                 check(
-                    other in lights and other != sid and 0 <= miles <= 13.5 + 0.05,
+                    other in lights and lights[other].get("a", {}).get("s") and other != sid and 0 <= miles <= 13.5 + 0.05,
                     f"{sid} neighbour {other} {miles}",
                 )
         if "dates" in card:

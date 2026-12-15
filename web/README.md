@@ -34,9 +34,9 @@ De las 14.744 estaciones cartografiables de PharosGlobal 0.5.6, esta edición in
 | Visibilidad según la cota en tierra | 2.596 |
 | Orden de lente enlazado a la lámina de Fresnel | 1.720 |
 | Cronología o detalles de la construcción | 734 |
-| Fotografías de exterior y de contexto con atribución | 3.991 |
-| Imágenes de archivo, incluidas ilustraciones | 268 |
-| Otras fichas con enlace a una colección externa | 989 |
+| Fotografías de exterior y de contexto con atribución | 4.267 |
+| Imágenes de archivo, incluidas ilustraciones | 283 |
+| Otras fichas con enlace a una colección externa | 969 |
 | Contorno trazado en fotografía | 503 |
 | Señal de niebla con tiempos documentados | 328 |
 | Primer encendido documentado | 210 |
@@ -49,8 +49,9 @@ El buscador incluye 16.578 variantes en distintos idiomas para 7.541 estaciones,
 
 Las [ampliaciones](data/extra/extra.json) contienen datos de 14.340 estaciones. Cada apartado exige evidencia propia. Un apartado ausente indica que falta una observación utilizable.
 
-- **Imágenes.** De las 4.259 fichas ilustradas, 2.514 conservan la selección principal. El [álbum](../research/album.md) distingue entre exteriores, paisajes y vistas de archivo, que pueden representar torres anteriores. Las alternativas fueron revisadas por IA y pueden estar mal identificadas. Los 989 enlaces externos conducen a otras páginas, sin solicitar ni alojar sus imágenes.
-- **Ritmo.** Se comparan las duraciones de luz y oscuridad sin depender de la fase inicial. De 5.994 ciclos comparables, 632 aparecen una sola vez y los demás forman 421 grupos. El recuento local usa un radio de 25 km, unas 13,5 millas náuticas. Hay 1.880 estaciones sin vecinos comparables. Al desplegar «Told apart» se ordenan los enlaces a las 16 coincidencias más cercanas, con distancias aproximadas para las que quedan fuera de la lista local.
+- **Lámina ilustrada.** Al abrir «The tower», 503 fichas muestran un perfil trazado sobre una foto, 7.165 tienen un esquema con altura conocida y 1.870 un esquema sin escala. En 1.891 casos solo se dibuja la medida. La persona de 1,75 m usa la misma escala vertical que la torre. El ancho y los remates esquemáticos son orientativos. Las otras 3.183 fichas incluyen una rosa de los vientos en «The site» con la dirección del vecino más cercano a más de 0,05 millas náuticas.
+- **Imágenes.** De las 4.550 fichas con imagen, 2.514 conservan la selección principal. La [ampliación fotográfica](../research/photography.md) mantiene la distinción del [álbum](../research/album.md) entre exteriores, vistas de contexto y archivo. Las alternativas proceden de revisiones por IA y pueden estar mal identificadas. Hay 969 enlaces a otras colecciones y 8.332 búsquedas por código del Almirantazgo. Las búsquedas pueden quedar vacías. Ninguna de estas dos opciones se cuenta como fotografía. La aportación voluntaria de imágenes abre Wikimedia Commons. La carta no publica aportaciones automáticamente.
+- **Ritmo.** De los 5.994 ciclos comparables, 632 aparecen una sola vez y los demás forman 421 grupos. El recuento local usa un radio de 25 km, unas 13,5 millas náuticas. Hay 1.880 estaciones sin vecinos comparables. «Told apart» alinea el primer destello de hasta tres vecinos y la propia luz en una escala temporal común. La reproducción es ilustrativa. La coincidencia compara las duraciones de luz y oscuridad desde cualquier fase del ciclo. Las coincidencias mundiales se despliegan por distancia, primero tres y luego de doce en doce.
 - **Niebla y oleaje.** Los partes terrestres de NOAA GSOD cubren 2015–2024 y proceden de una estación a 25 km como máximo. Si no hay ningún parte positivo, se omite el apartado. El oleaje corresponde a la altura significativa regional de NOAA GFS-Wave a las 00 UTC de 2022–2025. La celda puede estar hasta a 40 km. Ni el abrigo local ni los picos entre observaciones quedan resueltos.
 - **Línea de agua.** Cada distancia anual procede de la clasificación de agua sobre imágenes Sentinel-2 de 10 m, de 2017 a 2025. Se conservan los huecos. Los 27 indicios de acercamiento requieren contraste adicional. Las mareas, la resolución y la ubicación de la torre afectan a la lectura. Esta serie no mide el retroceso de un acantilado ni el riesgo estructural. Véase el [método costero](../research/coast.md).
 - **Relieve.** En las fichas sin polígono luminoso y con umbrales disponibles, se puede variar la cota absoluta en tierra. El observador en el mar permanece a 5 m. Los porcentajes proceden de 720 radios con muestras cada 30 m, hasta 15 millas náuticas. El dibujo se reduce a 240 rumbos y 92 anillos. Es visibilidad geométrica y no acredita que una luz estuviese encendida.
@@ -64,7 +65,7 @@ Las [ampliaciones](data/extra/extra.json) contienen datos de 14.340 estaciones. 
 - `coast-0.bin`, `coast-1.bin` y `coast/*.bin` son derivados de GSHHG 2.3.7. La versión más detallada se divide en celdas de 10° que enumera `tiles.json`. Las orillas se recortan por separado de los rellenos para evitar costuras.
 - Cada fotografía y contorno conserva autor, fuente y licencia. [Créditos de imágenes](data/image-credits.json) incluye las modificaciones y los metadatos por archivo. Los [avisos de atribución](data/credits.txt) y las licencias deben acompañar a la carta.
 
-El repositorio contiene el resultado optimizado. Para regenerarlo hacen falta los catálogos locales en `data/processed/{release,atlas_extra,album,album_local}`, los archivos meteorológicos en `data/raw/gsod`, el archivo de costas local y Python con DuckDB, GeoPandas, NumPy, Pyogrio, PyProj, SciPy y Shapely. Ejecutar desde la raíz en el entorno científico del proyecto.
+El repositorio contiene el resultado optimizado. Para regenerarlo hacen falta los catálogos locales en `data/processed/{release,atlas_extra,album,album_local,photography}`, los archivos meteorológicos en `data/raw/gsod`, el archivo de costas local y Python con DuckDB, GeoPandas, NumPy, Pyogrio, PyProj, SciPy y Shapely. Ejecutar desde la raíz en el entorno científico del proyecto.
 
 ```sh
 mkdir -p _local/world
@@ -72,6 +73,7 @@ unzip -qn data/raw/coast/gshhg-shp-2.3.7.zip 'GSHHS_shp/*' -d _local/world
 python web/tools/coast.py --gshhg _local/world --out web/data
 cp web/tools/coast.py web/data/licenses/coast.py.txt
 python web/tools/water.py --out _local/world/water.json
+python -m pipeline.photography.publish
 python web/tools/build_atlas.py --water _local/world/water.json --out web/data
 python web/tools/enrich.py
 python web/tools/check_atlas.py
@@ -79,6 +81,8 @@ python web/tools/check_enrichment.py
 ```
 
 Las dos verificaciones solo requieren Python estándar. Comprueban las claves, todos los ciclos y contornos, enlaces a los créditos, los tres escenarios, todas las celdas de costa, las series de cada ficha, las alturas ordenadas y las correspondencias de las lentes. No descargan imágenes ni lanzan trabajos en la nube.
+
+El icono de pestaña parte de `icons/beacon.svg`. Con Chromium y `playwright-core`, `node web/tools/icons.mjs` regenera los PNG y el ICO.
 
 Con Chromium y `playwright-core`, `node web/tools/check_sheets.mjs` construye las 14.612 fichas y comprueba sus campos, referencias y enlaces de comparación. Decodifica todas las rejillas de relieve y comprueba que montar la ficha no inicia ninguna descarga de imágenes.
 

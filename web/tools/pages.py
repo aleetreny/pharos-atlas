@@ -8,7 +8,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BRANCH = "refs/heads/gh-pages"
-PUBLIC = {"index.html", ".nojekyll", "css", "js", "fonts", "data"}
+PUBLIC = {
+    "icons",
+    "favicon.ico",
+    "index.html",
+    ".nojekyll",
+    "css",
+    "js",
+    "fonts",
+    "data",
+}
 
 
 def git(*args, env=None, content=None):
@@ -36,6 +45,14 @@ def tree_for(commit):
             raise ValueError(entry)
         if path != ".nojekyll" and not (
             path.endswith((".woff2", ".json", ".css", ".js", ".bin", ".html", ".txt"))
+            or path
+            in {
+                "favicon.ico",
+                "icons/beacon.svg",
+                "icons/beacon.png",
+                "icons/apple-touch-icon.png",
+                "icons/pinned.svg",
+            }
             or path in {"data/licenses/COPYINGv3", "data/licenses/COPYING.LESSERv3"}
         ):
             raise ValueError(path)
