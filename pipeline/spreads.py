@@ -19,8 +19,8 @@ No.|colour or peculiarity of tower|height of light feet|height of building feet|
 One line per numbered row, top to bottom. Preserve every printed letter or range of the No. Separate two printed years in a cell with /. Keep D. or C. and printed order. A dash, dittos, blank or unreadable field is ?. Do not copy headers, minor page fragments, or remarks. Do not fill or infer cells. No extra lines."""
 
 
-def observed():
-    for f in sorted(ROOT.glob("folios-*/request.json")):
+def observed(prefix="folios"):
+    for f in sorted(ROOT.glob(prefix + "-*/request.json")):
         for k, r in json.loads(f.read_bytes())["inputs"].items():
             p = f.parent / (k + ".json")
             if p.exists():
@@ -164,10 +164,16 @@ def evaluate(t):
     import pandas as pd
 
     keys = ["volume", "left_page", "number"]
-    gold = pd.read_csv(
-        "research/validation/folios.csv",
-        dtype={"number": str, "light_ft": str, "building_ft": str, "years": str},
+    gold = pd.concat(
+        [
+            pd.read_csv("research/validation/" + name + ".csv", dtype=str).assign(
+                split=label
+            )
+            for name, label in (("folios", "pilot"), ("folios_unseen", "unseen"))
+        ],
+        ignore_index=True,
     )
+    gold["left_page"] = gold.left_page.astype(int)
     v = gold.merge(
         t,
         on=keys,
@@ -179,20 +185,56 @@ def evaluate(t):
     v["matched"] = v._merge.eq("both")
     for k in ("light_ft", "building_ft", "years"):
         v[k + "_exact"] = v.matched & v[k].fillna("").eq(v[k + "_reference"].fillna(""))
+    v["legible_years"] = ~v.years_reference.str.contains("?", regex=False, na=False)
+    v["years_sequence"] = (
+        v.matched
+        & v.legible_years
+        & v.years_reference.str.split("/").eq(v.printed_year_tokens)
+    )
     return v
 
 
-def build():
-    from .sources import sha, write
-
-    observations = list(observed())
+def validated_pages(prefix, expected):
+    observations = list(observed(prefix))
     pages = dict(observations)
-    expected = {(v, p + side) for v, p in PAIRS for side in range(2)}
     if set(pages) != expected or len(observations) != len(pages):
         raise ValueError("Incomplete or repeated folio transcription")
-    lines = extract(pages)
-    t = reconcile(lines)
-    validation = evaluate(t)
+    return pages
+
+
+def build():
+    import pandas as pd
+    from .sources import sha, write
+
+    pages = validated_pages(
+        "folios", {(v, p + side) for v, p in PAIRS for side in range(2)}
+    )
+    zoom = validated_pages("columns", {(v, p + 1) for v, p in PAIRS})
+    original = extract(pages)
+    right = extract(zoom)
+    lines = pd.concat([original, right], ignore_index=True)
+    prior = reconcile(original)
+    t = reconcile(pd.concat([original[original.side.eq(0)], right], ignore_index=True))
+    keys = ["volume", "left_page", "number"]
+    fields = ["light_ft", "building_ft", "years", "apparatus"]
+    t = t.merge(
+        prior[keys + fields],
+        on=keys,
+        how="left",
+        validate="1:1",
+        suffixes=("", "_first"),
+        indicator=True,
+    )
+    t["repeated"] = t.pop("_merge").eq("both")
+    for k in fields:
+        t[k + "_confirmed"] = t.repeated & t[k].notna() & t[k].eq(t[k + "_first"])
+    validation = pd.concat(
+        [
+            evaluate(table).assign(method=key)
+            for key, table in (("full", prior), ("columns", t))
+        ],
+        ignore_index=True,
+    )
     DEST.mkdir(parents=True, exist_ok=True)
     hashes = {}
     for k, d in [("lines", lines), ("pairs", t), ("validation", validation)]:
@@ -201,28 +243,42 @@ def build():
         hashes[path.name] = sha(path)
     summary = dict(
         pages=len(pages),
-        complete=sum(json.loads(p.read_bytes())["ended"] for p in pages.values()),
+        renders=len(pages) + len(zoom),
+        complete=sum(
+            json.loads(p.read_bytes())["ended"]
+            for p in [*pages.values(), *zoom.values()]
+        ),
         lines=len(lines),
         parsed=int(lines.parsed.sum()),
         pairs=len(t),
+        first_pass_pairs=len(prior),
         by_book=t.volume.value_counts().to_dict(),
         possible_coordinates=int(t.lat.count()),
         candidate_station_links=int(t.candidate_station_id.count()),
-        references=len(validation),
-        agreement=validation[
-            ["matched", "light_ft_exact", "building_ft_exact", "years_exact"]
-        ]
-        .sum()
-        .to_dict(),
+        repeated=int(t.repeated.sum()),
+        agreements={k: int(t[k + "_confirmed"].sum()) for k in fields},
+        validation={},
         sha256=hashes,
         causal_eligible=False,
     )
+    for (split, method), g in validation.groupby(["split", "method"]):
+        summary["validation"][split + "_" + method] = dict(
+            rows=len(g),
+            **g[
+                [
+                    "matched",
+                    "light_ft_exact",
+                    "building_ft_exact",
+                    "legible_years",
+                    "years_exact",
+                    "years_sequence",
+                ]
+            ]
+            .sum()
+            .to_dict(),
+        )
     write(DEST / "report.json", summary)
     print(summary)
-
-
-if __name__ == "__main__":
-    build()
 
 
 def columns(pilot):
@@ -280,3 +336,7 @@ def columns(pilot):
     if not 0 < len(todo) <= 78:
         raise ValueError("No further columns")
     return todo
+
+
+if __name__ == "__main__":
+    build()

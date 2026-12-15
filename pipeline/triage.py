@@ -57,12 +57,19 @@ def pool():
     return x.sort_values(["rank", "is_category", "sha1"]).reset_index(drop=True)
 
 
-def retrieve(limit, per_site):
+def retrieve(limit, per_site, recovery=False):
     folder = RAW / "commons/thumbs"
     folder.mkdir(parents=True, exist_ok=True)
     candidates = pool()
     done = {p.stem for p in folder.glob("*.img")}
     pending = candidates[(candidates["rank"] < per_site) & ~candidates.sha1.isin(done)]
+    if recovery:
+        t = pd.read_parquet(OUT / "hybrid/triage.parquet")
+        # No reviewed or predicted attributes used to choose alternatives. Prefer uncovered stations.
+        unserved = set(t.qid) - set(t[t.candidate].qid)
+        pending = pending[
+            pending["rank"].eq(0) | (pending.is_category & pending.qid.isin(unserved))
+        ].drop_duplicates("qid")
     queue = iter(
         [
             (r, folder / (r.sha1 + ".img"))
@@ -112,5 +119,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=8000)
     parser.add_argument("--per-site", type=int, default=1)
+    parser.add_argument("--recovery", action="store_true")
     a = parser.parse_args()
-    retrieve(a.limit, a.per_site)
+    retrieve(a.limit, a.per_site, a.recovery)
