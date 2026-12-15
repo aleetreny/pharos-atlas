@@ -20,10 +20,10 @@ export function profile(d) {
 
 // The shape of the body and the presence of a band come from the list.
 // The cap and gallery are illustrative, with no inference of optical colour.
-function drawing(d, half, height) {
+function drawing(d, half, height, large = false) {
   const g = el("g", {}), shape = d.mark?.shape;
-  const post = /^(?:\w+ )?(column|pillar|post|mast)\b/i.test(d.list?.structure ?? "");
-  const house = shape === "house", open = shape === "skeletal", angular = shape === "square or rectangular" || shape === "polygonal" || house;
+  const post = shape === "column or pillar" || /^(?:\w+ )?(column|pillar|post|mast)\b/i.test(d.list?.structure ?? "");
+  const house = shape === "house" || shape === "hut or kiosk", open = shape === "skeletal", angular = shape === "square or rectangular" || shape === "polygonal" || house;
   const gallery = Math.min(half * 0.88, height * 0.16), neck = gallery * 0.5;
   const top = gallery * 1.9, lo = height - 2, bottom = half * (post ? 0.24 : 0.89);
   const upper = post ? bottom : house ? bottom : open || shape === "pyramidal" ? bottom * 0.32 : angular ? bottom * 0.87 : bottom * 0.66;
@@ -37,7 +37,17 @@ function drawing(d, half, height) {
     }
     g.append(line(body, 1.6), line(`M0 ${top}V${lo}`, 1.1));
   } else {
-    g.append(line(body, 1.1, paper));
+    const hue = large && PAINT[d.mark?.base] || paper;
+    g.append(line(body, 1.1, hue));
+    const stripe = large ? PAINT[band(d)] || "#a3987d" : ink;
+    const motif = d.mark?.pattern;
+    if (motif === "horizontal bands") {
+      g.append(line(`M${-width(.35)} ${y(.35)}H${width(.35)}L${width(.54)} ${y(.54)}H${-width(.54)}Z`, .5, stripe));
+    } else if (large && motif === "vertical stripes") {
+      g.append(line(`M${-upper * .23} ${top}H${upper * .23}L${bottom * .23} ${lo}H${-bottom * .23}Z`, .5, ink));
+    } else if (large && motif === "diagonal or spiral") {
+      g.append(line(`M${-width(.55)} ${y(.55)}L${width(.29)} ${y(.29)}L${width(.42)} ${y(.42)}L${-width(.68)} ${y(.68)}Z`, .5, ink));
+    }
     // Short parallel strokes turn the shaded face.
     let strokes = "", shadow = "";
     for (let j = 1; j < lo - top; j += 1.65) {
@@ -45,11 +55,16 @@ function drawing(d, half, height) {
       strokes += `M${s} ${top + j}l${w - s} -0.8`;
       shadow += `M${w * 0.62} ${top + j + 0.5}h${w * 0.38}`;
     }
-    g.append(line(strokes, 0.58), line(shadow, 0.64));
+    if (large) {
+      const id = `wash${++serial}`;
+      const wash = el("linearGradient", { id },
+        ...[[0, .13], [.28, 0], [.48, 0], [.86, .23], [1, .38]].map(([offset, opacity]) =>
+          el("stop", { offset, "stop-color": ink, "stop-opacity": opacity })));
+      g.append(el("defs", {}, wash), line(body, .8, `url(#${id})`),
+        el("g", { opacity: .32 }, line(strokes, .38), line(shadow, .42)));
+      if (!post) g.append(line(`M${-bottom} ${lo - 5}h${bottom * 2}M${-bottom} ${lo - 2}h${bottom * 2}`, .45));
+    } else g.append(line(strokes, 0.58), line(shadow, 0.64));
     if (angular) g.append(line(`M${upper * 0.33} ${top}L${bottom * 0.33} ${lo}`));
-    if (d.mark?.pattern === "horizontal bands") {
-      g.append(line(`M${-width(.35)} ${y(.35)}H${width(.35)}L${width(.52)} ${y(.52)}H${-width(.52)}Z`, 0.5, ink));
-    }
     if (!post) {
       for (const v of [.19, .43, .67]) {
         g.append(line(`M-3 ${y(v)}v-4q1.2 -2 2.4 0v4Z`, 0.4, ink));
@@ -63,6 +78,14 @@ function drawing(d, half, height) {
     line(`M${-neck} ${r * .78}H${neck}V${top}H${-neck}Z`, .9, paper),
     line(`M${-neck * .35} ${r * .78}V${top}M${neck * .35} ${r * .78}V${top}M${-r} ${top}v-5H${r}v5`, .7),
     line(`M${-r - 1} ${top}H${r + 1}M${-bottom - 1} ${height - 1}H${bottom + 1}`, 2));
+  if (large) {
+    const rail = top - Math.min(8, r * .44);
+    g.append(line(`M${-neck} ${r * .74}Q0 ${-r * .13} ${neck} ${r * .74}Z`, .6, "#816044"),
+      line(`M0 ${r * .28}Q${neck * .5} ${r * .42} ${neck * .57} ${r * .74}
+        M${-neck} ${r * 1.12}h${neck * 2}M${-r} ${rail}h${r * 2}M${-r} ${top + 3}h${r * 2}`, .65),
+      el("circle", { cx: 0, cy: r * .12, r: 1.45, fill: ink }));
+    for (let j = -5; j <= 5; j++) g.append(line(`M${j * r / 5} ${rail}V${top}`, .57));
+  }
   return g;
 }
 
@@ -115,5 +138,77 @@ export function elevation(d) {
   art.append(body, el("g", { transform: `translate(${px} ${foot}) scale(${p / 100})`, fill: ink },
     el("circle", { cx: 0, cy: -93, r: 7 }),
     el("path", { d: PERSON })));
+  return art;
+}
+
+// The printed entry identifies paint on the support. Never use the colour of
+// the light. If only a pattern is known, its ink is a symbol, not a paint claim.
+const PAINT = { white: "#fffaf0", black: "#49463d", gray: "#b2ada1", red: "#b53c2e",
+  yellow: "#e6b947", green: "#508869", orange: "#d97c39", blue: "#52819b", brown: "#906549" };
+const TYPES = {
+  "round or cylindrical": "Round tower", "square or rectangular": "Rectangular",
+  "column or pillar": "Pillar", "hut or kiosk": "Hut or kiosk", polygonal: "Polygonal",
+  conical: "Conical", pyramidal: "Pyramidal", skeletal: "Open frame", house: "House", tower: "Tower",
+};
+const title = value => value ? value[0].toUpperCase() + value.slice(1) : "";
+function band(d) {
+  if (d.mark?.pattern !== "horizontal bands") return "";
+  const raw = d.list?.structure || "";
+  const hit = raw.match(/\b(white|black|red|green|blue|yellow|orange|brown|gray)\s+(?:horizontal\s+)?(bands?)\b/i);
+  return hit && !/dayboard|daymark|lantern|roof|topmark|without/i.test(raw) ? hit[1].toLowerCase() : "";
+}
+
+export function towerStudy(d) {
+  const kind = profile(d), mark = d.mark ?? {}, colour = band(d);
+  const m = d.tower?.m ?? d.outline?.m;
+  const xs = d.outline?.xy.filter((_, i) => i % 2 === 0);
+  const full = xs ? Math.min(191, 84000 / (Math.max(...xs) - Math.min(...xs))) : 191;
+  const unit = m ? full / Math.max(m, 2.5) : null;
+  const h = m ? unit * m : 191, base = 207;
+  const person = unit * 1.75;
+  const half = xs ? (Math.max(...xs) - Math.min(...xs)) * h / 2000
+    : kind === "Height only" ? 9 : mark.shape === "house" ? 40 : m ? Math.min(32, 500 / m + 17) : 28;
+  const width = Math.min(half, 43);
+  // On short lights the person would stand across the paint labels. Give
+  // the figure its own space on the right, preserving the vertical scale.
+  const short = m && m < 4.5;
+  const x = 102, friend = short ? 272 : x + width + 11 + person * .18;
+  const paint = PAINT[mark.base] ? title(mark.base) : "";
+  const body = TYPES[mark.shape] || (kind === "Outline" ? "Outline" : kind === "Sketch" ? "Structure" : "");
+  const pattern = colour ? title(colour) + (/\bbands\b/i.test(d.list.structure) ? " bands" : " band")
+    : ({ "upper/lower": "Divided", "horizontal bands": "Banded", "vertical stripes": "Striped",
+      "diagonal or spiral": "Diagonal", "checkerboard": "Chequered", "diamonds": "Diamonds", "other pattern": "Patterned" })[mark.pattern];
+  const captions = [paint, body, pattern, m && "Person 1.75 m"].filter(Boolean);
+  const art = el("svg", { class: "tower-study", viewBox: "0 0 310 225", role: "img",
+    "aria-label": [kind, m ? Number(m.toFixed(1)) + " m" : "Not to scale", ...captions].join(". ") });
+  const label = (x, y, words, attr = {}) => el("text", { x, y, ...attr }, words);
+  const figure = el("g", { transform: `translate(${x} ${base - h})` });
+  if (kind === "Outline") {
+    // Preserve the original aspect ratio, including unusually wide traces.
+    figure.append(tracing(d.outline, h));
+  } else if (kind === "Sketch") figure.append(drawing(d, width, h, true));
+  else {
+    let ticks = "";
+    for (let i = 1; i * 6 < h; i++) ticks += `M-9 ${i * 6}h${i % 5 === 0 ? 17 : 8}`;
+    figure.append(line(`M-9 0H9V${h}H-9Z`, 1, paper), line(ticks));
+  }
+  art.append(line("M12 207H176M45 210H118M92 213H151M59 216H96" + (short ? "M176 207H304M249 210H288" : "")), figure);
+  if (m) {
+    const top = base - h, centre = base - h / 2;
+    art.append(line(`M16 ${top}H${x - 2}M29 ${top}V${centre - 14}M29 ${centre + 14}V207
+      M25 ${top + 7}l4 -7 4 7M25 200l4 7 4 -7`),
+      label(29, centre + 5, Number(m.toFixed(1)) + " m", { class: "engraved", "text-anchor": "middle" }),
+      el("g", { transform: `translate(${friend} ${base}) scale(${person / 100})`, fill: ink },
+        el("circle", { cx: 0, cy: -93, r: 7 }), el("path", { d: PERSON })));
+  }
+  function guide(x0, y, end, lines) {
+    art.append(line(`M${x0} ${y}L180 ${end}`, .7), el("circle", { cx: x0, cy: y, r: 1.6, fill: ink }));
+    lines.forEach((word, j) => art.append(label(187, end + 5 + (j - (lines.length - 1) / 2) * 19, word)));
+  }
+  if (paint || body) guide(x + width * .41, base - h * .66, short ? 26 : pattern ? 71 : 97, [paint, body].filter(Boolean));
+  if (pattern) guide(x + width * .36, base - h * .45, short ? 61 : 123, [pattern]);
+  if (short) art.append(line(`M235 178L${friend - person * .15} ${base - person * .52}`, .7), label(185, 182, "1.75 m"));
+  else if (m) guide(friend + person * .11, base - person * .52, 180, ["1.75 m"]);
+  if (!(paint || body || pattern)) art.append(label(179, short ? 52 : 104, "Height only"));
   return art;
 }
