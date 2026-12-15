@@ -119,3 +119,30 @@ class InquiryTests(unittest.TestCase):
             [stats[k] for k in ("exact", "conflicts", "unsupported")], [1, 1, 1]
         )
         self.assertEqual(stats["matched_f1"], 0.4)
+
+    def test_place_is_not_position_or_clock_inferred_light(self):
+        d = pd.read_parquet(ROOT / "anchors.parquet")
+        self.assertEqual(len(d), 89)
+        self.assertEqual(d.reference_lat.notna().sum(), 42)
+        self.assertFalse(d.position_observed.any() or d.causal_eligible.any())
+        self.assertTrue(d.historical_exposure.isna().all())
+        self.assertTrue(d.reference_lat.notna().equals(d.scope.ne("unresolved")))
+        self.assertFalse(d.episode_id.duplicated().any())
+        stable = None
+        for delta in [30, 60, 90]:
+            k = f"solar_{delta}min"
+            tested = (
+                d.event_time_local.notna()
+                & d.reference_lat.notna()
+                & d.event_date_iso.notna()
+            )
+            self.assertTrue(d[k].ne("not_evaluated").equals(tested))
+            mask = d[k].isin(["sun_above_horizon", "sun_below_minus_6"])
+            if stable is not None:
+                self.assertTrue(d.loc[mask, k].equals(stable[mask]))
+            stable = d[k]
+        s = d[d.episode_id.str.endswith("#131")].iloc[0]
+        self.assertEqual(
+            (s.light, s.visibility, s.solar_60min, s.solar_90min),
+            ("unknown", "fog", "sun_below_minus_6", "sensitive_or_twilight"),
+        )

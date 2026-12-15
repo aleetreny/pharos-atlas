@@ -1,0 +1,43 @@
+episode,geonames_id,reference,scope
+005,2652386,Coquet Island,context
+006,2657215,Arbroath,context
+013,2639562,Redcar Rocks,feature
+014,2514041,Punta de Maspalomas,offset
+015,2643327,Lydd,context
+018,2998950,The Varne,feature
+020,3038655,Adour,offset
+024,2965415,Clogher Head,offset
+027,2657346,Amlwch Harbour,context
+035,2638145,The Shambles,feature
+038,2649739,Fair Isle,feature
+046,2989046,Île d'Ouessant,context
+047,2641456,Nore Sand,feature
+050,2646734,Holm Sand,feature
+061,2649257,Folkestone Harbour,offset
+065,2643640,Long Sand,feature
+087,3014607,Cap Gris-Nez,feature
+091,2966364,Bannow Bay,feature
+093,13276291,Blackgang,context
+097,2634135,Whitby,context
+100,2520599,Bahía de Cádiz,feature
+105,2961133,Tory Island,feature
+109,2634135,Whitby,context
+110,2642885,Isle of May,feature
+112,2649336,Flamborough Head,offset
+116,2641870,Nash Sands,feature
+117,2651675,Cushendun,context
+119,2649714,Falmouth Bay,context
+127,2654451,Bryher,feature
+131,2644200,Lizard Point,offset
+132,3210387,Salcombe Harbour,context
+136,2965753,Carnsore Point,offset
+137,2643327,Lydd,context
+146,2649336,Flamborough Head,offset
+161,3014079,Cap de la Hague,offset
+171,2648323,Goodwin Sands,feature
+176,3210413,Black Rock,feature
+181,2647649,Haisborough Sand,feature
+028-S1,2650728,Dungeness,feature
+086-S1,2647649,Haisborough Sand,feature
+110-S1,2961052,Tuskar Rock,feature
+122-S1,2638397,Scarweather Sands,feature

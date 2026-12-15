@@ -194,7 +194,17 @@ def build():
         ],
     ]
     paths.extend(Path(k) for k in pd.read_parquet(SOURCE).source_file_rel.unique())
-    from .reading import compare, BLIND, PDF, RECEIPT, EXTRA, XML
+    from .reading import (
+        compare,
+        BLIND,
+        PDF,
+        RECEIPT,
+        EXTRA,
+        XML,
+        PLACES,
+        GAZETTEER,
+        anchors,
+    )
 
     reading, extra, comparisons = compare(source, z, t, pd.read_parquet(SOURCE))
     paths.extend(
@@ -208,12 +218,19 @@ def build():
             OUT / "inquiries/inquiries_rothery_1876_1880.parquet",
         ]
     )
+    paths.extend([PLACES, GAZETTEER, Path("pipeline/incident_context.py")])
+    places = anchors(reading, extra)
+    comparisons["locations"] = places.scope.value_counts().to_dict()
+    comparisons["solar"] = {
+        d: places[f"solar_{d}min"].value_counts().to_dict() for d in (30, 60, 90)
+    }
     assets = {}
     for name, frame in [
         ("reports", t),
         ("spans", z),
         ("readings", reading),
         ("supplements", extra),
+        ("anchors", places),
     ]:
         p = ROOT / (name + ".parquet")
         frame.to_parquet(p, index=False, compression="zstd")
@@ -254,6 +271,14 @@ def verify(folder):
     t = pd.read_parquet(folder / "reports.parquet")
     z = pd.read_parquet(folder / "spans.parquet")
     reader = pd.read_parquet(folder / "readings.parquet")
+    anchors = pd.read_parquet(folder / "anchors.parquet")
+    if (
+        anchors.position_observed.any()
+        or anchors.causal_eligible.any()
+        or anchors.historical_exposure.notna().any()
+        or not anchors.episode_id.is_unique
+    ):
+        raise ValueError("Place improperly promoted to casualty")
     extra = pd.read_parquet(folder / "supplements.parquet")
     if (
         extra.causal_eligible.any()

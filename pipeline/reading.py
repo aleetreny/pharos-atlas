@@ -95,6 +95,98 @@ def agreement(gold, predicted):
     )
 
 
+PLACES = BLIND.with_name("rothery_places.csv")
+GAZETTEER = Path("data/processed/archives/geocoded/maritime_gazetteer.parquet")
+
+
+def anchors(readings, supplements):
+    """Anchor the place mentioned, never the casualty. Keep uncovered cases in the denominator."""
+    from datetime import date
+    from .incident_context import regimes, NOTE
+
+    events = pd.concat(
+        [
+            readings[readings.primary_record & readings.primary_stranding.eq("1")],
+            supplements,
+        ],
+        ignore_index=True,
+    )
+    events["episode_id"] = events.supplement_id.fillna(events.record_uid)
+    places = pd.read_csv(PLACES, dtype=str)
+    places["episode_id"] = "uk_bot_rothery_1882#" + places.pop("episode")
+    if (
+        not places.episode_id.isin(events.episode_id).all()
+        or not places.scope.isin(["feature", "offset", "context"]).all()
+    ):
+        raise ValueError("Unrecognised place assignment")
+    places["gazetteer_id"] = "geonames:" + places.pop("geonames_id")
+    refs = pd.read_parquet(
+        GAZETTEER,
+        filters=[
+            ("source", "=", "geonames"),
+            ("gazetteer_id", "in", list(places.gazetteer_id)),
+        ],
+        columns=[
+            "gazetteer_id",
+            "source",
+            "name",
+            "country_code",
+            "lat",
+            "lon",
+            "feature_code",
+        ],
+    )
+    if (
+        not refs.source.eq("geonames").all()
+        or not refs.country_code.isin(["GB", "IE", "FR", "ES"]).all()
+    ):
+        raise ValueError("Unexpected gazetteer")
+    p = places.merge(refs, on="gazetteer_id", how="left", validate="m:1")
+    if not p.reference.eq(p.name).all() or p[["lat", "lon"]].isna().any().any():
+        raise ValueError("Unknown or changed reference")
+    p = p.drop(columns=["name", "source"]).rename(
+        columns={
+            k: "reference_" + k for k in ("lat", "lon", "country_code", "feature_code")
+        }
+    )
+    rows = events[
+        [
+            "episode_id",
+            "record_uid",
+            "place",
+            "event_date_iso",
+            "event_time_local",
+            "time_precision",
+            "light",
+            "visibility",
+            "causal_eligible",
+        ]
+    ].merge(p, on="episode_id", how="left", validate="1:1")
+    rows["scope"] = rows.scope.fillna("unresolved")
+    rows["position_observed"] = False
+    rows["historical_exposure"] = pd.Series(None, index=rows.index, dtype="boolean")
+    rows["source_credit"] = NOTE
+    for delta in (30, 60, 90):
+        key = f"solar_{delta}min"
+        vals = [
+            regimes(
+                date.fromisoformat(r.event_date_iso),
+                r.reference_lat,
+                r.event_time_local,
+                delta,
+            )
+            if pd.notna(r.event_date_iso)
+            and pd.notna(r.event_time_local)
+            and pd.notna(r.reference_lat)
+            else (None, None, "not_evaluated")
+            for r in rows.itertuples()
+        ]
+        rows[[key + "_min_deg", key + "_max_deg", key]] = pd.DataFrame(
+            vals, index=rows.index
+        )
+    return rows
+
+
 def compare(text, spans, t, raw):
     receipt = json.loads(RECEIPT.read_bytes())
     if sha(PDF) != receipt["sha256"] or PDF.stat().st_size != receipt["bytes"]:
