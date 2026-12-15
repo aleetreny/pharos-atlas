@@ -127,6 +127,7 @@ def predict(task):
         if field != "base" or not visual or k in task["allow_colour"]
     ]
     answers = {}
+    margins = {}
     with torch.inference_mode():
         for start in range(0, len(data), step):
             batch = data[start : start + step]
@@ -158,6 +159,9 @@ def predict(task):
                 vocab = groups[field]
                 if not torch.isfinite(row).all():
                     raise ValueError("Invalid model scores")
+                if task.get("report_margin", False):
+                    top = row[: len(vocab)].topk(2).values
+                    margins.setdefault(key, {})[field] = float(top[0] - top[1])
                 answers.setdefault(key, {})[field] = vocab[
                     int(row[: len(vocab)].argmax())
                 ]
@@ -168,6 +172,7 @@ def predict(task):
     return dict(
         model=task["model"],
         items=answers,
+        **({"margins": margins} if margins else {}),
         prompts=prompts,
         seconds=time.monotonic() - t,
         device=torch.cuda.get_device_name(),
@@ -199,7 +204,15 @@ if __name__ == "__main__":
     parser.add_argument("--fine", action="store_true")
     parser.add_argument("--heroes", action="store_true")
     parser.add_argument("--batch", action="store_true")
+    parser.add_argument("--blind", choices=("pilot", "body", "colour"))
     args = parser.parse_args()
+    if args.blind:
+        from .blind_pairs import infer
+
+        if args.visual or args.fine or args.heroes or args.batch:
+            parser.error("Blind evaluation has fixed settings")
+        infer(args.blind, args.job, predict, run, PACKAGES)
+        raise SystemExit
     if args.fine:
         args.heroes = True
     if args.job == "prepare":
