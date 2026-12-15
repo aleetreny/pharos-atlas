@@ -326,7 +326,7 @@ $("plate").addEventListener("click", (e) => { if (e.target === e.currentTarget) 
 // The towers side by side and the lens: one window over the chart, opened on demand.
 async function compare(panel, options = {}) {
   let mod;
-  try { mod = await (plates ??= import("./compare.js").catch((error) => { plates = null; throw error; })); }
+  try { mod = await (plates ??= import("./compare.js?ed=lens").catch((error) => { plates = null; throw error; })); }
   catch {
     const said = imprint.textContent;
     imprint.textContent = "The towers could not be opened. Check your connection and try again.";

@@ -221,8 +221,40 @@ async function check(engine, phone) {
     await stair.press("End");
     await page.waitForFunction(size => document.querySelector("#compare .scroller")?.getAttribute("aria-valuenow") === String(size), extra.towers);
     await press(page.locator("#tab-lens"));
-    await page.locator("#pane-lens .order").first().waitFor();
-    assert.equal(await page.locator("#pane-lens .order").count(), 9);
+    const plate = page.locator("#pane-lens"), orders = plate.locator(".order");
+    await orders.first().waitFor();
+    assert.equal(await orders.count(), 9);
+    const yOrders = () => plate.locator(".orders").evaluate(el => el.offsetTop);
+    const startY = await yOrders();
+    for (const m of [0, 1, 2]) {
+      await press(plate.locator(".modes label").nth(m));
+      assert.equal(await plate.locator(".slice").getAttribute("data-mode"), String(m));
+      assert.equal(await plate.locator(".slice .ray" + m + ":visible").count(), 2);
+      assert.equal(await plate.locator(".slice .ray:visible").count(), 2);
+      assert.equal(await plate.locator(".slice .belt:visible").count(), m ? 2 : 0);
+      assert.equal(await plate.locator(".slice .outer:visible").count(), m === 2 ? 2 : 0);
+      assert.equal(await yOrders(), startY);
+    }
+    assert(await orders.evaluateAll(buttons => buttons.every(b => {
+      const r = b.getBoundingClientRect(), s = b.querySelector("svg").getBoundingClientRect();
+      return r.left >= 0 && r.right <= innerWidth && s.left >= r.left - 1 && s.right <= r.right + 1;
+    })));
+    await press(orders.last());
+    assert.equal(await orders.last().getAttribute("aria-pressed"), "true");
+    await press(plate.locator(".show-lights"));
+    const entries = plate.locator(".lens-lights button span"), nav = plate.locator(".register-tools");
+    assert.equal(await entries.count(), 12);
+    const first = await entries.first().textContent();
+    await press(nav.locator("button").last());
+    assert.match(await nav.locator('[role="status"]').textContent(), /^13–24 /);
+    await press(nav.locator("button").first());
+    assert.equal(await entries.first().textContent(), first);
+    await nav.locator("input").fill("definitelynoresults");
+    assert.equal(await entries.count(), 0);
+    await nav.locator("input").fill(first);
+    assert.equal(await entries.first().textContent(), first);
+    await press(plate.locator(".show-lights"));
+    await press(plate.locator(".ledger summary").first());
     const fitted = page.locator("#pane-lens .fitted li button");
     assert.equal(await fitted.count(), extra.conversions);
     assert(!/\[object |undefined|NaN/.test(await page.locator("#pane-lens").innerText()));

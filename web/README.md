@@ -14,7 +14,7 @@ Se puede acercar y desplazar la carta, buscar un nombre, seleccionar un faro y c
 
 **Towers** abre el comparador de 9.559 estructuras. La tira inferior permite saltar a cualquier altura. La figura de 1,75 m y las torres comparten la escala. Se puede recorrer la fila con las flechas y pulsar Intro para viajar a un faro. En pantalla táctil, el primer toque selecciona la torre y el segundo abre su ficha.
 
-En la misma ventana, **The lens** muestra cómo cambian los rayos de luz al añadir los prismas de una lente de Fresnel. Permite comparar nueve tamaños históricos, visitar las estaciones asociadas a cada uno y consultar 18 cambios de lente fechados. El trazado de los rayos es esquemático.
+En la misma ventana, **The lens** compara una llama desnuda, los anillos centrales y la lente de Fresnel completa. El trazado de los rayos es esquemático. Debajo se ven los nueve órdenes a la misma escala junto a una persona de 1,75 m. Al pulsar una lente o recorrerlas con las flechas aparecen su distancia focal y su altura. «View lights» abre las estaciones asociadas en grupos de doce con búsqueda por nombre o país en las listas largas. Al pie se pueden desplegar 18 cambios de lente fechados y las fuentes.
 
 Para explorar las fichas, [Stiff](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ1093147) reúne las observaciones de niebla, mar y costa. En [Point Amour](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ3378335) se puede variar la cota de la luz y observar la sombra del terreno. Las láminas, fotografías y datos complementarios se solicitan al abrir cada vista.
 

@@ -335,26 +335,126 @@ figure.relief { margin: 6px 0 12px; }
 .key-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--soft); }
 .key-list li { display: flex; align-items: center; gap: 5px; }
 .stair-foot .credit { margin: 0; max-width: 72ch; }
-.modes { max-width: 560px; margin: 14px 0 0; }
-.modes label { font-size: 16px; }
-figure.rays { margin: 10px 0 0; }
-.slice { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; }
-.slice .ray { opacity: 0; transition: opacity .35s ease; }
-.slice[data-mode="0"] .ray0, .slice[data-mode="1"] .ray1, .slice[data-mode="2"] .ray2 { opacity: 1; }
-.slice text { font: 13px var(--roman); fill: var(--ink); paint-order: stroke; stroke: var(--slip); stroke-width: 4px; stroke-linejoin: round; }
-.rays figcaption { text-align: center; }
-.orders { display: flex; align-items: flex-end; gap: 12px; overflow-x: auto; padding: 8px 2px 6px; scrollbar-width: thin; }
-.orders .who { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; color: var(--soft); }
-.order { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 44px; padding: 6px 4px; background: none; border: 1px solid transparent; cursor: pointer; }
-.order:hover { border-color: rgb(55 50 42 / .4); }
-.order[aria-pressed="true"] { border-color: var(--ink); background: rgb(219 176 79 / .18); }
-.order .label { font: 400 12.5px/1.1 var(--fat); letter-spacing: .04em; }
-.order .small { font-size: 12.5px; color: var(--soft); }
-.order-detail .kin { margin-top: 6px; }
-.fitted { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 28px; }
-.fitted li { break-inside: avoid; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+/* A cutaway and a graduated row of elevations, like two figures on a plate. */
+.pane-lens { --hair: rgb(55 50 42 / .34); padding-inline: clamp(26px, 4.5vw, 64px); }
+.optics {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  grid-template-rows: 1fr auto 1fr; column-gap: clamp(26px, 4vw, 66px);
+  align-items: center; margin-block: 4px 18px;
+}
+.optics h2 { align-self: end; font-size: clamp(22px, 2.1vw, 29px); letter-spacing: .085em; }
+.modes { grid-column: 1; margin: 20px 0 14px; }
+.modes label { display: grid; place-items: center; padding: 7px 3px; min-height: 44px; font-size: 16px; }
+.pane .optical-note { grid-column: 1; align-self: start; margin: 0; line-height: 1.4; max-width: 45ch; display: grid; }
+.optical-note span { grid-area: 1 / 1; }
+.optical-note [aria-hidden="true"] { visibility: hidden; }
+.slice { grid-area: 1 / 2 / 4 / 3; width: 100%; height: auto; max-height: 304px; display: block; }
+.slice .ray, .slice[data-mode="0"] .belt, .slice:not([data-mode="2"]) .outer { display: none; }
+.slice[data-mode="0"] .ray0, .slice[data-mode="1"] .ray1, .slice[data-mode="2"] .ray2 { display: inline; }
+.pane-lens .ruled-title { display: flex; gap: 18px; align-items: center; justify-content: center; margin: 0; }
+.ruled-title::before, .ruled-title::after { content: ""; flex: 1; border-top: 1px solid var(--hair); }
+.pane .calibre-note { text-align: center; color: var(--soft); font-size: 16px; margin: 6px auto 14px; text-wrap: balance; }
+.calibres { container-type: inline-size; }
+.orders {
+  --tallest: min(19cqw, 168px);
+  display: grid; grid-template-columns: .85fr 1.46fr 1.32fr 1.15fr 1fr repeat(5, .84fr);
+}
+.order, .orders .who {
+  display: grid; align-self: stretch; grid-template-rows: 1fr auto; min-width: 0;
+  border: 0; padding: 0; background: none; position: relative;
+}
+.order { cursor: pointer; }
+.orders .specimen { display: flex; justify-content: center; align-items: end; padding-block: 8px 3px; }
+.orders svg { display: block; height: calc(var(--tallest) * var(--relative-height)); width: auto; max-width: 100%; }
+.order .lens-eye { fill: var(--slip); }
+.order[aria-pressed="true"] .lens-eye { fill: var(--gamboge); }
+.orders .label { border-top: 1px solid var(--ink); display: block; padding: 9px 0; white-space: nowrap; line-height: 1.2; text-align: center; }
+.orders .who { color: var(--soft); font-size: 14px; }
+.order .label { font-family: var(--fat); font-size: 14px; }
+.order:hover { background: rgb(219 176 79 / .12); }
+.order[aria-pressed="true"] { background: linear-gradient(transparent, rgb(219 176 79 / .26)); box-shadow: inset 0 -2px var(--ink); }
+.order:focus-visible { z-index: 1; }
+.reading, .measure, .dimensions, .register-tools { display: flex; align-items: center; }
+.reading { justify-content: space-between; gap: 12px; border-block: 1px solid var(--hair); margin: 12px 0; padding: 8px 0; }
+.measure { gap: clamp(12px, 4cqw, 52px); }
+.measure h4 { font: 400 18px/1.3 var(--fat); margin: 0; text-wrap: balance; }
+.dimensions { margin: 0; gap: clamp(12px, 4cqw, 52px); flex: none; }
+.dimensions div { display: flex; align-items: baseline; gap: 9px; }
+.dimensions dt { font-size: 16px; color: var(--soft); }
+.dimensions dd { font: 400 16px/1.3 var(--fat); margin: 0; }
+.show-lights { flex-shrink: 0; }
+.register-tools { gap: 16px; padding-bottom: 6px; color: var(--soft); }
+.register-tools input {
+  margin-right: auto; width: min(45%, 320px); min-width: 0; height: 40px; background: transparent; border: 0;
+  border-bottom: 1px solid var(--ink); padding: 0; color: var(--ink);
+}
+.register-tools input::placeholder { color: var(--soft); opacity: 1; }
+.register-tools button:disabled { cursor: default; text-decoration: none; opacity: .55; }
+.lens-lights, .fitted {
+  display: grid; list-style: none; padding: 0; margin: 0 0 12px;
+  gap: 0 28px; grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lens-lights li, .fitted li { border-bottom: 1px dotted var(--hair); min-width: 0; }
+.lens-lights button {
+  display: flex; flex-direction: column; align-items: start; width: 100%;
+  padding: 9px 0; text-align: left; cursor: pointer; border: 0; background: transparent;
+}
+.lens-lights button:hover span { text-decoration: underline; }
+.lens-lights span, .fitted button { font: 400 15px/1.36 var(--fat); overflow-wrap: anywhere; }
+.lens-lights small, .fit-order { font-size: 14px; color: var(--soft); }
+.ledger summary { cursor: pointer; display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.ledger summary::-webkit-details-marker { display: none; }
+.ledger summary span { color: var(--soft); }
+.ledger summary::after { content: "+"; margin-left: auto; font-size: 21px; }
+.ledger[open] summary::after { content: "−"; }
+.ledger + .ledger { border-top: 1px solid var(--hair); }
+.fitted { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+.fitted li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 10px; }
 .fitted .year { font: 400 14px var(--fat); }
-.fitted .link { min-height: 36px; }
+.fitted button.link { min-width: 0; font-size: 16px; }
+.reference p { margin: 0 0 12px; max-width: 65ch; color: var(--soft); font-size: 16px; }
+@container (max-width: 820px) {
+  .dimensions div { display: block; }
+  .lens-lights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .orders .label { font-size: 12px; }
+}
+@container (max-width: 630px) {
+  .measure { flex-direction: column; align-items: start; gap: 4px; }
+  .measure h4 { font-size: 16px; }
+  .dimensions dt { font-size: 14px; }
+  .dimensions dd { font-size: 14px; }
+  .register-tools { flex-wrap: wrap; gap: 0 12px; }
+  .register-tools input { width: 100%; }
+  .register-tools span { margin-right: auto; }
+  .orders { --tallest: 24cqw; grid-template-columns: repeat(5, 1fr); row-gap: 8px; }
+}
+@container (max-width: 390px) {
+  .reading { flex-wrap: wrap; gap: 0; padding: 10px 0 0; }
+  .measure { width: 100%; }
+  .dimensions { width: 100%; justify-content: space-between; gap: 0; }
+  .dimensions div { display: flex; gap: 4px; }
+  .dimensions dd { font-size: 13px; }
+  .orders .label { font-size: 11px; }
+  .lens-lights { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 940px) {
+  .optics { display: flex; flex-direction: column; margin: 6px auto 22px; }
+  .optics h2 { align-self: center; text-align: center; }
+  .slice { max-width: 560px; margin: 12px auto; }
+  .modes { margin: 0 auto; width: min(100%, 480px); }
+  .pane .optical-note { text-align: center; margin: 10px auto 0; text-wrap: pretty; }
+  .fitted { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .modes label { font-size: 15px; }
+  .pane .optical-note { font-size: 16px; }
+  .pane .calibre-note { font-size: 15px; }
+  .optics { margin-bottom: 15px; }
+  .fitted li { gap: 6px; }
+  .fitted .year { font-size: 12px; }
+  .fit-order { max-width: 70px; text-align: right; }
+  .ledger summary { font-size: 16px; gap: 6px; }
+}
 @media (max-width: 699px) {
   #compare { width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; outline: 0; box-shadow: none; }
   .compare-head { margin: 0; padding: env(safe-area-inset-top) 6px 0 14px; }
@@ -366,7 +466,6 @@ figure.rays { margin: 10px 0 0; }
   .caption { min-height: 66px; font-size: 15px; }
   .caption .link { margin-left: 0; }
   .stage { flex-basis: 290px; min-height: 290px; }
-  .fitted { columns: 1; }
 }
 @media (max-width: 410px) {
   .entry-link .term { white-space: normal; }
