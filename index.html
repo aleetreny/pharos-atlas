@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=contain">
 <title>Pharos Atlas. The lighthouses of the world</title>
 <meta name="description" content="Explore 14,612 lighthouses and coastal lights. Hear their rhythms, compare towers and see how headlands and fog shape their reach.">
 <meta name="theme-color" content="#e4d4ad">
@@ -12,7 +12,7 @@
 <link rel="preload" href="fonts/old-standard-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chonburi.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/im-fell-english.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/chart.css">
+<link rel="stylesheet" href="css/chart.css?ed=plates">
 <link rel="modulepreload" href="js/chart.js">
 <link rel="modulepreload" href="js/geo.js">
 <link rel="modulepreload" href="js/ink.js">
@@ -20,11 +20,11 @@
 <link rel="modulepreload" href="js/press.js">
 <link rel="modulepreload" href="js/places.js">
 <link rel="modulepreload" href="js/rhythm.js">
-<link rel="modulepreload" href="js/leaf.js">
+<link rel="modulepreload" href="js/leaf.js?ed=plates">
 <link rel="modulepreload" href="js/search.js">
-<link rel="modulepreload" href="js/elevation.js">
+<link rel="modulepreload" href="js/elevation.js?ed=plates">
 <link rel="modulepreload" href="js/sound.js">
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?ed=plates"></script>
 </head>
 <body>
 <h1 class="unseen">Pharos Atlas: the place and the rhythm of the lighthouses of the world</h1>
@@ -37,12 +37,26 @@
   <nav aria-label="Chart tools">
     <button id="find" aria-expanded="false" aria-controls="leaf">Find a light</button>
     <button id="listen">Mute</button>
-    <button id="hold">Pause the lamps</button>
+    <button id="hold">
+      <span>Pause the lamps</span>
+      <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+        <path class="pause" d="M5 3h3v14H5zM12 3h3v14h-3z"/>
+        <path class="play" d="M5 3l12 7-12 7z"/>
+      </svg>
+    </button>
+    <button id="towers" aria-haspopup="dialog">Towers</button>
     <button id="about" aria-expanded="false" aria-controls="leaf">About</button>
   </nav>
   <p id="imprint" role="status">From lists of 2022 and 2026. Not for navigation.</p>
   <div class="scale">
-    <button id="whole" aria-label="Whole world" hidden>Whole world</button>
+    <button id="whole" aria-label="Whole world" title="Whole world" hidden>
+      <span>Whole world</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.3">
+        <circle cx="12" cy="12" r="10"/>
+        <ellipse cx="12" cy="12" rx="4.6" ry="10"/>
+        <path d="M2 12h20M4.1 5.9Q12 9 19.9 5.9M4.1 18.1Q12 15 19.9 18.1" stroke-width="1"/>
+      </svg>
+    </button>
     <span id="rule" aria-hidden="true"><i></i><b></b></span>
     <button id="out" aria-label="Smaller scale">−</button>
     <button id="in" aria-label="Larger scale">+</button>

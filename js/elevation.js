@@ -10,6 +10,8 @@ const el = (tag, attrs, ...children) => {
 };
 const line = (d, width = 0.8, fill = "none") => el("path", { d, stroke: ink, "stroke-width": width, fill, "stroke-linejoin": "round" });
 let serial = 0;
+// The figure that stands beside every tower: 1.75 m from the soles to the crown at scale 100.
+export const PERSON = "M-4-87L-12-82L-16-54L-12-52L-8-73L-7-63L-11-42L-8-42L-9-5L-13 0H-3L0-38L5-4L4 0H15L10-5L9-42H12L8-62L9-73L14-51L17-53L12-82L4-87Z";
 
 export function profile(d) {
   if (d.outline) return "Outline";
@@ -112,6 +114,6 @@ export function elevation(d) {
   // Both figures use exactly the same projection, including for very short aids.
   art.append(body, el("g", { transform: `translate(${px} ${foot}) scale(${p / 100})`, fill: ink },
     el("circle", { cx: 0, cy: -93, r: 7 }),
-    el("path", { d: "M-4-87L-12-82L-16-54L-12-52L-8-73L-7-63L-11-42L-8-42L-9-5L-13 0H-3L0-38L5-4L4 0H15L10-5L9-42H12L8-62L9-73L14-51L17-53L12-82L4-87Z" })));
+    el("path", { d: PERSON })));
   return art;
 }

@@ -1,8 +1,8 @@
 import { Press } from "./press.js";
-import { lat, near, apart, stretch, reachPaths } from "./geo.js";
+import { lat, near, stretch, reachPaths } from "./geo.js";
 import { Chart } from "./chart.js";
 import { plays } from "./rhythm.js";
-import { h, lightSheet, indexSheet, aboutSheet, land } from "./leaf.js";
+import { h, lightSheet, indexSheet, aboutSheet, land } from "./leaf.js?ed=plates";
 import * as sound from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -30,7 +30,25 @@ const chart = new Chart(root, lights, press, coast);
 chart.calm = calm.matches;
 chart.still = calm.matches;
 
-let packs = new Map(), shards = new Map(), hearing = true, pointer = null, sheet = null, air = "20", kinds = new Map();
+let packs = new Map(), shards = new Map(), hearing = true, pointer = null, sheet = null, air = "20";
+// Supplements to the sheets and the plate of towers load only when first wanted.
+let supplements = null, notes = null, plates = null;
+const cards = new Map(), reliefs = new Map();
+const kit = () => (supplements ??= import("./extra.js").catch((error) => { supplements = null; throw error; }));
+const facts = () => (notes ??= fetch("data/extra/extra.json").then((r) => {
+  if (!r.ok) throw new Error("Missing chart notes");
+  return r.json();
+}).catch(() => { notes = null; return null; }));
+function cached(store, url, id) {
+  if (!store.has(url)) {
+    const ask = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
+    ask.catch(() => store.delete(url));
+    store.set(url, ask);
+  }
+  return store.get(url).then((all) => all[id] ?? null, () => null);
+}
+const card = (l) => cached(cards, `data/extra/cards/${l.j}.json`, l.i);
+const veiled = () => !!document.getElementById("compare")?.open;
 
 // ---- the name under the hand -----------------------------------------------
 // Only the name, only while the pointer rests on a lamp. Any movement of the sheet
@@ -53,6 +71,8 @@ function hover(l) {
     warmup = setTimeout(() => {
       if (chart.hovered !== l || chart.flight || !leaf.hidden) return;
       entry(l);
+      card(l);
+      kit().catch(() => {});
       if (l.v) reach(l);
     }, 220);
   }
@@ -90,12 +110,6 @@ function hover(l) {
   }
   if (!at) at = keep(ways[2]);
   tip.style.transform = `translate(${Math.round(at[0])}px, ${Math.round(at[1])}px)`;
-}
-for (const l of chart.lights) {
-  if (!l.a?.s || !/published|equal/.test(l.a.t)) continue;
-  l.tune = l.a.k.slice(0, 1) + l.a.s.join();
-  if (!kinds.has(l.tune)) kinds.set(l.tune, []);
-  kinds.get(l.tune).push(l);
 }
 
 // ---- sheets ---------------------------------------------------------------
@@ -159,7 +173,7 @@ function close() {
 
 // Each light's entry lives in one of the shards of details, fetched the first time it is needed.
 function entry(l) {
-  const url = `data/details/${l.j}.json`;
+  const url = `data/details/${l.j}.json?ed=plates`;
   if (!shards.has(url)) {
     const ask = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
     ask.catch(() => shards.delete(url));
@@ -185,6 +199,7 @@ async function choose(l, { push = true, fly = true } = {}) {
   if (push && location.hash !== `#light=${l.i}`) history.pushState(null, "", `#light=${encodeURIComponent(l.i).replaceAll("%3A", ":")}`);
   if (fly) chart.anticipate(l);
   const map = l.v ? reach(l) : null;
+  const more = Promise.all([kit(), card(l), facts()]).catch(() => null);
   const busy = setTimeout(() => {
     if (request === latest) lay("light", { body: [h("h2", {}, l.n), h("p", { role: "status" }, "Opening the record…")] }, l.n);
   }, 280);
@@ -193,8 +208,8 @@ async function choose(l, { push = true, fly = true } = {}) {
   if (request !== latest) return;
   const d = record ?? {};
   chart.arcs = d.arcs;
-  const kin = (kinds.get(l.tune) ?? []).filter((k) => k !== l).map((k) => [k, apart(k, l)]).sort((a, b) => a[1] - b[1]).slice(0, 17).map(([k]) => k);
-  sheet = lightSheet(l, d, kin, kinds.get(l.tune)?.length - 1 || 0, { listen: () => hear(!hearing), go: (k) => choose(k), air: (nm) => { air = nm; if (chart.small) unfold(false); pour(l); }, fog: blow, plate });
+  sheet = lightSheet(l, d, { listen: () => hear(!hearing), go: (k) => choose(k), air: (nm) => { air = nm; if (chart.small) unfold(false); pour(l); }, fog: blow, plate,
+    stair: (k) => compare("towers", { at: k.i }), lens: (order) => compare("lens", { order }) });
   const notice = h("p", { class: "note", role: "status", hidden: true });
   const retry = (label) => {
     notice.hidden = false;
@@ -204,6 +219,12 @@ async function choose(l, { push = true, fly = true } = {}) {
   if (!record) retry("The full record is unavailable.");
   lay("light", sheet, l.n);
   tools();
+  more.then((got) => {
+    const [kit, extra, meta] = got ?? [];
+    if (!extra || request !== latest || !sheet?.entries) return;
+    kit.supplement(sheet.entries, extra, l, { go: (k) => choose(k), find: (id) => chart.byId.get(id), credits: meta?.dates?.credits, counts: meta?.counts, groups: meta?.tell?.groups,
+      relief: () => cached(reliefs, `data/extra/relief/${l.j}.json`, l.i) });
+  });
   const paths = await map;
   if (request !== latest) return;
   if (fly) approach(l, paths);
@@ -302,6 +323,20 @@ function plate(p) {
 }
 $("plate").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
+// The towers side by side and the lens: one window over the chart, opened on demand.
+async function compare(panel, options = {}) {
+  let mod;
+  try { mod = await (plates ??= import("./compare.js").catch((error) => { plates = null; throw error; })); }
+  catch {
+    const said = imprint.textContent;
+    imprint.textContent = "The towers could not be opened. Check your connection and try again.";
+    imprint.classList.add("now");
+    setTimeout(() => { imprint.classList.remove("now"); imprint.textContent = said; }, 6000);
+    return;
+  }
+  mod.open(panel, options, { light: (id) => chart.byId.get(id), land, go: (l) => { if (l) choose(l); } });
+}
+
 // ---- listening ------------------------------------------------------------
 
 let pendingStrike = null;
@@ -342,7 +377,7 @@ function hear(on) {
 }
 
 function ear(running) {
-  if (!running || !leaf.hidden) return null;
+  if (!running || !leaf.hidden || veiled()) return null;
   return pointer && chart.inside(...pointer) ? pointer : null;
 }
 document.addEventListener("visibilitychange", () => {
@@ -455,19 +490,20 @@ root.addEventListener("keydown", (e) => {
   else return;
   e.preventDefault();
 });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && !leaf.hidden && !$("plate").open) close(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !leaf.hidden && !document.querySelector("dialog[open]")) close(); });
 
 $("in").onclick = () => step(1.8);
 $("out").onclick = () => step(1 / 1.8);
 $("whole").onclick = () => chart.home_();
 $("listen").onclick = () => hear(!hearing);
 $("hold").onclick = () => { chart.still = !chart.still; tools(); };
+$("towers").onclick = () => compare("towers");
 $("find").onclick = () => { if ($("find").ariaExpanded === "true") return close(); drop(); lay("index", indexSheet(chart.lights, chart.seen, { go: (l) => choose(l) }), "Find a light"); };
 $("about").onclick = () => {
   if ($("about").ariaExpanded === "true") return close();
   drop();
   const lands = new Set(chart.lights.map((l) => l.c).filter(Boolean)).size;
-  lay("about", aboutSheet({ all: chart.lights.length, play: chart.lights.filter((l) => plays(l.a)).length, lands }), "About this chart");
+  lay("about", aboutSheet({ all: chart.lights.length, play: chart.lights.filter((l) => plays(l.a)).length, lands }, { towers: () => compare("towers") }), "About this chart");
 };
 function drop() {
   latest++;
@@ -483,9 +519,14 @@ function drop() {
 
 function tools() {
   soundLabels();
-  $("hold").textContent = `${chart.still ? "Resume" : "Pause"}${chart.small ? "" : " the lamps"}`;
-  $("find").textContent = chart.small ? "Find" : "Find a light";
-  $("whole").textContent = chart.small ? "World" : "Whole world";
+  const compact = innerWidth < 1040, action = chart.still ? "Resume" : "Pause";
+  const hold = $("hold");
+  hold.classList.toggle("paused", chart.still);
+  hold.title = action + " the lamps";
+  hold.setAttribute("aria-label", hold.title);
+  hold.querySelector("span").textContent = compact ? action : hold.title;
+  $("find").textContent = compact ? "Find" : "Find a light";
+  $("whole").querySelector("span").textContent = compact ? "World" : "Whole world";
 }
 
 // A Mercator scale holds along one parallel. Over a wide view the rule says which.
@@ -548,7 +589,7 @@ function tick(now) {
     if (!paused) pendingStrike = null;
     sound.listen(paused ? [] : chart.audible, performance.now());
   }
-  chart.frame(now);
+  if (!veiled()) chart.frame(now);
   if (sheet?.turn && chart.selected?.clock && !chart.selected.clock.steady && !chart.still) {
     const c = chart.selected.clock;
     sheet.turn.at(((now + c.shift) % c.period) / c.period);

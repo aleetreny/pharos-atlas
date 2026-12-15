@@ -1,6 +1,6 @@
 // Detail sheets and the catalogue use the same stable station identifiers.
 import { makeIndex, plain } from "./search.js";
-import { elevation, profile } from "./elevation.js";
+import { elevation, profile } from "./elevation.js?ed=plates";
 import { dms } from "./geo.js";
 import { phrase, seconds, timingNote, plays, word } from "./rhythm.js";
 
@@ -22,7 +22,7 @@ const svg = (tag, props = {}, ...kids) => {
   el.append(...kids);
   return el;
 };
-const link = (href, text) => (/^https?:\/\//.test(href ?? "") ? h("a", { href, target: "_blank", rel: "noopener" }, text) : text);
+export const link = (href, text) => (/^https?:\/\//.test(href ?? "") ? h("a", { href, target: "_blank", rel: "noopener" }, text) : text);
 const HUE = { W: "var(--gamboge)", Y: "var(--gamboge)", R: "var(--carmine)", G: "var(--verdigris)", B: "#3b6f9c", O: "#e8862a", S: "var(--soft)" };
 const metres = (v) => `${Number(v.toFixed(1))} metres`;
 // The name of a country or territory in English, from its two letters.
@@ -97,25 +97,53 @@ const FROM = {
 };
 const readable = { conical: "conical", pyramidal: "pyramidal", "round or cylindrical": "round", "square or rectangular": "square", polygonal: "many-sided", skeletal: "open framework", house: "house" };
 
-function fold(term, gist, ...body) {
+export function fold(term, gist, ...body) {
   return h("details", { name: "entry" },
     h("summary", {}, h("span", { class: "term" }, term), h("span", { class: "dots" }), h("span", { class: "gist" }, gist)),
     h("div", { class: "fold" }, body));
 }
 
+// A picture in its setting or from an archive keeps the same credit and caution,
+// under a heading that says what kind of picture it is.
+const PICTURE = {
+  context: ["In the landscape", "Photograph", "The tower is seen in its setting."],
+  archive: ["Archive view", "Archive picture", "A historic view or illustration. It may show an earlier tower."],
+};
 function photo(p, act) {
-  const img = h("img", { alt: `Photograph: ${p.title}`, referrerpolicy: "no-referrer", decoding: "async" });
-  const wait = h("span", { class: "wait" }, "Fetching the photograph from Wikimedia Commons…");
-  const print = h("button", { class: "print", "aria-label": "See the photograph larger and in colour", onclick: () => act.plate(p) }, wait);
+  const [term, noun, about] = PICTURE[p.kind] ?? ["Photograph", "Photograph", null];
+  const img = h("img", { alt: `${noun}: ${p.title}`, referrerpolicy: "no-referrer", decoding: "async" });
+  const wait = h("span", { class: "wait" }, `Fetching the ${noun.toLowerCase()} from Wikimedia Commons…`);
+  const print = h("button", { class: "print", "aria-label": p.kind === "archive" ? "See the archive picture larger" : "See the photograph larger and in colour", onclick: () => act.plate(p) }, wait);
   img.onload = () => wait.replaceWith(img);
-  img.onerror = () => { wait.textContent = "The photograph could not be fetched. It can be seen on Commons, below."; };
-  const el = fold("Photograph", p.by ? `by ${p.by.length > 24 ? `${p.by.slice(0, 22)}…` : p.by}` : "Wikimedia Commons",
-    h("figure", {}, print, h("figcaption", {}, credit(p), p.alt ? h("span", {}, " Alternative picture. Nobody has yet confirmed that it shows this tower.") : null)));
+  img.onerror = () => { wait.textContent = `The ${noun.toLowerCase()} could not be fetched. It can be seen on Commons, below.`; };
+  const el = fold(term, p.by ? `by ${p.by.length > 24 ? `${p.by.slice(0, 22)}…` : p.by}` : "Wikimedia Commons",
+    h("figure", {}, print, h("figcaption", {}, credit(p), about ? h("span", {}, ` ${about}`) : null, p.alt ? h("span", {}, " Alternative picture. Nobody has yet confirmed that it shows this tower.") : null)));
   el.addEventListener("toggle", () => { if (el.open && !img.src) img.src = p.thumb; });
   return el;
 }
 
 const credit = (p) => h("span", {}, p.by ? `${p.by}, ` : "", link(p.page, "Wikimedia Commons"), ", ", link(p.license_url, p.license ?? "licence on the file page"), ".");
+
+// Without a picture of its own, a sheet may point to the station's album elsewhere.
+// Nothing is fetched from there: it is a plain link that opens in a new tab.
+function gallery(g) {
+  const by = typeof g?.by === "string" ? g.by.trim() : "";
+  if (!by || typeof g.url !== "string" || !g.url.startsWith("https://")) return null;
+  try { new URL(g.url); } catch { return null; }
+  return h("div", { class: "entry-link" }, h("a", { href: g.url, target: "_blank", rel: "noopener noreferrer", "aria-label": `Photographs at ${by} (opens in a new tab)` },
+    h("span", { class: "term" }, "Photographs"), h("span", { class: "dots", "aria-hidden": "true" }), h("span", { class: "gist" }, `at ${by} `, h("span", { "aria-hidden": "true" }, "↗"))));
+}
+
+// Lens orders as the reference table names them, for the plate on the lens.
+const ORDERS = [["hyper", /hyper.?radi/i], ["meso", /meso.?radi/i], ["3.5", /third and one.half|third-and-a-half|3\.5|three and a half/i],
+  ["1", /\bfirst order\b|\border 1\b/i], ["2", /\bsecond order\b|\border 2\b/i], ["3", /\bthird order\b|\border 3\b/i],
+  ["4", /\bfourth order\b|\border 4\b/i], ["5", /\bfifth order\b|\border 5\b/i], ["6", /\bsixth order\b|\border 6\b/i]];
+export const ORDER_NAME = { hyper: "hyperradiant", meso: "meso-radial", 1: "first-order", 2: "second-order", 3: "third-order", 3.5: "third-and-a-half-order", 4: "fourth-order", 5: "fifth-order", 6: "sixth-order" };
+const orderOf = (lens) => {
+  for (const label of lens ?? []) for (const [key, pattern] of ORDERS) if (pattern.test(label)) return key;
+  return null;
+};
+const keyed = (k, el) => { if (el) el.dataset.k = k; return el; };
 
 function towerPlate(d, m) {
   const kind = profile(d), label = kind === "Height only" ? "scale" : kind.toLowerCase();
@@ -145,7 +173,7 @@ function voice(listen) {
   return h("button", { class: "voice", onclick: listen }, icon, h("span"));
 }
 
-export function lightSheet(l, d, kin, total, act) {
+export function lightSheet(l, d, act) {
   const a = l.a, held = d.held, says = a ? `${phrase(a, true)}.` : null, body = [], entries = h("div", { class: "entries" });
   let turn = null, horn = null;
 
@@ -177,11 +205,15 @@ export function lightSheet(l, d, kin, total, act) {
 
   if (m || stuff || d.mark || d.lens) {
     const shape = readable[d.mark?.shape], look = [d.mark?.base, shape, d.mark?.pattern && d.mark.pattern !== "plain" && d.mark.pattern !== "unknown" ? `with ${d.mark.pattern}` : null].filter(Boolean).join(" ");
-    entries.append(fold("The tower", [m ? metres(m) : null, stuff ?? null].filter(Boolean).join(", ") || look || "its optic",
+    const order = orderOf(d.lens);
+    entries.append(keyed("tower", fold("The tower", [m ? metres(m) : null, stuff ?? null].filter(Boolean).join(", ") || look || "its optic",
       d.list?.structure ? h("p", { class: "quote" }, `“${d.list.structure.replace(/\s+/g, " ").replace(/\.$/, "")}.”`, d.source === "nga" && /;\s*\d/.test(d.list.structure) ? " Height in feet." : null) : look ? h("p", {}, `${cap(look)}.`) : null,
       stuff ? h("p", {}, `Built of ${stuff}.`) : null,
       d.lens ? h("p", {}, `${cap(d.lens.join(", "))}.`) : null,
-      h("p", { class: "credit" }, d.outline ? ["Outline traced from a photograph by ", d.outline.by ?? "its author", ", ", link(d.outline.page, "Commons"), ", ", link(d.outline.license_url, d.outline.license), ". Height is to scale, width is as the camera saw it. "] : "", FROM[d.tower?.basis] ?? "")));
+      h("p", { class: "credit" }, d.outline ? ["Outline traced from a photograph by ", d.outline.by ?? "its author", ", ", link(d.outline.page, "Commons"), ", ", link(d.outline.license_url, d.outline.license), ". Height is to scale, width is as the camera saw it. "] : "", FROM[d.tower?.basis] ?? ""),
+      m && act.stair || order && act.lens ? h("p", { class: "onward" },
+        m && act.stair ? h("button", { class: "link", type: "button", "aria-haspopup": "dialog", onclick: () => act.stair(l) }, "Compare with every tower") : null,
+        order && act.lens ? h("button", { class: "link", type: "button", "aria-haspopup": "dialog", onclick: () => act.lens(order) }, `How a ${ORDER_NAME[order]} lens works`) : null) : null)));
   }
 
   if (d.fog) {
@@ -189,28 +221,26 @@ export function lightSheet(l, d, kin, total, act) {
     if (f.p) {
       const s = strip(f.s.map((v, i) => (i % 2 ? -v : v)), ["S"]), b = h("button", { class: "act", onclick: () => act.fog(f, b, s) }, "Sound one turn of it");
       horn = { s, b };
-      entries.append(fold("In fog", `${name}, every ${seconds(f.p)}`, h("p", {}, `${cap(word(f.n))} ${f.n === 1 ? "blast" : "blasts"} every ${seconds(f.p)}.`), s.el, b,
-        h("p", { class: "note" }, "The list gives this station a real fog signal, a sound made for ships. The timing is the printed one. The voice is synthesised, not recorded.")));
-    } else entries.append(fold("In fog", name, h("p", {}, `A ${f.emitter} is listed, without timings that can be trusted. It is left silent.`)));
+      entries.append(keyed("signal", fold("In fog", `${name}, every ${seconds(f.p)}`, h("p", {}, `${cap(word(f.n))} ${f.n === 1 ? "blast" : "blasts"} every ${seconds(f.p)}.`), s.el, b,
+        h("p", { class: "note" }, "The list gives this station a real fog signal, a sound made for ships. The timing is the printed one. The voice is synthesised, not recorded."))));
+    } else entries.append(keyed("signal", fold("In fog", name, h("p", {}, `A ${f.emitter} is listed, without timings that can be trusted. It is left silent.`))));
   }
 
-  if (d.lit) entries.append(fold("First lit", String(d.lit.y), h("p", {}, `A lamp was first shown from this place in ${d.lit.y}${d.lit.date ? `, on ${new Date(`${d.lit.date}T12:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}` : ""}. The present tower may be later.`),
-    h("p", { class: "credit" }, link(d.lit.url, "See the record"), d.lit.license ? ` (${d.lit.license}).` : ".")));
+  if (d.lit) entries.append(keyed("lit", fold("First lit", String(d.lit.y), h("p", {}, `A lamp was first shown from this place in ${d.lit.y}${d.lit.date ? `, on ${new Date(`${d.lit.date}T12:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}` : ""}. The present tower may be later.`),
+    h("p", { class: "credit" }, link(d.lit.url, "See the record"), d.lit.license ? ` (${d.lit.license}).` : "."))));
   if (d.heritage) {
     const t = d.heritage, what = t.protection_status;
-    entries.append(fold("Protection", what?.replace("Listed Building C", "c") ?? "listed", h("p", {}, [what ? cap(what) : "Listed", t.designation_date ? `since ${t.designation_date.slice(0, 4)}` : null].filter(Boolean).join(", "), "."),
+    entries.append(keyed("protection", fold("Protection", what?.replace("Listed Building C", "c") ?? "listed", h("p", {}, [what ? cap(what) : "Listed", t.designation_date ? `since ${t.designation_date.slice(0, 4)}` : null].filter(Boolean).join(", "), "."),
       t.architect_or_engineer ? h("p", {}, `Architect or engineer: ${t.architect_or_engineer.replaceAll(";", "; ")}.`) : null,
-      h("p", { class: "credit" }, link(t.url, "See the register"), t.attribution ? `. ${t.attribution}` : "")));
+      h("p", { class: "credit" }, link(t.url, "See the register"), t.attribution ? `. ${t.attribution}` : ""))));
   }
-  if (d.photo) entries.append(photo(d.photo, act));
-  if (kin.length) entries.append(fold("Keep the same time", `${total.toLocaleString("en-GB")} ${total === 1 ? "other lamp" : "other lamps"}`,
-    h("ul", { class: "kin" }, kin.slice(0, 16).map((k) => h("li", {}, h("button", { onclick: () => act.go(k) }, k.n)))),
-    total > 16 ? h("p", { class: "credit" }, `The sixteen nearest of ${total.toLocaleString("en-GB")}.`) : null));
+  if (d.photo) entries.append(keyed("photo", photo(d.photo, act)));
+  else if (d.gallery) entries.append(keyed("photo", gallery(d.gallery)) ?? "");
 
   body.push(entries);
   const from = given(d.license), tune = a && GIVERS[d.source];
   if (from || tune) body.push(h("p", { class: "credit source" }, tune && tune !== from ? `Rhythm: ${tune}. ` : "", from ? `Entry: ${from}.` : ""));
-  return { body, hear, turn, horn };
+  return { body, hear, turn, horn, entries };
 }
 
 // The index: by name, or by country. With nothing written it lists the lamps in view.
@@ -253,7 +283,7 @@ export function indexSheet(lights, seen, act) {
   return { body: [h("h2", {}, "Find a light"), ask, count, roll, more], focus: ask };
 }
 
-export function aboutSheet(stats) {
+export function aboutSheet(stats, act = {}) {
   const n = (v) => v.toLocaleString("en-GB");
   return { body: [h("h2", {}, "About this chart"), h("div", { class: "prose" },
     h("p", {}, `Sailors tell one lighthouse from another by its rhythm. This chart places ${n(stats.all)} lights in ${n(stats.lands)} countries and territories, and lets ${n(stats.play)} of them keep it. Rest the pointer on a lamp to read its name. Choose it, or find it by name or by country, to open its sheet. Drag, scroll or pinch to cross the world and come close to a coast.`),
@@ -263,11 +293,16 @@ export function aboutSheet(stats) {
     h("h3", {}, "Distance and height"),
     h("p", {}, "Clear, haze and fog give the luminous range in nautical miles (NM) at visibilities of 20, 5 and 1 NM. The shaded water also accounts for headlands, curvature and an eye five metres above the sea. A listed range is the nominal value from the source."),
     h("p", {}, "Each figure stands 1.75 metres tall. Choose the drawing to enlarge it. Outlines follow photographs. Sketches show the type of structure, with only the height to scale. A graduated bar gives height alone."),
+    h("p", {}, "Towers sets every known height side by side, tallest first, at one scale with the same figure, and shows how Fresnel’s lens gathers the light. Lights carried by buildings, chimneys or monuments are drawn as plain blocks, and heights known only from history are marked as estimates."),
+    act.towers ? h("button", { class: "act", type: "button", "aria-haspopup": "dialog", onclick: act.towers }, "Compare the towers") : null,
+    h("h3", {}, "On the sheets"),
+    h("p", {}, "Where there are data, a sheet adds the days of fog at a nearby weather station, the height of the waves in the open sea nearby, the distance to the water in yearly maps made from satellite images, whether neighbouring lights share its rhythm, dated records of the station, and how much sea the land would hide from a lamp at different heights. Each says where it comes from and what it cannot tell. None is a forecast, and none explains why anything changed."),
     h("h3", {}, "Not for navigation"),
     h("p", {}, "The rhythms come from lists of 2022 and 2026 and from other sources of different dates. Lamps are changed and put out every year: a light on this chart may no longer burn, and some towers are unlit, demolished or of uncertain identity. Positions, timings and ranges may be approximate. Nobody has checked the chart by hand. Never use it to navigate."),
     h("h3", {}, "Sources"),
     h("p", {}, "PharosGlobal 0.5.6 and its supplements, joined by station. Rhythms, sectors and towers: List of Lights, publications 110–116, National Geospatial-Intelligence Agency, 2022, and Light List, U.S. Coast Guard, 2026, both works of the U.S. Government. Names, positions and some rhythms: Wikidata, CC0. National lists and registers, among them the Commissioners of Irish Lights, Väylävirasto, Kystverket, the Canadian Coast Guard and SHOM, are credited on each sheet that uses them, under their own terms."),
     h("p", {}, "First lightings, protection and other records: the sources linked on each sheet. Photographs and tower outlines: Wikimedia Commons, each under the licence shown beside it."),
+    h("p", {}, "Days of fog: ", link("https://www.ncei.noaa.gov/data/global-summary-of-the-day/archive/", "Global Surface Summary of the Day"), ", NOAA National Centers for Environmental Information, 2015–2024. Some data from outside the United States may not be used commercially (WMO Resolution 40). Waves: ", link("https://registry.opendata.aws/noaa-gfs-bdp-pds/", "NOAA GFS-Wave"), " analyses, 2022–2025. The water’s edge: ", link("https://livingatlas.arcgis.com/landcover/", "10 m annual land cover"), " by Esri, Impact Observatory and Microsoft, CC BY 4.0, made from modified Copernicus Sentinel-2 data, 2017–2025. Lens orders: ", link("https://uslhs.org/node/1427", "U.S. Lighthouse Society"), "."),
     h("p", {}, "Lit water: computed over Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA, all rights reserved."),
     h("p", {}, "Coast and great lakes: ", link("https://www.soest.hawaii.edu/pwessel/gshhg/", "GSHHG 2.3.7"), " by Wessel and Smith, LGPL 3, simplified for this chart. Type by Igino Marini (IM Fell English), Alexey Kryukov (Old Standard) and Cadson Demak (Chonburi), all under the SIL Open Font License."),
     h("p", {}, "Every source, its licence and the limits of each layer are listed in ", h("a", { href: "data/credits.txt", target: "_blank", rel: "noopener" }, "the credits"), ". The lettering and layout take their cue from J. & A. Walker’s chart of the lighthouses of the British Isles, ", link("https://raremaps.com/gallery/detail/69221/chart-shewing-the-position-of-all-the-lighthouses-c-in-the-british-isles-and-describing-their-respective-appearances", "seen at Barry Lawrence Ruderman"), ". Nothing of that print is reproduced here."))] };
