@@ -110,13 +110,24 @@ def aggregate():
                 )
             )
     frame = pd.DataFrame(rows)
+    from .iberia import BASE, REVERSE, exhibits
+
+    frame["reviewed_blank"] = (frame.volume == BASE) & frame.page.isin(REVERSE)
+    frame["locator_eligible"] = (
+        frame.job.str.startswith("iberia-")
+        & frame.stop_reason.eq("eos")
+        & ~frame.reviewed_blank
+        & frame.text.str.len().gt(0)
+    )
+    if (ROOT / "iberia_sources.json").exists():
+        exhibits()
     frame.to_parquet(ROOT / "transcripts.parquet", index=False, compression="zstd")
     ib = frame[frame.job.str.startswith("iberia-")]
     if ib.duplicated(["volume", "page"]).any():
         raise ValueError("Repeated plan scan")
     # Page locator. Do not treat a plan as evidence that a light was commissioned.
     hits = []
-    for v in ib.itertuples():
+    for v in ib[ib.locator_eligible].itertuples():
         for m in re.finditer(
             r"\b(?:[Ff]resnel|[Ll]enticular(?:es)?|[Cc]at[aá]di[oó]ptric[ao]s?|[Gg]irat[oó]ri[ao]s?|[Dd]estellos?|[Ee]ncendid[oa]s?|[Pp]royectad[oa]s?|[Ff]aros?)\b",
             v.text,
@@ -139,6 +150,8 @@ def aggregate():
         sources=frame.pdf_sha256.nunique(),
         iberia_pages=len(ib),
         locator_hits=len(hits),
+        reviewed_blank=int(ib.reviewed_blank.sum()),
+        locator_eligible=int(ib.locator_eligible.sum()),
         stops=frame.stop_reason.value_counts().to_dict(),
         survey=frame[frame.job.eq("survey-01")].stop_reason.value_counts().to_dict(),
     )

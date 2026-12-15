@@ -132,7 +132,14 @@ def launch(job, pages, pilot=True, timeout=850, step=3, maximum=850):
     hashes = {}
     for volume, p, scale, top, prompt, *crop in pages:
         if scale == 0:
-            pdf = RAW / "archives/volumes" / volume / (volume + ".pdf")
+            from .iberia import BASE, EXTRA
+
+            pdf = (
+                RAW
+                / "archives/volumes"
+                / (BASE if volume == EXTRA else volume)
+                / (volume + ".pdf")
+            )
             img = top
         else:
             pdf, img = raster(volume, p, scale, top, *crop)
@@ -238,10 +245,16 @@ if __name__ == "__main__":
     parser.add_argument("--supplement", action="store_true")
     parser.add_argument("--survey", action="store_true")
     parser.add_argument("--monthly", action="store_true")
+    parser.add_argument("--sections", action="store_true")
     parser.add_argument("--iberia", action="store_true")
     parser.add_argument("--batch", action="store_true")
     parser.add_argument("--partition", type=int, choices=[0, 1])
     a = parser.parse_args()
+    if a.sections:
+        from .iberia import sections
+
+        launch(a.job, sections(), pilot=False, timeout=1550, step=5, maximum=1700)
+        raise SystemExit
     if a.iberia:
         from .iberia import plan
 

@@ -1,0 +1,21 @@
+label,footnote,site,character_group,lenticular_mark,sea_height_m,millas,annual_cost_reales,qualification
+Fuenterrabía,a,Cabo de la Higuera,fixed,0,,,,stormy_winter_nights
+Pasages,b,Canal de entrada,fixed,0,,,,stormy_winter_nights
+San Sebastián,c,Castillo,fixed,0,61.50,15,10517,winter_nights
+Santander,,Cabo Mayor,revolving,1,90.80,24,30500,
+La Coruña,d,Torre de Hércules,fixed_with_flashes,1,113.65,20,11000,projected_cost
+Vigo,,Punta y castillete de la Guía,fixed_with_flashes,1,31.20,12,5400,
+Cádiz,e,Castillo de San Sebastián,revolving,0,44.30,20,,contract
+Tarifa,,Isla de Tarifa,revolving,0,37.60,20,20000,
+Ceuta,f,Fachada N del palacio del Gobernador,fixed,0,,,,subsidy
+Málaga,,Extremidad del muelle del E,revolving,0,37.90,15,20000,
+Alicante,g,Extremidad del muelle,fixed,1,31.20,15,4800,temporary_wooden_tower
+Villajoyosa,h,Puerto,fixed,0,13.90,,,guild
+El Grao de Val.,j,Puerto,fixed,0,11.14,10,5400,guild
+El Cabañal,l,Puerto,fixed,0,,,1500,guild
+Salou,m,Puerto,fixed,0,13.90,5,4800,off_at_full_moon
+Tarragona,n,Puerto,fixed,0,15,7,5000,temporary
+Barcelona,o,Puerto,fixed,0,18.10,9,6900,temporary
+Palma,p,Puerto,fixed,0,10.50,1.5,2340,confusion_with_city_lights
+Porto-Pi,,Punta S de la entrada del puerto,revolving,0,40.25,9,5300,
+Poller,q,Punta Grossa,unknown,,121.44,,,lantern_not_yet_installed

@@ -1,0 +1,6 @@
+label,source_year_from,source_year_to,submerged_m,base_lantern_above_water_m,height_m,diam_base_m,diam_tide_m,diam_tower_base_m,diam_shaft_top_m,wall_start_m,wall_top_m,door_m,tower_reales,lamp_reales,total_reales
+Eddystone (Smeaton),1759,1759,3,17,20,8.40,6.50,5,4.50,2.40,0.55,1.80,,,
+Bell-Rock,1812,1812,3,23.70,26.60,13,8,5.50,4.20,2,0.55,5.50,4880000,120000,5000000
+Four,1821,1821,4.80,13.60,18.40,10,6.40,5.40,5,1.40,1,2.50,488000,580000,1068000
+Cabo de la Hague,1835,1837,1,44.30,43.30,9.40,,6.80,5.50,2.70,0.80,4.30,1340000,156000,1496000
+Heaux de Bréhat,1835,1840,5,40,45.10,,,,,,,,3880000,120000,4000000
