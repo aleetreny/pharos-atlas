@@ -2,9 +2,9 @@
 // at a nearby weather station, waves in the open sea, the water's edge in yearly maps,
 // the rhythm among neighbours, dated records, and the sea that land would hide.
 // Distances are in nautical miles or metres. Nothing here is a forecast or a cause.
-import { h, fold, link } from "./leaf.js?ed=folio";
+import { h, fold, link } from "./leaf.js?ed=paint";
 import { apart } from "./geo.js";
-import { PERSON } from "./elevation.js?ed=folio";
+import { PERSON } from "./elevation.js?ed=paint";
 
 const NS = "http://www.w3.org/2000/svg";
 const svg = (tag, props = {}, ...kids) => {
