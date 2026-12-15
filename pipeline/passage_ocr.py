@@ -89,7 +89,13 @@ def compare():
                     None, words, window, autojunk=False
                 ).get_matching_blocks()
             ) / len(words)
-            event = bool(re.search(CAUSE, line, re.I))
+            event = bool(
+                re.search(
+                    CAUSE + r"|\b(?:came|went|drove|driven|run|ran) on shore\b",
+                    line,
+                    re.I,
+                )
+            )
             light = bool(re.search(LIGHT, line, re.I))
             visibility = bool(
                 re.search(r"\b(fog(?:gy)?|mist(?:y)?|clear)\b", line, re.I)

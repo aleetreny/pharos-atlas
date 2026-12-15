@@ -24,7 +24,7 @@ def raster(volume, page, scale, top, y=0):
         ROOT / "input" / (f"{volume}-{page:04d}-{scale}-{top}" + (f"-{y}" if y else ""))
     )
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if not dest.with_suffix(".png").exists():
+    if not (dest.parent / (dest.name + ".png")).exists():
         subprocess.run(
             [
                 "pdftoppm",
@@ -46,7 +46,7 @@ def raster(volume, page, scale, top, y=0):
             ],
             check=True,
         )
-    return pdf, dest.with_suffix(".png")
+    return pdf, dest.parent / (dest.name + ".png")
 
 
 def transcribe(payload):
