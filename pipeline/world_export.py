@@ -1,0 +1,129 @@
+"""Convert immutable streamed GPU responses to validated, indexed footprint shards."""
+
+import argparse, json, os, tempfile
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from .world import ROOT
+from .sources import write, sha
+from .optics.__main__ import area_km2
+from .optics.dem import NOTICE
+from .optics.engine import GEOD, SHADOW, VISIBLE, MISSING
+from .optics.geometry import vectorize, write_vectors
+from .optics.photometry import NM, VISIBILITIES
+
+VECTORS = ROOT / "vectors"
+
+
+def decode(item, path):
+    key = item["light_id"]
+    with np.load(path, allow_pickle=False) as b:
+        if str(b["light_id"]) != key:
+            raise ValueError("Shuffled input grid")
+        raw, edges, colour, step, x, y = (
+            b[c] for c in ("state", "edges", "colours", "step_m", "lon", "lat")
+        )
+    if (
+        raw.size != item["n"]
+        or len(edges) != raw.shape[0] + 1
+        or np.any(np.diff(edges) <= 0)
+        or not np.isclose(edges[-1] - edges[0], 360)
+        or (raw == MISSING).any()
+        or (raw > 4).any()
+        or (raw == VISIBLE).sum() != item["visible"]
+        or not np.isclose(step, 30)
+    ):
+        raise ValueError("Grid missing or corrupt")
+    distance = (np.arange(raw.shape[1]) + 0.5) * step
+    masks = [("shadow", "", 0, raw == SHADOW)]
+    for c, spec in item["photometry"].items():
+        base = (raw == VISIBLE) & (colour == c)[:, None]
+        prev = np.inf
+        for v in VISIBILITIES:
+            limit = spec["luminous_nm"][str(v)] * NM
+            if not 0 < limit <= prev:
+                raise ArithmeticError("Range inversion")
+            masks.append(("visible", c, v, base & (distance <= limit)))
+            prev = limit
+    rows = []
+    for kind, c, v, mask in masks:
+        if not mask.any():
+            continue
+        geom = vectorize(mask, edges, float(step), float(x), float(y))
+        actual = GEOD.geometry_area_perimeter(geom)[0] / 1e6
+        expected = area_km2(mask, edges, float(step))
+        if actual <= 0 or abs(actual / expected - 1) > 0.002:
+            raise ArithmeticError("Area mismatch")
+        rows.append(
+            dict(
+                fid_opt=f"{key}/{kind}/{v}/{c}",
+                light_id=key,
+                kind=kind,
+                colour=c,
+                visibility_nm=v,
+                geodesic_km2=actual,
+                cell_km2=expected,
+                geometry=geom,
+            )
+        )
+    return rows
+
+
+def export(batch):
+    dest = VECTORS / batch.parent.name / batch.stem
+    if (dest / "manifest.json").exists():
+        info = json.loads((dest / "manifest.json").read_bytes())
+        if info["batch_sha256"] != sha(batch):
+            raise ValueError("Stale output")
+        return None
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        folder = Path(tmp)
+        os.environ["CPL_TMPDIR"] = str(folder.resolve())
+        features = []
+        ids = {}
+        for item in json.loads(batch.read_bytes())["rows"]:
+            if "error" in item:
+                continue
+            grid = batch.parent / item["file"]
+            diag = {"sha256": sha(grid)}
+            try:
+                rows = decode(item, grid)
+                diag["features"] = len(rows)
+                diag["visible"] = any(r["kind"] == "visible" for r in rows)
+                features.extend(rows)
+            except (ValueError, ArithmeticError) as exc:
+                diag["error"] = str(exc)
+            ids[item["light_id"]] = diag
+        try:
+            report = write_vectors(features, folder) if features else {"features": 0}
+        except Exception as exc:
+            return (str(batch), type(exc).__name__, str(exc)[:220])
+        (folder / "NOTICE.txt").write_text(
+            "Experimental. Not for navigation.\n"
+            + NOTICE
+            + "\nhttps://doi.org/10.5270/ESA-c5d3d65\n"
+        )
+        write(
+            folder / "manifest.json",
+            dict(
+                batch_sha256=sha(batch),
+                ids=ids,
+                report=report,
+                sha256={p.name: sha(p) for p in folder.iterdir() if p.is_file()},
+            ),
+        )
+        folder.rename(dest)
+    return (str(batch), report["features"], sum("error" in d for d in ids.values()))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--workers", type=int, default=2)
+    args = parser.parse_args()
+    files = sorted(ROOT.glob("*/batch-*.json"))
+    with ProcessPoolExecutor(args.workers) as pool:
+        for r in pool.map(export, files):
+            if r:
+                print(r, flush=True)

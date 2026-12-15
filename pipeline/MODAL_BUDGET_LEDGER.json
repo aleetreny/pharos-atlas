@@ -1,0 +1,273 @@
+{
+  "profile": "alejandrotreny100",
+  "unit": "microUSD",
+  "limit": 35000000,
+  "gpu_stop": 32000000,
+  "allocations": {
+    "optics": 4000000,
+    "vision": 10000000,
+    "ocr": 16000000,
+    "coast": 2000000
+  },
+  "settled": 251215,
+  "pending": 7063090,
+  "available": 27685695,
+  "jobs": [
+    {
+      "job": "enc-01",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 900,
+      "forecast": 273600,
+      "ceiling": 578320,
+      "pilot": true,
+      "actual": 24270,
+      "started": "2026-12-15T01:19:45.958285+00:00",
+      "status": "success",
+      "app_id": "ap-12cCH6Pf2xxHPcOvCYkkJY",
+      "finished": "2026-12-15T01:22:29.491312+00:00",
+      "elapsed": 163.53,
+      "observed_usd": "0.02426906",
+      "observed_at": "2026-12-15T01:43:33.713841+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-12cCH6Pf2xxHPcOvCYkkJY",
+          "description": "pharos-enc-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.02426906"
+        }
+      ]
+    },
+    {
+      "job": "text-01",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": 88847,
+      "started": "2026-12-15T01:25:42.023590+00:00",
+      "status": "success",
+      "app_id": "ap-QTaWmKQd0zGyrtzmeZwl1S",
+      "finished": "2026-12-15T01:28:02.266904+00:00",
+      "elapsed": 140.24,
+      "observed_usd": "0.08884666",
+      "observed_at": "2026-12-15T01:43:33.713878+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-QTaWmKQd0zGyrtzmeZwl1S",
+          "description": "pharos-text-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.08884666"
+        }
+      ]
+    },
+    {
+      "job": "text-v2-01",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": 92492,
+      "started": "2026-12-15T01:28:23.519945+00:00",
+      "status": "success",
+      "app_id": "ap-NC8YPIKgiEiedb7JLBUdMV",
+      "finished": "2026-12-15T01:31:02.771630+00:00",
+      "elapsed": 159.25,
+      "observed_usd": "0.09249173",
+      "observed_at": "2026-12-15T01:43:33.713889+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-NC8YPIKgiEiedb7JLBUdMV",
+          "description": "pharos-text-v2-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.09249173"
+        }
+      ]
+    },
+    {
+      "job": "cuda-01",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 258400,
+      "ceiling": 563120,
+      "pilot": true,
+      "actual": 2160,
+      "started": "2026-12-15T01:29:40.126031+00:00",
+      "status": "failed",
+      "app_id": "ap-l5qD2ra8fQGihMoJTHUgab",
+      "finished": "2026-12-15T01:30:29.753855+00:00",
+      "elapsed": 49.63,
+      "observed_usd": "0.00215984",
+      "observed_at": "2026-12-15T01:43:33.713896+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-l5qD2ra8fQGihMoJTHUgab",
+          "description": "pharos-cuda-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.00215984"
+        }
+      ]
+    },
+    {
+      "job": "cuda-02",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 258400,
+      "ceiling": 563120,
+      "pilot": true,
+      "actual": 5729,
+      "started": "2026-12-15T01:30:50.158050+00:00",
+      "status": "success",
+      "app_id": "ap-E4dMx3FpSwwAqZWjaFFOpo",
+      "finished": "2026-12-15T01:31:32.241419+00:00",
+      "elapsed": 42.08,
+      "observed_usd": "0.00572863",
+      "observed_at": "2026-12-15T01:43:33.713902+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-E4dMx3FpSwwAqZWjaFFOpo",
+          "description": "pharos-cuda-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.00572863"
+        }
+      ]
+    },
+    {
+      "job": "text-v2-02",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 2400,
+      "forecast": 1562400,
+      "ceiling": 1929580,
+      "pilot": false,
+      "actual": null,
+      "started": "2026-12-15T01:31:15.383163+00:00",
+      "status": "reserved"
+    },
+    {
+      "job": "radial-02",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 700,
+      "forecast": 212800,
+      "ceiling": 517520,
+      "pilot": false,
+      "actual": 8559,
+      "started": "2026-12-15T01:37:20.758747+00:00",
+      "status": "success",
+      "app_id": "ap-GF9IhPe3NqtmAgRCE1Cqvt",
+      "finished": "2026-12-15T01:38:02.820972+00:00",
+      "elapsed": 42.06,
+      "observed_usd": "0.00855876",
+      "observed_at": "2026-12-15T01:43:33.713911+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-GF9IhPe3NqtmAgRCE1Cqvt",
+          "description": "pharos-radial-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.00855876"
+        }
+      ]
+    },
+    {
+      "job": "radial-03",
+      "group": "optics",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 6800,
+      "forecast": 2067200,
+      "ceiling": 2371920,
+      "pilot": false,
+      "actual": null,
+      "started": "2026-12-15T01:38:24.723170+00:00",
+      "status": "reserved"
+    },
+    {
+      "job": "enc-02",
+      "group": "vision",
+      "hardware": "L4, 2 CPU, 32 GiB",
+      "seconds": 900,
+      "forecast": 273600,
+      "ceiling": 578320,
+      "pilot": false,
+      "actual": 29158,
+      "started": "2026-12-15T01:38:58.195037+00:00",
+      "status": "success",
+      "app_id": "ap-ANdqMfbq21YPr4WX6Oya7L",
+      "finished": "2026-12-15T01:41:02.971083+00:00",
+      "elapsed": 124.78,
+      "observed_usd": "0.02915723",
+      "observed_at": "2026-12-15T01:43:33.713920+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-ANdqMfbq21YPr4WX6Oya7L",
+          "description": "pharos-enc-02",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.02915723"
+        }
+      ]
+    },
+    {
+      "job": "paired-01",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": null,
+      "started": "2026-12-15T01:39:47.312936+00:00",
+      "status": "success",
+      "app_id": "ap-KIE4wxE8dDqLPtu5lditJ7",
+      "finished": "2026-12-15T01:42:02.403925+00:00",
+      "elapsed": 135.09,
+      "observed_usd": "0.07829698",
+      "observed_at": "2026-12-15T01:43:33.713925+00:00",
+      "evidence": [
+        {
+          "object_id": "ap-KIE4wxE8dDqLPtu5lditJ7",
+          "description": "pharos-paired-01",
+          "environment": "main",
+          "interval_start": "2026-12-15T01:00:00",
+          "cost": "0.07829698"
+        }
+      ]
+    },
+    {
+      "job": "paired-02",
+      "group": "vision",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": false,
+      "actual": null,
+      "started": "2026-12-15T01:42:16.582777+00:00",
+      "status": "reserved"
+    },
+    {
+      "job": "table-01",
+      "group": "ocr",
+      "hardware": "L40S, 2 CPU, 32 GiB",
+      "seconds": 850,
+      "forecast": 553350,
+      "ceiling": 920530,
+      "pilot": true,
+      "actual": null,
+      "started": "2026-12-15T01:42:48.421428+00:00",
+      "status": "reserved"
+    }
+  ]
+}

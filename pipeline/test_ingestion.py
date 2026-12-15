@@ -73,6 +73,19 @@ class Checks(unittest.TestCase):
         )
         self.assertEqual(compile_light("random 3s")["kind"], "unknown")
 
+    def test_composites(self):
+        f = compile_light("F.Fl.(2)R. 6s")
+        self.assertTrue(all(step[0] for step in f["steps"]))
+        self.assertEqual(f["levels"], ["peak", "fixed"] * 2)
+        self.assertEqual(sum(step[1] for step in f["steps"]), 6000)
+        self.assertEqual(compile_light("Mo.(MA)R. 15s")["letter"], "MA")
+        self.assertEqual(compile_light("Q(6)W+LFl 15s")["colors"], ["W"])
+        repeated = "Fl.W. 5s\nfl. 1s, ec. 4s\nfl. 1s, ec. 4s"
+        self.assertEqual(compile_light(repeated)["timing"], "published_repeated")
+        self.assertEqual(
+            compile_light(repeated + "\nfl. 3s")["timing"], "timing_conflict"
+        )
+
     def test_acoustic(self):
         self.assertEqual(
             sound_signal("HORN: 1 blast ev 30s (3s bl).", "")["on_off_ms"],

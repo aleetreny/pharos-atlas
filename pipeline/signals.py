@@ -19,7 +19,7 @@ PULSE = re.compile(r"(fl|ec)\.\s*" + DURATION, re.I)
 PERIOD = re.compile(r"(?:period\s*)?" + DURATION + r"\b", re.I)
 HEAD = re.compile(
     r"(?P<count>\d+)?(?P<dir>DIR)?(?P<alt>AL)?(?P<code>FFL|LFL|FL|ISO|OC|IVQ|IUQ|IQ|UQ|VQ|Q|MO|F)?"
-    r"(?:\((?P<group>\d+(?:\+\d+)*|[A-Z])\))?(?P<long>\+LFL)?"
+    r"(?:\((?P<group>\d+(?:\+\d+)*|[A-Z]{1,4})\))?(?P<long>\+LFL)?"
     r"(?P<colors>(?:BU|VI|OR|[WRGYB])*)(?P<arr>VERT|HORIZ)?"
 )
 RACON = re.compile(r"([A-Z])\s*\(([-.•·\s]+)\)", re.I)
@@ -49,7 +49,10 @@ def rhythm(code, groups, letter, long_flash, colors, alt, period):
             [True, dt, c] for dt, c in zip(partition(period, [1] * len(colors)), colors)
         ]
     if code == "MO":
-        pairs = [(3 if t == "-" else 1, 1) for t in MORSE[letter]]
+        pairs = []
+        for char in letter:
+            pairs.extend((3 if t == "-" else 1, 1) for t in MORSE[char])
+            pairs[-1] = (pairs[-1][0], 3)
         pairs[-1] = (pairs[-1][0], 7)
     else:
         if alt and groups == [1]:
@@ -106,6 +109,7 @@ def compile_light(raw):
     neon = token.endswith("(NEON)")
     aero = token.startswith("AERO")
     token = token.removesuffix("(NEON)").removeprefix("AERO")
+    token = re.sub(r"^((?:V?Q)\([0-9]+\))([WRGYB]*)(\+LFL)$", r"\1\3\2", token)
     match = HEAD.fullmatch(token)
     if not match:
         return {"kind": "unknown", "signature": token}
@@ -117,7 +121,7 @@ def compile_light(raw):
     if (
         not code
         or (alt and len(colors) < 2)
-        or (code == "MO" and letter not in MORSE)
+        or (code == "MO" and (not letter or not all(c in MORSE for c in letter)))
         or (not letter and group and group.isalpha())
     ):
         return {"kind": "unknown", "signature": token}
@@ -144,7 +148,7 @@ def compile_light(raw):
         period = total
     mode = "published"
     expected = (
-        len(MORSE[letter])
+        sum(len(MORSE[c]) for c in letter)
         if letter
         else (
             len(colors)
@@ -165,12 +169,37 @@ def compile_light(raw):
         for on, dt in pulses:
             seq.append([on, dt, colors[index % len(colors)] if alt and on else None])
             index += int(on)
+    elif (
+        pulses
+        and period
+        and len(pulses) > 2 * expected
+        and all(
+            t > 0 and on == (i % 2 == 0) and (on, t) == pulses[i % (2 * expected)]
+            for i, (on, t) in enumerate(pulses)
+        )
+        and sum(t for _, t in pulses[: 2 * expected]) == period
+    ):
+        # Some extracts repeat the beginning or entirety of an already complete period.
+        mode = "published_repeated"
+        seq = [
+            [on, t, colors[(i // 2) % len(colors)] if alt and on else None]
+            for i, (on, t) in enumerate(pulses[: 2 * expected])
+        ]
     elif pulses:
         mode = "timing_conflict"
         seq = []
     elif code == "F" and not alt:
         mode = "constant"
         seq = [[True, None, None]]
+    elif code == "FFL" and period and not alt:
+        # Fixed and flashing. The background stays on between peaks. Relative
+        # intensity is unspecified, so keep the levels categorical.
+        mode = "assumed_widths"
+        result["levels"] = ["peak", "fixed"] * sum(groups)
+        seq = [
+            [True, t, None]
+            for on, t, c in rhythm("FL", groups, None, False, colors, False, period)
+        ]
     elif code in ("DIR", "FFL") or (code == "F" and alt):
         mode = "insufficient"
         seq = []
