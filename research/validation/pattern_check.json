@@ -1,0 +1,172 @@
+{
+  "photo_sha256": "b7d97a9c8ab6973e1ed8b648b90af2f3b8772bcc00a92a7811fa97bdecf9f3f3",
+  "cases": {
+    "band": 55,
+    "other": 40,
+    "stripe": 95
+  },
+  "overlap": 46,
+  "photo_counts": {
+    "nga/band/baseline": {
+      "horizontal bands": 37,
+      "plain": 7,
+      "unknown": 3,
+      "diagonal or spiral": 1,
+      "vertical stripes": 1
+    },
+    "nga/band/board_excluded": {
+      "plain": 1
+    },
+    "nga/band/unobserved": {
+      "horizontal bands": 1
+    },
+    "nga/other/board_excluded": {
+      "plain": 1
+    },
+    "nga/other/unobserved": {
+      "plain": 25,
+      "unknown": 6,
+      "horizontal bands": 3,
+      "vertical stripes": 1
+    },
+    "nga/stripe/ambiguous_context": {
+      "plain": 2,
+      "vertical stripes": 1
+    },
+    "nga/stripe/baseline": {
+      "diagonal or spiral": 4,
+      "horizontal bands": 2,
+      "other pattern": 1
+    },
+    "nga/stripe/board_excluded": {
+      "plain": 6,
+      "vertical stripes": 4,
+      "horizontal bands": 3
+    },
+    "nga/stripe/nga_convention": {
+      "vertical stripes": 27,
+      "plain": 26,
+      "horizontal bands": 9,
+      "unknown": 4,
+      "diagonal or spiral": 1
+    },
+    "uscg/band/baseline": {
+      "horizontal bands": 3,
+      "plain": 1
+    },
+    "uscg/other/unobserved": {
+      "plain": 3,
+      "horizontal bands": 1
+    },
+    "uscg/stripe/agency_unspecified": {
+      "horizontal bands": 2,
+      "vertical stripes": 1,
+      "plain": 1
+    },
+    "uscg/stripe/baseline": {
+      "horizontal bands": 1
+    }
+  },
+  "ca_confirmed": 7,
+  "ca_strict": 6,
+  "ca_vertical": 6,
+  "ca_vertical_strict": 5,
+  "label_sensitivity": {
+    "text_review": {
+      "pattern": {
+        "n": 500,
+        "evidence": 125,
+        "called": 122,
+        "tp": 121,
+        "precision": 0.9918032786885246,
+        "recall": 0.968,
+        "f1": 0.979757085020243,
+        "unsubstantiated": 1
+      },
+      "catalog_pattern": {
+        "n": 500,
+        "evidence": 125,
+        "called": 122,
+        "tp": 111,
+        "precision": 0.9098360655737705,
+        "recall": 0.888,
+        "f1": 0.8987854251012146,
+        "unsubstantiated": 1
+      },
+      "display_pattern": {
+        "n": 500,
+        "evidence": 125,
+        "called": 122,
+        "tp": 121,
+        "precision": 0.9918032786885246,
+        "recall": 0.968,
+        "f1": 0.979757085020243,
+        "unsubstantiated": 1
+      }
+    },
+    "text_holdout": {
+      "pattern": {
+        "n": 200,
+        "evidence": 48,
+        "called": 48,
+        "tp": 44,
+        "precision": 0.9166666666666666,
+        "recall": 0.9166666666666666,
+        "f1": 0.9166666666666666,
+        "unsubstantiated": 3
+      },
+      "catalog_pattern": {
+        "n": 200,
+        "evidence": 48,
+        "called": 45,
+        "tp": 39,
+        "precision": 0.8666666666666667,
+        "recall": 0.8125,
+        "f1": 0.8387096774193549,
+        "unsubstantiated": 0
+      },
+      "display_pattern": {
+        "n": 200,
+        "evidence": 48,
+        "called": 45,
+        "tp": 44,
+        "precision": 0.9777777777777777,
+        "recall": 0.9166666666666666,
+        "f1": 0.946236559139785,
+        "unsubstantiated": 0
+      }
+    },
+    "blind_text": {
+      "pattern": {
+        "n": 500,
+        "evidence": 142,
+        "called": 135,
+        "tp": 107,
+        "precision": 0.7925925925925926,
+        "recall": 0.7535211267605634,
+        "f1": 0.7725631768953068,
+        "unsubstantiated": 1
+      },
+      "catalog_pattern": {
+        "n": 500,
+        "evidence": 142,
+        "called": 134,
+        "tp": 129,
+        "precision": 0.9626865671641791,
+        "recall": 0.9084507042253521,
+        "f1": 0.9347826086956522,
+        "unsubstantiated": 0
+      },
+      "display_pattern": {
+        "n": 500,
+        "evidence": 142,
+        "called": 134,
+        "tp": 107,
+        "precision": 0.7985074626865671,
+        "recall": 0.7535211267605634,
+        "f1": 0.7753623188405797,
+        "unsubstantiated": 0
+      }
+    }
+  }
+}

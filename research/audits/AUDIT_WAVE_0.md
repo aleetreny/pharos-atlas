@@ -66,3 +66,7 @@ Se contrastaron las 55 fichas de faros del [registro de Estonia](https://nma.tra
 ## Comprobación australiana en 0.5.4
 
 Se incorporó [DEA Coastlines de Geoscience Australia](https://knowledge.dea.ga.gov.au/data/product/dea-coastlines/), producto de Landsat con ajuste de marea a nivel medio del mar y licencia CC BY 4.0. El [protocolo](../coast_au_protocol.md) se fijó en `cb6e065` antes de medir la muestra. Las 111 consultas WFS devolvieron 9.814 observaciones de punto contando solapamientos y referencias de baja calidad. En cada consulta coincidieron el total disponible, la respuesta y el número de geometrías. Se verifican las entradas y [los derivados por separado](AUDIT_WAVE_4.md#contraste-con-landsat-en-australia).
+
+## Convenciones de balizamiento en 0.5.5
+
+Los fragmentos indexados de las publicaciones [NGA 113](https://msi.nga.mil/api/publications/download?key=16694312%2FSFH00000%2FUpdatedPub113bk.pdf&type=download#page=12) y [116](https://msi.nga.mil/api/publications/download?key=16694312%2FSFH00000%2FUpdatedPub116bk.pdf&type=view192#page=7) permiten verificar la distinción terminológica de la columna 7. Ambas descargas directas volvieron a dar 503 a las 08:07 UTC, documentado en `data/raw/nga/bulletins/definitions.json`. Los dos fragmentos no actualizan la vigencia de las luces. El [diccionario IALA](https://www.iala.int/wiki/dictionary/index.php/Stripes) permite más de una orientación. El efecto de usar una regla universal se comprueba en la [auditoría de patrones](AUDIT_WAVE_3.md#convenciones-de-las-listas-y-aspecto-observable).

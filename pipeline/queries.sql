@@ -55,3 +55,9 @@ SELECT e.station_id, s.name, e.exhibition_date, e.source_url, e.census_id,
 FROM event_claims e JOIN counted_stations s USING (station_id)
 WHERE e.source='fr_enpc' AND e.exhibition_date IS NOT NULL
 ORDER BY e.exhibition_date, e.station_id;
+
+-- Separar motivos del fuste, convenciones de la lista y exclusiones de paneles
+SELECT l.source, d.pattern_rule, d.catalog_pattern, d.display_pattern,
+       count(*) AS observations, count(*) FILTER (WHERE d.display_pattern <> s.pattern) AS changes
+FROM lights l JOIN structures s USING(record_id) JOIN daymarks d USING(record_id)
+GROUP BY ALL ORDER BY 1,2,3,4;

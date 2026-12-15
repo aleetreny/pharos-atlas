@@ -43,6 +43,7 @@ TABLES = {
     "towers": "global/tower_observations",
     "lenses": "global/lens_dimensions",
     "structures": "hybrid/structures",
+    "daymarks": "hybrid/daymarks",
     "optics": "world/optics",
     "photometry": "world/photometry",
     "footprints": "world/footprints",
@@ -72,6 +73,7 @@ KEYS = {
     "signal_programs": "record_id",
     "lenses": '"order"',
     "structures": "record_id",
+    "daymarks": "record_id",
     "optics": "light_id",
     "heroes": "qid",
     "details": "qid",
@@ -840,7 +842,10 @@ def inventory(root):
 def pack(root):
     from .projection import build as reconcile, ROOT as reviewed
 
+    from .daymarks import build as daymarks
+
     reconcile()
+    daymarks()
     sources = set(json.loads((reviewed / "projection.json").read_bytes())["hashes"]) | {
         "counted_coverage.csv",
         "registers.json",
@@ -1115,7 +1120,7 @@ Do not merge separate/ into the independent catalog or ship its contents without
     write(
         root / "manifest.json",
         dict(
-            schema_version="0.5.4",
+            schema_version="0.5.5",
             release_ready=False,
             points=points,
             table_rows=counts,

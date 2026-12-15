@@ -1,6 +1,6 @@
 # PharosAtlas · Contrato de datos del backend
 
-**Corte experimental 0.5.4.** El paquete local vive en `data/processed/release/`. Su estado de publicación es `release_ready=false`. Las salidas son para evaluación histórica. No sirven para navegación, diagnóstico de seguridad ni predicción de daños a una propiedad. El análisis causal está bloqueado. Antes de publicar hacen falta la revisión de atribuciones y permisos, la validación de identidades y las comprobaciones científicas detalladas en [la auditoría de cierre](../research/audits/FINAL_COMPLETENESS_AUDIT.md).
+**Corte experimental 0.5.5.** El paquete local vive en `data/processed/release/`. Su estado de publicación es `release_ready=false`. Las salidas son para evaluación histórica. No sirven para navegación, diagnóstico de seguridad ni predicción de daños a una propiedad. El análisis causal está bloqueado. Antes de publicar hacen falta la revisión de atribuciones y permisos, la validación de identidades y las comprobaciones científicas detalladas en [la auditoría de cierre](../research/audits/FINAL_COMPLETENESS_AUDIT.md).
 
 ## Carga y verificación
 
@@ -70,6 +70,7 @@ En audio, reproducir únicamente ciclos con `timing=published`, `period_ms` posi
 ## Enciclopedia y material visual
 
 - `structures` conserva por `record_id` la lectura del LLM y el control léxico de base, patrón y forma. Las bases `corroborated`, `lexical_only` y `abstain` distinguen el origen. La altura de torre en metros no sustituye la cota de la lámpara. Los rasgos no observables se conservan como `unknown`. `global/ontology.json` da los vocabularios. `fabric` y `design_claims` contienen evidencia documental y declaraciones independientes de Wikidata.
+- Para el motivo del fuste usar **`daymarks.display_pattern`** por `record_id`. Prevalece sobre `structures.pattern` y `towers.pattern`, que conservan la extracción previa para auditoría. Hay una fila por descripción no vacía. Hacer `LEFT JOIN` desde `lights`. Sin descripción no hay dato de patrón. `board_excluded` veta el panel, `before_board` restringe la lectura al cuerpo anterior al panel, `unobserved` indica falta de información y `baseline` conserva la lectura original. `catalog_pattern` codifica la convención de columna 7 de [NGA](https://msi.nga.mil/api/publications/download?key=16694312%2FSFH00000%2FUpdatedPub113bk.pdf&type=download#page=12) cuando `pattern_rule='nga_convention'`. Se conserva `other pattern` para visualización si la orientación depende solo de esa convención. `agency_unspecified` y `ambiguous_context` no permiten fijar orientación. El patrón del cuerpo no determina el color de la luz, de la linterna ni de la placa.
 - `hybrid/media_coverage.json` distingue asociaciones P18 y P373, archivos únicos, miniaturas descargadas y QID cubiertos. Solo se recorren archivos directos de cada categoría. `recovery_053` cuenta la revisión posterior de alternativas de estaciones sin imagen con fecha o señal de lista. `recovery_054` registra una segunda ronda de 256 imágenes, priorizando fechas y luces listadas y luego señales reproducibles por país. Se solapan estaciones entre rondas y subgrupos. `dated_alternatives` registra por separado la selección previa del modelo y los vetos visuales del lote de estaciones fechadas sin foto. La muestra se eligió por disponibilidad y no estima la precisión global. El SHA-1 identifica al original en Commons. El SHA-256 local verifica el contenido concreto de la miniatura. Una categoría no identifica por sí sola el edificio fotografiado.
 - En `separate/transfer/roles.parquet`, `id` identifica la ayuda. `admitted` reproduce la admisión vigente y `proposed` una prueba exploratoria sin efecto en el catálogo. Evaluar `role_score` y `anonymous_score` solo donde `held_out_provider` y frente a `crossfit_positive`. En el resto se aplica el ajuste conjunto. Las dos columnas acabadas en `_full` incluyen entrenamiento. Nunca usarlas para medir precisión. Los cortes, coeficientes y agregados de reserva viven en `roles.json`, las sensibilidades posteriores en `holdout.json` y el contraste con OSM exclusivamente en `separate/odbl/roles.json`. Las clases nacionales describen tanto función como tipo de soporte. Véase la [auditoría](../research/roles.md).
 - `separate/transfer/report.json` reproduce el control histórico con la categoría brasileña mixta. `pairs.parquet` conserva solo 1.478 de las 1.726 parejas por restricciones de las fuentes. Las cifras completas no se reconstruyen desde ese subconjunto.
@@ -148,7 +149,7 @@ Conservar `NOTICE.txt` de la raíz, los avisos de cada lote y los metadatos de o
 
 ### Tablas y vistas de la base adjunta
 
-Filas devueltas en orden de ejecución · 181, 3, 1, 2, 13, 10, 25, 1, 16.
+Filas devueltas en orden de ejecución · 181, 3, 1, 2, 13, 10, 25, 1, 16, 17.
 
 ~~~sql
 -- Recuento provisional sin duplicar estaciones en conflicto
@@ -208,6 +209,12 @@ SELECT e.station_id, s.name, e.exhibition_date, e.source_url, e.census_id,
 FROM event_claims e JOIN counted_stations s USING (station_id)
 WHERE e.source='fr_enpc' AND e.exhibition_date IS NOT NULL
 ORDER BY e.exhibition_date, e.station_id;
+
+-- Separar motivos del fuste, convenciones de la lista y exclusiones de paneles
+SELECT l.source, d.pattern_rule, d.catalog_pattern, d.display_pattern,
+       count(*) AS observations, count(*) FILTER (WHERE d.display_pattern <> s.pattern) AS changes
+FROM lights l JOIN structures s USING(record_id) JOIN daymarks d USING(record_id)
+GROUP BY ALL ORDER BY 1,2,3,4;
 ~~~
 
 ### Parquet en archivos registrados por su ruta
@@ -325,16 +332,16 @@ WHERE c.country = 'AU' AND c.series_ok
 GROUP BY d.radius_m, d.status ORDER BY d.radius_m, d.status;
 ~~~
 
-## Inventario del corte 0.5.4
+## Inventario del corte 0.5.5
 
-DuckDB-WASM v1.5.4 comprobó las consultas. Hay 2474 archivos de contenido con 4818871924 bytes. Las rutas se resuelven dentro de `data/processed/release/`.
+DuckDB-WASM v1.5.4 comprobó las consultas. Hay 2475 archivos de contenido con 4824351866 bytes. Las rutas se resuelven dentro de `data/processed/release/`.
 
 Los tamaños son bytes exactos en disco. El inventario también está en `manifest.json`, bajo `files[ruta]`. Cada entrada contiene `bytes` y `sha256`. Las tablas Parquet incluyen `rows`, `schema` de Arrow y, si procede, `crs`. Los nombres de tabla se aplican a `pharos.duckdb`. Las filas de vectores se agrupan por patrón en este documento. El manifiesto contiene la ruta, el tamaño y el hash de cada archivo individual.
 
 | Archivo | Tabla | Bytes | Filas | Esquema | SHA-256 |
 |---|---|---:|---:|---|---|
-| `manifest.json` | — | 659854 | — | — | `a1336edd6f7b4d18d93cc8a8a30cc2ee283e7d188f18a7c3ae3384f012786df6` |
-| `SHA256SUMS` | — | 287733 | — | — | `11782692e6fc081c8a6c7f58c65b8d00efe2c362c86c23b870065d017c1f150d` |
+| `manifest.json` | — | 660245 | — | — | `355d3a3555e0a0f634d638f78cc079d5eda4ed9e9308b4f90e220dd72c076e6e` |
+| `SHA256SUMS` | — | 287823 | — | — | `53494160b633a358a92381d6edb1df91216c858af21d02fcafbf7058048724bd` |
 | `NOTICE.txt` | — | 5412 | — | — | `4dc33e1bf47d8c52685f800ac4254f68cef22a5768f5572c3d19cd023dddf16e` |
 | `additional/dem_manifest.json` | — | 282332 | — | S001 | `96c487446e1550a244dca630665e14b6198b385479a2e7641e0b7a097c6874e4` |
 | `additional/footprints.parquet` | additional_footprints | 99194 | 3821 | S002 | `5c4ed558fb59de7303f40c0ed58ba7d52e1a6ac5df9fa529449a91453e2156a8` |
@@ -376,36 +383,37 @@ Los tamaños son bytes exactos en disco. El inventario también está en `manife
 | `global/vintage.parquet` | vintage | 180455 | 11088 | S034 | `721d9fac627ceb486b2e9691adcc7ebaf18833cd1b851fd2716b10e5911ba79e` |
 | `hybrid/calibration.json` | — | 1573 | — | S035 | `4eb4290aa29c0af39358b73b842a6a0e2a127729a1b1b13aa67bb2dbc8d619bf` |
 | `hybrid/comparison.json` | — | 5300 | — | S036 | `6d3e821426798f3a73dd0745ce68e96d642c60e707d97af6b806d95d9d680ea9` |
-| `hybrid/detail_coverage.json` | — | 228 | — | S037 | `9d9cf1d38fa400384582be4b041085605650adc52ee366059e1ae24cb6df0260` |
-| `hybrid/details.parquet` | details | 137564 | 2584 | S038 | `47ab146146ab9e14bccdec216a08a19adbf469d6ef52bb43df0968be8b8a77d2` |
-| `hybrid/dinov2.npy` | — | 10584192 | — | S039 | `3d3b1c0a87786234bd54cb0ec879e5468b0c65d0e526b6edfb2aaaea3261adb6` |
-| `hybrid/fine_audit.json` | — | 2814 | — | S040 | `c67bb7430b14d0cb437e2058a717d2f909398afe91207601365f8aa9a57de073` |
-| `hybrid/hero_candidates.parquet` | heroes | 786204 | 2584 | S041 | `4e093ae82ec8fab48b96ba7c0d48f00599f620cf869f219e76f776066cd73fd5` |
-| `hybrid/joint_calibration.json` | — | 28613 | — | S042 | `d920018ef5a85e05da51c7f1bc96494a4fb79d125f3e53560102f526cd470f17` |
-| `hybrid/knn.parquet` | neighbors | 260703 | 25840 | S043 | `310681152122803294145e453a740dd126bad8b41387474c2ab936dbbaffb07d` |
-| `hybrid/media_coverage.json` | — | 5627 | — | S044 | `c01480e6aa1f91e3522af31ffdd33b689f97a1ff75ea310f0ec35a67687f8c3f` |
-| `hybrid/regional_comparison.csv` | — | 4033 | — | S045 | `71a26822ca6aa579c3fbf7318dfc82e3b7b6fa5821541008ae3fc41ea3734898` |
-| `hybrid/retrieval_audit.json` | — | 1516 | — | S046 | `e09490bd8b6d7239d4e885e39bb317a2739083df4b87d8d264eb687db598148d` |
-| `hybrid/shortlist.parquet` | shortlist | 783113 | 2630 | S047 | `bfa3cd07a48524da14f363bc6287eed26da367010a9569baba91ed1ff85d7fbe` |
-| `hybrid/structures.parquet` | structures | 1257919 | 91313 | S048 | `93facc8cf8f6426d7236743e528dd1ac4316cc04367c95b026f4477f4411f276` |
+| `hybrid/daymarks.parquet` | daymarks | 237062 | 91313 | S037 | `9943c326d0ea77e7c74bfe0c40872410a81026d3157565082485c4d4c88753ac` |
+| `hybrid/detail_coverage.json` | — | 228 | — | S038 | `9d9cf1d38fa400384582be4b041085605650adc52ee366059e1ae24cb6df0260` |
+| `hybrid/details.parquet` | details | 137564 | 2584 | S039 | `47ab146146ab9e14bccdec216a08a19adbf469d6ef52bb43df0968be8b8a77d2` |
+| `hybrid/dinov2.npy` | — | 10584192 | — | S040 | `3d3b1c0a87786234bd54cb0ec879e5468b0c65d0e526b6edfb2aaaea3261adb6` |
+| `hybrid/fine_audit.json` | — | 2814 | — | S041 | `c67bb7430b14d0cb437e2058a717d2f909398afe91207601365f8aa9a57de073` |
+| `hybrid/hero_candidates.parquet` | heroes | 786204 | 2584 | S042 | `4e093ae82ec8fab48b96ba7c0d48f00599f620cf869f219e76f776066cd73fd5` |
+| `hybrid/joint_calibration.json` | — | 28613 | — | S043 | `d920018ef5a85e05da51c7f1bc96494a4fb79d125f3e53560102f526cd470f17` |
+| `hybrid/knn.parquet` | neighbors | 260703 | 25840 | S044 | `310681152122803294145e453a740dd126bad8b41387474c2ab936dbbaffb07d` |
+| `hybrid/media_coverage.json` | — | 5627 | — | S045 | `c01480e6aa1f91e3522af31ffdd33b689f97a1ff75ea310f0ec35a67687f8c3f` |
+| `hybrid/regional_comparison.csv` | — | 4033 | — | S046 | `71a26822ca6aa579c3fbf7318dfc82e3b7b6fa5821541008ae3fc41ea3734898` |
+| `hybrid/retrieval_audit.json` | — | 1516 | — | S047 | `e09490bd8b6d7239d4e885e39bb317a2739083df4b87d8d264eb687db598148d` |
+| `hybrid/shortlist.parquet` | shortlist | 783113 | 2630 | S048 | `bfa3cd07a48524da14f363bc6287eed26da367010a9569baba91ed1ff85d7fbe` |
+| `hybrid/structures.parquet` | structures | 1257919 | 91313 | S049 | `93facc8cf8f6426d7236743e528dd1ac4316cc04367c95b026f4477f4411f276` |
 | `hydro/dem_manifest.json` | — | 34145 | — | S001 | `f18e512ffd07c641bb8b80dd3787715d9aa8dd8f7a90f1af1a9261a1c42690cf` |
 | `hydro/footprints.parquet` | — | 26257 | 871 | S002 | `b7296e785651eb3bd4c9172a9230a7afe06ec5dfab620c90da92173af4959159` |
-| `hydro/optics.parquet` | — | 77868 | 582 | S049 | `7aeec06c269939aa7ffe8b3a74059aac2f42d3579c578622c91ddd27fd799e1f` |
+| `hydro/optics.parquet` | — | 77868 | 582 | S050 | `7aeec06c269939aa7ffe8b3a74059aac2f42d3579c578622c91ddd27fd799e1f` |
 | `hydro/photometry.parquet` | — | 9093 | 234 | S004 | `589e1c69174c90a461343499363c7cca2e49d39d80abcfd98bfed3b665e28637` |
 | `hydro/report.json` | — | 912 | — | S005 | `d356b0f6af31cf2fa7cabdf694aead5374d72ffda51c52c3ad842e357bcacf99` |
 | `hydro/sectors.parquet` | — | 9470 | 225 | S006 | `09a32a781b7b92d00bd026ce5cd9f7c27cde2b0f3e4c0b46b0c81d8a902acb40` |
-| `hydro/source.json` | — | 2423 | — | S050 | `02eaa4dbed785fe20a20c165bbf88b7c55f8b5c252153b400675a7390f5c1e90` |
+| `hydro/source.json` | — | 2423 | — | S051 | `02eaa4dbed785fe20a20c165bbf88b7c55f8b5c252153b400675a7390f5c1e90` |
 | `hydro/tiles/manifest.json` | — | 1759 | — | S008 | `9503577a9f6bae338763bb685892e1f6b365127f9bf94340eabc9a5cfdf3f948` |
 | `hydro/tiles/shadow-0.pmtiles` | — | 3619948 | — | — | `2b07cb9aa1ac15bcda53caa7a94aa5cd7a167cec4cd6dda6d89db5c4bfd47a17` |
 | `hydro/tiles/visible-1.pmtiles` | — | 835264 | — | — | `34ba54e98cb8d7019417791f86034f5693490352d452a0b84afcc46f657c9ee0` |
 | `hydro/tiles/visible-20.pmtiles` | — | 2335525 | — | — | `a8393f3f1c064be40c178b9eaef7e3c40ce825eee09a23683283d70c8cd6c25e` |
 | `hydro/tiles/visible-5.pmtiles` | — | 1743855 | — | — | `ca6fb60a48c87e5023fac1f414ddd7cd2362c0c09b520e1c2fe24fc9fe299548` |
-| `pharos.duckdb` | — | 68431872 | — | — | `9a51ea7c88f13e95716a815d893a9a1cb8ebbc55627c04bcfb0aa3036908d17b` |
+| `pharos.duckdb` | — | 73674752 | — | — | `b14ff07f4d0f21a7672e7f4b715c9ad0585873182affedf62818bff69f3a82fe` |
 | `potential/dem_manifest.json` | — | 474117 | — | S001 | `0c3f53019f733502e64412cf818d49ac1ae8d5e1f6477574d1e6fb25bdabd50d` |
 | `potential/footprints.parquet` | — | 311992 | 12513 | S002 | `5611ba80afe9a5d19f808c82919cf5c940e794b0deed5d00804a6ead878044b9` |
-| `potential/optics.parquet` | — | 233569 | 3745 | S051 | `805ff3469bd288f7352f66f9097e4dcbbff4e04885ade4fe1de6b36bffd659af` |
+| `potential/optics.parquet` | — | 233569 | 3745 | S052 | `805ff3469bd288f7352f66f9097e4dcbbff4e04885ade4fe1de6b36bffd659af` |
 | `potential/photometry.parquet` | — | 31905 | 2258 | S004 | `f8985293e500812ed29e7e4e33bf150a926c6ae58e3e3c79288368324643494b` |
-| `potential/report.json` | — | 1073 | — | S052 | `00337ca960fa75a2e1f7142d21857d0aef0cb42c784e3201dec51e879ad38688` |
+| `potential/report.json` | — | 1073 | — | S053 | `00337ca960fa75a2e1f7142d21857d0aef0cb42c784e3201dec51e879ad38688` |
 | `potential/tiles/line_of_sight-0.pmtiles` | — | 32647755 | — | — | `a8f10bfac745f86f1a906431585fba296eef206a815b6a302a58f00ae07287e3` |
 | `potential/tiles/manifest.json` | — | 14487 | — | S008 | `8d6fc884cd1601f3874fa4ffdc2100d21f82c43605fc48ead818d39f9244f53b` |
 | `potential/tiles/potential-1.pmtiles` | — | 9910505 | — | — | `80a19398670d14028ddb86e6ba20d1c4e7027854e23cb2823ed874dd00822da6` |
@@ -413,163 +421,163 @@ Los tamaños son bytes exactos en disco. El inventario también está en `manife
 | `potential/tiles/potential-5.pmtiles` | — | 18404868 | — | — | `d742ea66b81e2b6bd8972d567459dcffcdb63eeb046515a6c7f93bc6a8505a2f` |
 | `potential/tiles/shadow-0.pmtiles` | — | 107271594 | — | — | `0ab9e8bfab30b6cb78f44db39afe15d63e80afdb6d97f82bea807307dea8fa7a` |
 | `relief/dem_manifest.json` | — | 662965 | — | S001 | `6b2823e4f568f1d971fc57aa8997ae3457ee396ebf71901f03fbc305244cc88f` |
-| `relief/lookup.parquet` | relief | 430548 | 3675 | S053 | `4b04109fb2aa661905659f66cebba43b8e2c7cfb6e50bc50562167d26e0741cc` |
-| `relief/report.json` | — | 851 | — | S054 | `ea23e62c2dcefed9762d3742bf3f15e9acbf127088206ad037e39c93a32b7590` |
+| `relief/lookup.parquet` | relief | 430548 | 3675 | S054 | `4b04109fb2aa661905659f66cebba43b8e2c7cfb6e50bc50562167d26e0741cc` |
+| `relief/report.json` | — | 851 | — | S055 | `ea23e62c2dcefed9762d3742bf3f15e9acbf127088206ad037e39c93a32b7590` |
 | `relief/thresholds.bin` | — | 31275920 | — | — | `ebd7b83d753fb346f5cb09163cc7c730a3a18a08609d510f46b63fd593d8a07d` |
-| `search.json` | — | 1385634 | — | S055 | `1573d71ef975c2c6376707fea8581c709b9f19e6b622b309008359f89ab11588` |
+| `search.json` | — | 1385634 | — | S056 | `1573d71ef975c2c6376707fea8581c709b9f19e6b622b309008359f89ab11588` |
 | `search.json.gz` | — | 417227 | — | — | `86d8164d7376e9e472e1401c7e8dbed4bac2bfe66e81289e18e322f1043f9df1` |
-| `separate/annual/comparison.parquet` | — | 12322 | 32 | S056 | `2a902c6482f356a2cbd2509bc056d8966f99abd11349b92298c40d539747f6b5` |
-| `separate/annual/components_minus_summary.parquet` | — | 2908 | 20 | S057 | `9ea45bd1505e1aca9bf581d75a99729ad88a414ab55d132fd8669193b8b3f114` |
-| `separate/annual/report.json` | — | 1261 | — | S058 | `7917c0e79a4facc47c86e5c20280989f27f56532dc5d465a30f5b5f5e185c4a8` |
-| `separate/annual/statab155.parquet` | — | 7669 | 100 | S059 | `bc2dda572fca745b5e381921f1d235541e716a9545a387de85402621bdd0f9ab` |
-| `separate/canada/links.parquet` | — | 9635 | 68 | S060 | `119e61f03c053a8d3b40bd88bf820d3642b433fbc6d3ca2739842d627ff7ad8a` |
-| `separate/canada/overlap.parquet` | — | 5007 | 97 | S061 | `c4a96d5f378057b7f23f949193059545fb4756c5a39ccf13d23d37abd7c96e01` |
-| `separate/canada/references.parquet` | — | 78813 | 1119 | S062 | `9ff04ffc1779ab5fd9639c0e4dca8fb214f8d9144b03c98f156b1b0d95c3ab27` |
-| `separate/canada/report.json` | — | 2544 | — | S063 | `237ccab0dc2281ec551973bb2eaaf8c907666a96d37beb09e28478971e604fae` |
+| `separate/annual/comparison.parquet` | — | 12322 | 32 | S057 | `2a902c6482f356a2cbd2509bc056d8966f99abd11349b92298c40d539747f6b5` |
+| `separate/annual/components_minus_summary.parquet` | — | 2908 | 20 | S058 | `9ea45bd1505e1aca9bf581d75a99729ad88a414ab55d132fd8669193b8b3f114` |
+| `separate/annual/report.json` | — | 1261 | — | S059 | `7917c0e79a4facc47c86e5c20280989f27f56532dc5d465a30f5b5f5e185c4a8` |
+| `separate/annual/statab155.parquet` | — | 7669 | 100 | S060 | `bc2dda572fca745b5e381921f1d235541e716a9545a387de85402621bdd0f9ab` |
+| `separate/canada/links.parquet` | — | 9635 | 68 | S061 | `119e61f03c053a8d3b40bd88bf820d3642b433fbc6d3ca2739842d627ff7ad8a` |
+| `separate/canada/overlap.parquet` | — | 5007 | 97 | S062 | `c4a96d5f378057b7f23f949193059545fb4756c5a39ccf13d23d37abd7c96e01` |
+| `separate/canada/references.parquet` | — | 78813 | 1119 | S063 | `9ff04ffc1779ab5fd9639c0e4dca8fb214f8d9144b03c98f156b1b0d95c3ab27` |
+| `separate/canada/report.json` | — | 2544 | — | S064 | `237ccab0dc2281ec551973bb2eaaf8c907666a96d37beb09e28478971e604fae` |
 | `separate/coast/GSHHG_LICENSE.txt` | — | 1375 | — | — | `dc53a4833bf9121360a5286917683f041439327353ffe0231206c6b746005b81` |
 | `separate/coast/NOTICE.txt` | — | 1138 | — | — | `2fe55ffeaf152ead3153800339fa8650a7a69f566abf693539a95614231c8431` |
-| `separate/coast/annual.parquet` | — | 2794793 | 165110 | S064 | `713bd6d26fe3c9c7cadafd943f7a94383daac3157c0b96ddeae4f757d7223fa5` |
-| `separate/coast/coast.parquet` | — | 2688950 | 15010 | S065 | `49ad342554021c8b9588dde8d7053bff853833b30670af0675a11acee6ffe5b6` |
-| `separate/coast/entity_links.parquet` | — | 356560 | 15010 | S066 | `144e2377348245703ed9d8b73e3dd47e8af3f8ef6a1dc52931c447f0f267a329` |
-| `separate/coast/metrics.json` | — | 4189 | — | S067 | `3beec9d7585d4b5016b801bc54ee2c722bfce7eb6353d6399d594679d4fe753e` |
-| `separate/coast/scenes.parquet` | — | 164275 | 2572 | S068 | `bd04a48a6c11343b9a9dd407f60bc7db6b9335ed74bd81284823a5fb7c0f9401` |
-| `separate/coast/station_map.parquet` | — | 452936 | 11088 | S069 | `032e47fa07c2f1889b495a549e10ea63505060f0417c80b8d92b7f60a23a3f28` |
-| `separate/dea/origins.parquet` | — | 11365 | 55 | S070 | `66873bcf3b4dce2fd47f4b725cc89161034c5e18f71bc34a6c4cc2838570b27f` |
-| `separate/dea/points.parquet` | — | 17989 | 241 | S071 | `98b417bac8829cb00645b05096cbbeb4ad54ce9cf28998a0391e71fb2cc8c5db` |
-| `separate/dea/report.json` | — | 138540 | — | S072 | `dfa186858bba4ed3791ec64b3a811ba2ffd1f4de8960a3ae61953267788629c4` |
-| `separate/dea/sites.parquet` | — | 27822 | 333 | S073 | `66ec843d6f012cb430cd112aef155026c764f9d9e16f11f76c0ba4f375ff1a87` |
-| `separate/england/breaks.parquet` | — | 21677 | 159 | S074 | `abdc5a0c491c4096a8fb7e23d75247977891dfddcbf760446b7a38356dace24d` |
-| `separate/england/report.json` | — | 5660 | — | S075 | `5e3c3a3ab9bcf11c34ff14b4ca71d143d8eed987128d795b7c7739a489fd7ce2` |
-| `separate/england/scenarios.parquet` | — | 11590 | 1908 | S076 | `bc8ad316f91e2ef82a822f3f9b4e0e096d5765c0289e9e50c0c1968675f546f5` |
-| `separate/estonia/report.json` | — | 8980 | — | S077 | `e39c02f956359b128b3e141f35559fbb4990c90ca958bf7e3505988045d7f497` |
-| `separate/experimental/detail_hypotheses.parquet` | — | 138032 | 2584 | S078 | `13760e77050a22c3203c81fa3fecd116e0c9d5fdce56626b5ffa4e82892a6746` |
-| `separate/history/census_crosswalk.parquet` | — | 121456 | 1742 | S079 | `ade985526562198e8ffb74055d7e2d99cc6b9972ac51bd5f26b4736ab25f93ee` |
-| `separate/history/censuses.parquet` | — | 72838 | 1742 | S080 | `19b6572b1f8f97bbe52bf27ad90e2fdf1c01841c7e23177638439876f1d9f9de` |
-| `separate/history/jcg.parquet` | — | 20782 | 50 | S081 | `6badd058709a5a0b975a374bff544941a34348923bb72b06019a6fc2d5b5d117` |
-| `separate/history/manufacturers.parquet` | — | 3163 | 96 | S082 | `b93f5380462df7e81258b4dbbdf2663c2728d2d886831806a7bc1a73b9fef92e` |
-| `separate/history/national_crosswalk.parquet` | — | 1920013 | 27524 | S083 | `dedbee8dce81903236d3a6e19f6c7dc07b4a165c679002bd11a5631129eb5b73` |
-| `separate/history/nps.json` | — | 1036 | — | S084 | `230b6f2de41e7cb143622073d9615eafe8ff0c8a7e5fecbeb805778d5cdcc3a2` |
-| `separate/history/nps_former.parquet` | — | 13831 | 192 | S085 | `ce162a8ff4262764163b5c10fc2f8f9f08168b55aea16c3045507d8c30d91173` |
-| `separate/history/nps_inventory.parquet` | — | 34051 | 624 | S086 | `269eac05b847a5a8abdb212597cc2877a2fc0252cb68df3170d133d89cc73733` |
-| `separate/history/nps_links.parquet` | — | 39214 | 244 | S087 | `9048aacaf4a161d97d82b4d1e7db078f2d3ce7aeeb5c7ef46892f8a9ea059ddc` |
-| `separate/history/optic_intervals.parquet` | — | 2672 | 46 | S088 | `ce6daeb7bd1a6eb9519ea950a0c135b70ce22386e37221cbc77f46a34f018e8f` |
-| `separate/irish/proximity.parquet` | — | 230479 | 28654 | S089 | `e90cbfee091c6f4bfda2c6d7dbf681992fe9428ea6f8c8ad82c5a7fc6d871bc2` |
-| `separate/irish/references.parquet` | — | 40879 | 4733 | S090 | `37499e5cef55b61ffb49d8097409949473b278405e7ce67c783a02ff7f43f89c` |
-| `separate/irish/report.json` | — | 1266 | — | S091 | `2ef0a7bd9822142fca2037aca95231841fd1a8903598c9aba58d65b21e29eda2` |
-| `separate/irish/sensitivity.parquet` | — | 199282 | 16396 | S092 | `1ac559a2ce8c0015cde4e87ed5c2fdc0a764d7ba9481469080c2c69950ba2f6f` |
-| `separate/judgments/anchors.parquet` | — | 22651 | 89 | S093 | `371ba989edc77f66c2c5fd7ab89c9aec8fcf8255f6389e582e074dd7b965b885` |
-| `separate/judgments/coincidences.parquet` | — | 5002 | 14 | S094 | `aaee2a251cd78b84d73cc6615764a6d039e072f4fa74c625c3bb3fd9b10ac420` |
-| `separate/judgments/readings.parquet` | — | 23804 | 188 | S095 | `a8a47b0f1a8647037b456f72b635d8f9612dbd05f7d83f9693762f1abaf0bed3` |
-| `separate/judgments/report.json` | — | 10494 | — | S096 | `e4b8498fbc4697111d1adcce413460946c63ebf641da112219fea219eb1be6cc` |
-| `separate/judgments/reports.parquet` | — | 134390 | 1996 | S097 | `ae75994ecac5542967676331b24b0a988735bd48f8736d6168f8c28646180583` |
-| `separate/judgments/spans.parquet` | — | 29515 | 940 | S098 | `67761da284fabef215a2447240df9d5c1f958e95dc12795710d3398f2591a55d` |
-| `separate/judgments/supplements.parquet` | — | 9859 | 8 | S099 | `9a804408c98ef652778b8bababb874bd05965ea50a734f3f658d4f85b8ac526a` |
-| `separate/maritime/episode_links.parquet` | — | 24855 | 808 | S100 | `fa7302c4c8ff17024299174ebcbdc1e1a937a7df3dfbc672e0d6c16e07b92cca` |
-| `separate/maritime/episode_support.json` | — | 9215 | — | S101 | `9cb03c80b9ec3ae82fab1dc1405ce4831b2c715c05d2a9208d921e42a7ac9e08` |
-| `separate/maritime/losses.parquet` | — | 126553 | 6890 | S102 | `3cfb9a484b1433ac6af9e8348b4519a08052e1bea934e5a4f2d45e4d17ba07bd` |
-| `separate/maritime/matched_distances.parquet` | — | 9903 | 380 | S103 | `da79c7fdafd43e64e8250f14725a7beb7358fec9afd97c595afe3ff7b820dd30` |
-| `separate/maritime/optical_context.parquet` | — | 221227 | 16896 | S104 | `1dc3a05c84c9ea978e873111d47f6bf8e388d55837154ca7c9195f886c7c6ac2` |
-| `separate/maritime/report.json` | — | 2217 | — | S105 | `fd10dcdd0c985563785f5d3b67e157a71b90c23b9a5586814f8b70b10768cb96` |
-| `separate/maritime/shiplog_overlap.json` | — | 469 | — | S106 | `ea9597dccb9cd5c40ef89aa09411aa4d7d3275f4395af037f64c00e5162d90c6` |
-| `separate/maritime/station_losses.parquet` | — | 404526 | 39437 | S107 | `1eda389641da6ce6e1895533c9ec26bdf23828ebb991ce3b644284f9da1b1706` |
-| `separate/maritime/support_windows.parquet` | — | 27962 | 700 | S108 | `4d505e0cec6a8bbf1013d10f9071231e630b9b05d5eb582ea2d0c843a94bc54d` |
-| `separate/monthly_corpus/annual_checks.csv` | — | 14233 | — | S109 | `d57e0dfdacfac8dfb986464a32b6a286b51bde4380de073ee6404ed9134b42dd` |
-| `separate/monthly_corpus/cells.parquet` | — | 67001 | 6128 | S110 | `b5c1a3ed7713915c6dad9fb2db6ff5ed2c3098baee1e8aa5bb106f7d639f6166` |
-| `separate/monthly_corpus/checks.csv` | — | 66035 | — | S111 | `e0c4004cc9c3e5da30f9f8acdee1ce5eb073cf6fed7bb19b1ef0de558e11450f` |
-| `separate/monthly_corpus/coverage.csv` | — | 2337 | — | S112 | `d7b787c9ea6057528519a089242611716223f58b27c61a737cc816d2c0606d38` |
-| `separate/monthly_corpus/manifest.json` | — | 6675 | — | S113 | `924eacfdfe2ab87165317e89178c8933b41b5c5f2029631e9cc3c94956bf2745` |
-| `separate/monthly_corpus/metrics.json` | — | 13190 | — | S114 | `81cde927b01dc109c3856a2f7e435a86448b675d65bcf1f8876295076781b009` |
-| `separate/monthly_corpus/monthly.parquet` | — | 26185 | 652 | S115 | `5c6865ed0b28bed0c9774fb1019ccd6b8701b54261a32eb14f627c6b96bf1471` |
-| `separate/monthly_corpus/pages.csv` | — | 10724 | — | S116 | `ed653c861af6a51dfe22feecabe5951b1046fa32e7ff0a14a90748c5a1752550` |
-| `separate/monthly_review/checks.parquet` | — | 20578 | 5460 | S117 | `883b61ecfe1caa69317bc80465d302a1be71709910717f1552f0a33e6574e96e` |
-| `separate/monthly_review/independent.parquet` | — | 154800 | 6128 | S118 | `6a1040ebad7ada77231b29704c852e3c6d11119ff28b6dc03d01b0e3c81c323b` |
-| `separate/monthly_review/metrics.json` | — | 4924 | — | S119 | `7e825cc04d73c573ebfe688cf9f0c847009c4d110714d980a9489b33918f018e` |
-| `separate/monthly_review/predictions.parquet` | — | 112432 | 3528 | S120 | `65cfebeebce386f12ccfe310c8ec1de62772e419087fb2010edba775da3aa876` |
-| `separate/nearby/dated_claims.parquet` | — | 61208 | 747 | S121 | `ea8642a66981a84f171cebdf4a02a026c543e0b8000784ef075134b107be7bb4` |
-| `separate/nearby/modern_context.parquet` | — | 10310 | 98 | S122 | `9e53504b5d7dda178dfd356695339a8f398451c6bc3ffe7df8195033a5803014` |
-| `separate/nearby/nearby.parquet` | — | 17178 | 406 | S123 | `4ddcef449a0aa7ccad121a134c9a37787a4a0232fd7f1c4f0218783a2ac054fa` |
-| `separate/nearby/references.parquet` | — | 24780 | 104 | S124 | `1ee09ecd2da5794761aeac75977e16e9b85b221163091f52219d121d37bed8fe` |
-| `separate/nearby/report.json` | — | 829 | — | S125 | `7093aa93d889caa2ade8f5871cc56fb7b5391c6efa5c6e943ba0f5a23f76e27f` |
-| `separate/ocr/checks.csv` | — | 59684 | — | S126 | `358c325046b2caa040c207069a8278641490a31c680ba34404450a3144e04a97` |
-| `separate/ocr/metrics.json` | — | 5098 | — | S127 | `0dc335931e0f296bf9e8126dc3d558601faa5166fdb83706cc862af99c34d196` |
-| `separate/ocr/monthly.parquet` | — | 25350 | 260 | S128 | `b9e8056d78f60afd330f0d74e59f9647e21f938a29dd200cc7ffa723458887a3` |
-| `separate/ocr/report.json` | — | 3555 | — | S129 | `9bb08c56125a20403e6af11450a2a9b26cd0ef9bf63ba6845b6b8264af14bbc2` |
-| `separate/ocr/spanish_locator.parquet` | — | 23248 | 923 | S130 | `93a4360450efe376b23668f7f94df80054d6c59dbcc6cd51d3a7a5a0347342af` |
-| `separate/odbl/admission.json` | — | 1961 | — | S131 | `55a57ff931b67e0c646885707ba7acf3a1eee10b55ad590833f35735017bc8c7` |
-| `separate/odbl/coverage.json` | — | 300 | — | S132 | `ed67b3681cdecb39584702c81a785bbba50103e1572a1fd7d1287fd2c3e35ae4` |
-| `separate/odbl/license.json` | — | 169 | — | S133 | `01e6c6fd4366748db038e2ab4c579db724cd2e991e11360dcc5fadd79fd86f89` |
-| `separate/odbl/qid_links.parquet` | — | 113002 | 4013 | S134 | `b231fc2667c3a8372ced765d4dddcfd1e2aa23c97b5be223476c46f2d9b9ec9d` |
-| `separate/odbl/roles.json` | — | 4547 | — | S135 | `7640f9c27d2f8a8559d2f547517283ec1e0800cbe07be238892cf62d5c89f49f` |
-| `separate/odbl/seamarks.parquet` | — | 6935702 | 85881 | S136 | `a709feda42043c810dc7ee1f7098038765244fb5cb6956ffbf59468e47f0b61d` |
-| `separate/odbl/sector_agreement.json` | — | 949 | — | S137 | `d7d9fab0ac650713b661a606b8bc676219b56c5c1eb5e319485224154a4d423d` |
-| `separate/odbl/sector_agreement.parquet` | — | 53709 | 1496 | S138 | `d9c0452a31a9ecdc06e7d809bc4a70696957c8621dd41ffaf4cbd4c720f37345` |
-| `separate/odbl/tower_links.parquet` | — | 2253338 | 17091 | S139 | `6ab257dbbc987dedb0c6a57a7ec0b1f050a5466c1f3753749123d0c3ac4f39c9` |
-| `separate/odbl/transfer.json` | — | 17038 | — | S140 | `71058725909b1a1ef11880c127e7cde6b69bc4f3aa5b017f0341785c8099c0d9` |
+| `separate/coast/annual.parquet` | — | 2794793 | 165110 | S065 | `713bd6d26fe3c9c7cadafd943f7a94383daac3157c0b96ddeae4f757d7223fa5` |
+| `separate/coast/coast.parquet` | — | 2688950 | 15010 | S066 | `49ad342554021c8b9588dde8d7053bff853833b30670af0675a11acee6ffe5b6` |
+| `separate/coast/entity_links.parquet` | — | 356560 | 15010 | S067 | `144e2377348245703ed9d8b73e3dd47e8af3f8ef6a1dc52931c447f0f267a329` |
+| `separate/coast/metrics.json` | — | 4189 | — | S068 | `3beec9d7585d4b5016b801bc54ee2c722bfce7eb6353d6399d594679d4fe753e` |
+| `separate/coast/scenes.parquet` | — | 164275 | 2572 | S069 | `bd04a48a6c11343b9a9dd407f60bc7db6b9335ed74bd81284823a5fb7c0f9401` |
+| `separate/coast/station_map.parquet` | — | 452936 | 11088 | S070 | `032e47fa07c2f1889b495a549e10ea63505060f0417c80b8d92b7f60a23a3f28` |
+| `separate/dea/origins.parquet` | — | 11365 | 55 | S071 | `66873bcf3b4dce2fd47f4b725cc89161034c5e18f71bc34a6c4cc2838570b27f` |
+| `separate/dea/points.parquet` | — | 17989 | 241 | S072 | `98b417bac8829cb00645b05096cbbeb4ad54ce9cf28998a0391e71fb2cc8c5db` |
+| `separate/dea/report.json` | — | 138540 | — | S073 | `dfa186858bba4ed3791ec64b3a811ba2ffd1f4de8960a3ae61953267788629c4` |
+| `separate/dea/sites.parquet` | — | 27822 | 333 | S074 | `66ec843d6f012cb430cd112aef155026c764f9d9e16f11f76c0ba4f375ff1a87` |
+| `separate/england/breaks.parquet` | — | 21677 | 159 | S075 | `abdc5a0c491c4096a8fb7e23d75247977891dfddcbf760446b7a38356dace24d` |
+| `separate/england/report.json` | — | 5660 | — | S076 | `5e3c3a3ab9bcf11c34ff14b4ca71d143d8eed987128d795b7c7739a489fd7ce2` |
+| `separate/england/scenarios.parquet` | — | 11590 | 1908 | S077 | `bc8ad316f91e2ef82a822f3f9b4e0e096d5765c0289e9e50c0c1968675f546f5` |
+| `separate/estonia/report.json` | — | 8980 | — | S078 | `e39c02f956359b128b3e141f35559fbb4990c90ca958bf7e3505988045d7f497` |
+| `separate/experimental/detail_hypotheses.parquet` | — | 138032 | 2584 | S079 | `13760e77050a22c3203c81fa3fecd116e0c9d5fdce56626b5ffa4e82892a6746` |
+| `separate/history/census_crosswalk.parquet` | — | 121456 | 1742 | S080 | `ade985526562198e8ffb74055d7e2d99cc6b9972ac51bd5f26b4736ab25f93ee` |
+| `separate/history/censuses.parquet` | — | 72838 | 1742 | S081 | `19b6572b1f8f97bbe52bf27ad90e2fdf1c01841c7e23177638439876f1d9f9de` |
+| `separate/history/jcg.parquet` | — | 20782 | 50 | S082 | `6badd058709a5a0b975a374bff544941a34348923bb72b06019a6fc2d5b5d117` |
+| `separate/history/manufacturers.parquet` | — | 3163 | 96 | S083 | `b93f5380462df7e81258b4dbbdf2663c2728d2d886831806a7bc1a73b9fef92e` |
+| `separate/history/national_crosswalk.parquet` | — | 1920013 | 27524 | S084 | `dedbee8dce81903236d3a6e19f6c7dc07b4a165c679002bd11a5631129eb5b73` |
+| `separate/history/nps.json` | — | 1036 | — | S085 | `230b6f2de41e7cb143622073d9615eafe8ff0c8a7e5fecbeb805778d5cdcc3a2` |
+| `separate/history/nps_former.parquet` | — | 13831 | 192 | S086 | `ce162a8ff4262764163b5c10fc2f8f9f08168b55aea16c3045507d8c30d91173` |
+| `separate/history/nps_inventory.parquet` | — | 34051 | 624 | S087 | `269eac05b847a5a8abdb212597cc2877a2fc0252cb68df3170d133d89cc73733` |
+| `separate/history/nps_links.parquet` | — | 39214 | 244 | S088 | `9048aacaf4a161d97d82b4d1e7db078f2d3ce7aeeb5c7ef46892f8a9ea059ddc` |
+| `separate/history/optic_intervals.parquet` | — | 2672 | 46 | S089 | `ce6daeb7bd1a6eb9519ea950a0c135b70ce22386e37221cbc77f46a34f018e8f` |
+| `separate/irish/proximity.parquet` | — | 230479 | 28654 | S090 | `e90cbfee091c6f4bfda2c6d7dbf681992fe9428ea6f8c8ad82c5a7fc6d871bc2` |
+| `separate/irish/references.parquet` | — | 40879 | 4733 | S091 | `37499e5cef55b61ffb49d8097409949473b278405e7ce67c783a02ff7f43f89c` |
+| `separate/irish/report.json` | — | 1266 | — | S092 | `2ef0a7bd9822142fca2037aca95231841fd1a8903598c9aba58d65b21e29eda2` |
+| `separate/irish/sensitivity.parquet` | — | 199282 | 16396 | S093 | `1ac559a2ce8c0015cde4e87ed5c2fdc0a764d7ba9481469080c2c69950ba2f6f` |
+| `separate/judgments/anchors.parquet` | — | 22651 | 89 | S094 | `371ba989edc77f66c2c5fd7ab89c9aec8fcf8255f6389e582e074dd7b965b885` |
+| `separate/judgments/coincidences.parquet` | — | 5002 | 14 | S095 | `aaee2a251cd78b84d73cc6615764a6d039e072f4fa74c625c3bb3fd9b10ac420` |
+| `separate/judgments/readings.parquet` | — | 23804 | 188 | S096 | `a8a47b0f1a8647037b456f72b635d8f9612dbd05f7d83f9693762f1abaf0bed3` |
+| `separate/judgments/report.json` | — | 10494 | — | S097 | `e4b8498fbc4697111d1adcce413460946c63ebf641da112219fea219eb1be6cc` |
+| `separate/judgments/reports.parquet` | — | 134390 | 1996 | S098 | `ae75994ecac5542967676331b24b0a988735bd48f8736d6168f8c28646180583` |
+| `separate/judgments/spans.parquet` | — | 29515 | 940 | S099 | `67761da284fabef215a2447240df9d5c1f958e95dc12795710d3398f2591a55d` |
+| `separate/judgments/supplements.parquet` | — | 9859 | 8 | S100 | `9a804408c98ef652778b8bababb874bd05965ea50a734f3f658d4f85b8ac526a` |
+| `separate/maritime/episode_links.parquet` | — | 24855 | 808 | S101 | `fa7302c4c8ff17024299174ebcbdc1e1a937a7df3dfbc672e0d6c16e07b92cca` |
+| `separate/maritime/episode_support.json` | — | 9215 | — | S102 | `9cb03c80b9ec3ae82fab1dc1405ce4831b2c715c05d2a9208d921e42a7ac9e08` |
+| `separate/maritime/losses.parquet` | — | 126553 | 6890 | S103 | `3cfb9a484b1433ac6af9e8348b4519a08052e1bea934e5a4f2d45e4d17ba07bd` |
+| `separate/maritime/matched_distances.parquet` | — | 9903 | 380 | S104 | `da79c7fdafd43e64e8250f14725a7beb7358fec9afd97c595afe3ff7b820dd30` |
+| `separate/maritime/optical_context.parquet` | — | 221227 | 16896 | S105 | `1dc3a05c84c9ea978e873111d47f6bf8e388d55837154ca7c9195f886c7c6ac2` |
+| `separate/maritime/report.json` | — | 2217 | — | S106 | `fd10dcdd0c985563785f5d3b67e157a71b90c23b9a5586814f8b70b10768cb96` |
+| `separate/maritime/shiplog_overlap.json` | — | 469 | — | S107 | `ea9597dccb9cd5c40ef89aa09411aa4d7d3275f4395af037f64c00e5162d90c6` |
+| `separate/maritime/station_losses.parquet` | — | 404526 | 39437 | S108 | `1eda389641da6ce6e1895533c9ec26bdf23828ebb991ce3b644284f9da1b1706` |
+| `separate/maritime/support_windows.parquet` | — | 27962 | 700 | S109 | `4d505e0cec6a8bbf1013d10f9071231e630b9b05d5eb582ea2d0c843a94bc54d` |
+| `separate/monthly_corpus/annual_checks.csv` | — | 14233 | — | S110 | `d57e0dfdacfac8dfb986464a32b6a286b51bde4380de073ee6404ed9134b42dd` |
+| `separate/monthly_corpus/cells.parquet` | — | 67001 | 6128 | S111 | `b5c1a3ed7713915c6dad9fb2db6ff5ed2c3098baee1e8aa5bb106f7d639f6166` |
+| `separate/monthly_corpus/checks.csv` | — | 66035 | — | S112 | `e0c4004cc9c3e5da30f9f8acdee1ce5eb073cf6fed7bb19b1ef0de558e11450f` |
+| `separate/monthly_corpus/coverage.csv` | — | 2337 | — | S113 | `d7b787c9ea6057528519a089242611716223f58b27c61a737cc816d2c0606d38` |
+| `separate/monthly_corpus/manifest.json` | — | 6675 | — | S114 | `924eacfdfe2ab87165317e89178c8933b41b5c5f2029631e9cc3c94956bf2745` |
+| `separate/monthly_corpus/metrics.json` | — | 13190 | — | S115 | `81cde927b01dc109c3856a2f7e435a86448b675d65bcf1f8876295076781b009` |
+| `separate/monthly_corpus/monthly.parquet` | — | 26185 | 652 | S116 | `5c6865ed0b28bed0c9774fb1019ccd6b8701b54261a32eb14f627c6b96bf1471` |
+| `separate/monthly_corpus/pages.csv` | — | 10724 | — | S117 | `ed653c861af6a51dfe22feecabe5951b1046fa32e7ff0a14a90748c5a1752550` |
+| `separate/monthly_review/checks.parquet` | — | 20578 | 5460 | S118 | `883b61ecfe1caa69317bc80465d302a1be71709910717f1552f0a33e6574e96e` |
+| `separate/monthly_review/independent.parquet` | — | 154800 | 6128 | S119 | `6a1040ebad7ada77231b29704c852e3c6d11119ff28b6dc03d01b0e3c81c323b` |
+| `separate/monthly_review/metrics.json` | — | 4924 | — | S120 | `7e825cc04d73c573ebfe688cf9f0c847009c4d110714d980a9489b33918f018e` |
+| `separate/monthly_review/predictions.parquet` | — | 112432 | 3528 | S121 | `65cfebeebce386f12ccfe310c8ec1de62772e419087fb2010edba775da3aa876` |
+| `separate/nearby/dated_claims.parquet` | — | 61208 | 747 | S122 | `ea8642a66981a84f171cebdf4a02a026c543e0b8000784ef075134b107be7bb4` |
+| `separate/nearby/modern_context.parquet` | — | 10310 | 98 | S123 | `9e53504b5d7dda178dfd356695339a8f398451c6bc3ffe7df8195033a5803014` |
+| `separate/nearby/nearby.parquet` | — | 17178 | 406 | S124 | `4ddcef449a0aa7ccad121a134c9a37787a4a0232fd7f1c4f0218783a2ac054fa` |
+| `separate/nearby/references.parquet` | — | 24780 | 104 | S125 | `1ee09ecd2da5794761aeac75977e16e9b85b221163091f52219d121d37bed8fe` |
+| `separate/nearby/report.json` | — | 829 | — | S126 | `7093aa93d889caa2ade8f5871cc56fb7b5391c6efa5c6e943ba0f5a23f76e27f` |
+| `separate/ocr/checks.csv` | — | 59684 | — | S127 | `358c325046b2caa040c207069a8278641490a31c680ba34404450a3144e04a97` |
+| `separate/ocr/metrics.json` | — | 5098 | — | S128 | `0dc335931e0f296bf9e8126dc3d558601faa5166fdb83706cc862af99c34d196` |
+| `separate/ocr/monthly.parquet` | — | 25350 | 260 | S129 | `b9e8056d78f60afd330f0d74e59f9647e21f938a29dd200cc7ffa723458887a3` |
+| `separate/ocr/report.json` | — | 3555 | — | S130 | `9bb08c56125a20403e6af11450a2a9b26cd0ef9bf63ba6845b6b8264af14bbc2` |
+| `separate/ocr/spanish_locator.parquet` | — | 23248 | 923 | S131 | `93a4360450efe376b23668f7f94df80054d6c59dbcc6cd51d3a7a5a0347342af` |
+| `separate/odbl/admission.json` | — | 1961 | — | S132 | `55a57ff931b67e0c646885707ba7acf3a1eee10b55ad590833f35735017bc8c7` |
+| `separate/odbl/coverage.json` | — | 300 | — | S133 | `ed67b3681cdecb39584702c81a785bbba50103e1572a1fd7d1287fd2c3e35ae4` |
+| `separate/odbl/license.json` | — | 169 | — | S134 | `01e6c6fd4366748db038e2ab4c579db724cd2e991e11360dcc5fadd79fd86f89` |
+| `separate/odbl/qid_links.parquet` | — | 113002 | 4013 | S135 | `b231fc2667c3a8372ced765d4dddcfd1e2aa23c97b5be223476c46f2d9b9ec9d` |
+| `separate/odbl/roles.json` | — | 4547 | — | S136 | `7640f9c27d2f8a8559d2f547517283ec1e0800cbe07be238892cf62d5c89f49f` |
+| `separate/odbl/seamarks.parquet` | — | 6935702 | 85881 | S137 | `a709feda42043c810dc7ee1f7098038765244fb5cb6956ffbf59468e47f0b61d` |
+| `separate/odbl/sector_agreement.json` | — | 949 | — | S138 | `d7d9fab0ac650713b661a606b8bc676219b56c5c1eb5e319485224154a4d423d` |
+| `separate/odbl/sector_agreement.parquet` | — | 53709 | 1496 | S139 | `d9c0452a31a9ecdc06e7d809bc4a70696957c8621dd41ffaf4cbd4c720f37345` |
+| `separate/odbl/tower_links.parquet` | — | 2253338 | 17091 | S140 | `6ab257dbbc987dedb0c6a57a7ec0b1f050a5466c1f3753749123d0c3ac4f39c9` |
+| `separate/odbl/transfer.json` | — | 17038 | — | S141 | `71058725909b1a1ef11880c127e7cde6b69bc4f3aa5b017f0341785c8099c0d9` |
 | `separate/odbl/views/dem_manifest.json` | — | 209861 | — | S001 | `716db9bacea1118b76846bca157946e0e54b93dfa4db5d51beaf816439bc0051` |
 | `separate/odbl/views/footprints.parquet` | — | 50509 | 1771 | S002 | `78c84e7a918592d4547e46dd213da97089e708cd5321cb9ec3648c5761b19352` |
-| `separate/odbl/views/optics.parquet` | — | 468311 | 9094 | S141 | `ec7c7e13ca2d053b8ae02f9df19391ef72ea4f22d6ecd59d41e8d43c59e48d19` |
+| `separate/odbl/views/optics.parquet` | — | 468311 | 9094 | S142 | `ec7c7e13ca2d053b8ae02f9df19391ef72ea4f22d6ecd59d41e8d43c59e48d19` |
 | `separate/odbl/views/photometry.parquet` | — | 11541 | 476 | S004 | `fe2d798f240df9cba502d2d618da8eed01075526635cafde444a2a3901fb0f77` |
 | `separate/odbl/views/report.json` | — | 1356 | — | S005 | `18d32dc2c3b0205700c56113a92f6693bbffee1300b8552396730ad8215b5e12` |
 | `separate/odbl/views/sectors.parquet` | — | 13648 | 449 | S006 | `b0bb4c144f7083b5fe82f3159fca696047377068a098e2878acd156383c7590e` |
-| `separate/odbl/views/source.json` | — | 761 | — | S142 | `819b35698c2446b64c3165fcaf524daeb1ac919aa0579fc0dc191784064445b2` |
+| `separate/odbl/views/source.json` | — | 761 | — | S143 | `819b35698c2446b64c3165fcaf524daeb1ac919aa0579fc0dc191784064445b2` |
 | `separate/odbl/views/tiles/manifest.json` | — | 3081 | — | S008 | `f098db4da559f90062a1f3ca6efb3cdadcc0c8c9a60a958c5c306fb02d48ea3c` |
 | `separate/odbl/views/tiles/shadow-0.pmtiles` | — | 7794920 | — | — | `6d1188a0cfa9955c6cb5423b2f215c256931b902313711b444bde1b05fdbdbcd` |
 | `separate/odbl/views/tiles/visible-1.pmtiles` | — | 1359198 | — | — | `44f0df602b653876eccc7cdb2e0a9337e9490cebf81d1ddf627b7605b04619db` |
 | `separate/odbl/views/tiles/visible-20.pmtiles` | — | 3363530 | — | — | `66c7ea89c812927054bd76c0f6dee3975776954b6b6b0caf0b549b96cb106383` |
 | `separate/odbl/views/tiles/visible-5.pmtiles` | — | 2485074 | — | — | `e4ef43cd8f8aad0432bec3b6224aacbd93a9e33d2af60f4605e7ef54721d3e33` |
-| `separate/passages/anchors.json` | — | 1924 | — | S143 | `5c6283526acc5cb54d1a971937dd04ea184420629f69d01959edbddb2fbc2c28` |
-| `separate/passages/anchors.parquet` | — | 28225 | 26 | S144 | `da785e48e83cde80c90c7aafa8b03be1cd1db87775c38a9ea01271d238ce19ad` |
-| `separate/passages/passages.parquet` | — | 111439 | 762 | S145 | `81554644d79d3771e7a17626dc51558457a20cd50aa381308465ac30a9da67f9` |
-| `separate/passages/report.json` | — | 849 | — | S146 | `4730d07253c3027bb0c7fbb54e94dfb59a3017c2392c1918a6ba3623e4172665` |
-| `separate/passages/review.parquet` | — | 13322 | 38 | S147 | `ecaa59fb79fa65af426afc677469fc0f515a12f0521d14ae3d9600cb1c206e65` |
-| `separate/profiles/outlines.parquet` | — | 681731 | 507 | S148 | `9a62fc276e68769d383e0f712ed9f35c2114a3bc8b371c57de2317489819edd6` |
-| `separate/profiles/report.json` | — | 3861 | — | S149 | `4ed1f27c6dcc01eda5da5c423bd1c81b06f471c73fe255cb13c5530dd3430926` |
-| `separate/research/admission.json` | — | 1844 | — | S131 | `e375994d428959df6c7eab9465501454d91a926b11a77ac2214ecd03ef80455f` |
-| `separate/research/diagnostics.json` | — | 12830 | — | S150 | `d4f87439be44cfbdc786160681bf5ba36e54666c624b1a9dbd038657072adee1` |
-| `separate/research/eligibility.json` | — | 24800 | — | S151 | `64ebc7c197829ed2669f4d5e5696dd32fb5a1fd82b8dd1a4dfe920f421f0e6fd` |
-| `separate/shiplogs/decks.parquet` | — | 6200 | 27 | S152 | `dd21d7fd91990d3a40997afb3381c84b0ebd20bd8778954fcdd9d75f6ff64687` |
-| `separate/shiplogs/series.parquet` | — | 990065 | 161886 | S153 | `d2c9b52d039a640cd4375d9751f87a262b5103dab7e156e11dfaaa287613d0f7` |
-| `separate/shiplogs/summary.json` | — | 4391 | — | S154 | `25932bf45c29370661ac4844ce066253186106554f28c5daa16ecfdcf476ec27` |
-| `separate/shom/episode_links.parquet` | — | 16079 | 125 | S100 | `8d5f1fafdbe0fde3679ba7e67d3e0cc5260146250eb58d8aff720391faec26f7` |
-| `separate/shom/episode_support.json` | — | 9299 | — | S155 | `0f219a3df2368156918fd71322b0fe715e53295c88aa7bb70a5e14d93451a66f` |
-| `separate/shom/losses.parquet` | — | 13851 | 77 | S156 | `94dfb1c9d28b98c8d0b89d9481f8f41c851cce41797653b77c4cba60853317b9` |
-| `separate/shom/optical_context.parquet` | — | 17141 | 392 | S104 | `3cdcc5a853819d2dd8986d024ef40df52f898aaa080c8713ed09ec11a1384c01` |
-| `separate/shom/shiplog_overlap.json` | — | 464 | — | S106 | `73e968cd23a21e9e30f6c8c254cfea35e88ae5c121350137ac6c5ea47d4abecc` |
-| `separate/shom/station_losses.parquet` | — | 11524 | 661 | S157 | `1cf58cdeb0971d21dc173c770464dd624ea7fb73a0e57bf3a6207fea1bfc3937` |
-| `separate/shom/support_windows.parquet` | — | 27755 | 700 | S108 | `02fa5d990e2ce6e146e795b3cc1212ec8323dc132da3ce93c02d951a055170c1` |
-| `separate/spreads/lines.parquet` | — | 116195 | 3571 | S158 | `3abb21088a01d632b4336064f4a424856cd33ebb53c4b2557b39996bf6bc7e80` |
-| `separate/spreads/pairs.parquet` | — | 58841 | 894 | S159 | `146dcfa5371b9f67fee40936b047ad4536de1030476c95c30598386109f4ebf7` |
-| `separate/spreads/report.json` | — | 1563 | — | S160 | `4a0966b8e7b798466c421ed785dd6f5c6eededaae788f0b81f1601baef7558a7` |
-| `separate/spreads/validation.parquet` | — | 29799 | 148 | S161 | `8f6347eb7884bc0bfe92e6c11364a57d928dbaa7cbd9bfcf367b2ebbcca9f9dc` |
-| `separate/transfer/contextual.json` | — | 32176 | — | S162 | `4d01a1ec55df6a10360cdb20a6a080dabcd14ccf62e28933b19c399a191f4d44` |
-| `separate/transfer/contextual.parquet` | — | 2137979 | 98259 | S163 | `30f59c37d74770acc6160f29664549ddd442a7566c587f3b4c07b281dd35e963` |
-| `separate/transfer/holdout.json` | — | 9381 | — | S164 | `00de076c59d3abd6b68a75d4dce281a91374329483cc63062192633fafbb8634` |
-| `separate/transfer/pairs.parquet` | — | 55540 | 1478 | S165 | `17c224a81bd280fc711b50a033debfded3f11a5beea2963aa4b5d45991fd4b9a` |
-| `separate/transfer/report.json` | — | 62283 | — | S166 | `309e8e8986e069cb3a5ac088c63e8660dff74828d5a6d9e9a50d91f85bd58316` |
-| `separate/transfer/roles.json` | — | 110628 | — | S167 | `fe10cf5538141e3351650e008bb21f62343fc7b11121462db2828244019b60b8` |
-| `separate/transfer/roles.parquet` | — | 3297423 | 98259 | S168 | `8926e5ee2eb714b9682f3e7daa20cdac2db60d1e9cbb5e87c5ec063a15f48931` |
-| `separate/transfer/support.json` | — | 17382 | — | S169 | `e884834536d66cccdcab034fa33d986f1ebc222dfac61a26656c1c559e524984` |
-| `separate/transfer/support.parquet` | — | 1237616 | 98259 | S170 | `690b0d10cb7bf2a70279a16cbe87c6c6e56dee2d082286dc0b1845cd0e9112ac` |
-| `separate/usgs/pairs.parquet` | — | 47591 | 1752 | S171 | `a0a21398d72b50b292f534a07f6c76f92c971eb7bc7ec146bd95e637ffb84aa2` |
-| `separate/usgs/report.json` | — | 4968 | — | S172 | `8addf7869387d5ad92fa90b683d1e1a2d7e93e9b38cbeadcfa1e5c60f81725d6` |
-| `separate/usgs/sites.parquet` | — | 19033 | 206 | S173 | `8fa4e1676d26dc987b3e3b874d386764b73c2b09e6c623293af9dc76587e4260` |
-| `separate/vintages/fi_lamps.parquet` | — | 92337 | 4892 | S174 | `684a90ffc6ba26d861bc61406c5329df33a1778f273014c0f8703a15af16f974` |
-| `separate/vintages/fi_photometry.json` | — | 3531 | — | S175 | `359ccc765c362e054f4c067f211a76a658ce25ad416fd233394f73759392ba73` |
-| `separate/vintages/new_catalogs.parquet` | — | 605893 | 12197 | S176 | `cd45f052bc7f7cccce62f4462d167dd812d0b2601a40d72f47137d61c0f99b59` |
-| `separate/vintages/new_catalogs_summary.json` | — | 2864 | — | S177 | `457b446b48210e9ad89fcf36126fc9d57477fc7db4171d15e1e09e407d6fad17` |
-| `separate/vintages/new_sectors.parquet` | — | 72304 | 8248 | S178 | `57cc02121faa4c73cd4ff3e62c4f3d2006462ac0f34e616f2c573d33af19ed18` |
-| `separate/weather/report.json` | — | 1149 | — | S179 | `01637184a68f4a767d511c74cea63362380d1616ca888f65f9bfc90006904660` |
-| `separate/weather/weather_links.parquet` | — | 218414 | 10640 | S180 | `f41ade858e21e50ee0630d31865c98de35e76728f3749d5fdea2441569bb3bf5` |
-| `separate/weather/weather_stations.parquet` | — | 378934 | 4349 | S181 | `fa15a3b220b9b1e072617a3c4b2b97a7337b6024d696d001f4c12247b065b3ea` |
-| `signals.parquet` | signal_programs | 589575 | 70021 | S182 | `8e1a5c2dabcd7a8a3278c34a6358356ca88393e5e12f73036ede33a59b656d25` |
+| `separate/passages/anchors.json` | — | 1924 | — | S144 | `5c6283526acc5cb54d1a971937dd04ea184420629f69d01959edbddb2fbc2c28` |
+| `separate/passages/anchors.parquet` | — | 28225 | 26 | S145 | `da785e48e83cde80c90c7aafa8b03be1cd1db87775c38a9ea01271d238ce19ad` |
+| `separate/passages/passages.parquet` | — | 111439 | 762 | S146 | `81554644d79d3771e7a17626dc51558457a20cd50aa381308465ac30a9da67f9` |
+| `separate/passages/report.json` | — | 849 | — | S147 | `4730d07253c3027bb0c7fbb54e94dfb59a3017c2392c1918a6ba3623e4172665` |
+| `separate/passages/review.parquet` | — | 13322 | 38 | S148 | `ecaa59fb79fa65af426afc677469fc0f515a12f0521d14ae3d9600cb1c206e65` |
+| `separate/profiles/outlines.parquet` | — | 681731 | 507 | S149 | `9a62fc276e68769d383e0f712ed9f35c2114a3bc8b371c57de2317489819edd6` |
+| `separate/profiles/report.json` | — | 3861 | — | S150 | `4ed1f27c6dcc01eda5da5c423bd1c81b06f471c73fe255cb13c5530dd3430926` |
+| `separate/research/admission.json` | — | 1844 | — | S132 | `e375994d428959df6c7eab9465501454d91a926b11a77ac2214ecd03ef80455f` |
+| `separate/research/diagnostics.json` | — | 12830 | — | S151 | `d4f87439be44cfbdc786160681bf5ba36e54666c624b1a9dbd038657072adee1` |
+| `separate/research/eligibility.json` | — | 24800 | — | S152 | `64ebc7c197829ed2669f4d5e5696dd32fb5a1fd82b8dd1a4dfe920f421f0e6fd` |
+| `separate/shiplogs/decks.parquet` | — | 6200 | 27 | S153 | `dd21d7fd91990d3a40997afb3381c84b0ebd20bd8778954fcdd9d75f6ff64687` |
+| `separate/shiplogs/series.parquet` | — | 990065 | 161886 | S154 | `d2c9b52d039a640cd4375d9751f87a262b5103dab7e156e11dfaaa287613d0f7` |
+| `separate/shiplogs/summary.json` | — | 4391 | — | S155 | `25932bf45c29370661ac4844ce066253186106554f28c5daa16ecfdcf476ec27` |
+| `separate/shom/episode_links.parquet` | — | 16079 | 125 | S101 | `8d5f1fafdbe0fde3679ba7e67d3e0cc5260146250eb58d8aff720391faec26f7` |
+| `separate/shom/episode_support.json` | — | 9299 | — | S156 | `0f219a3df2368156918fd71322b0fe715e53295c88aa7bb70a5e14d93451a66f` |
+| `separate/shom/losses.parquet` | — | 13851 | 77 | S157 | `94dfb1c9d28b98c8d0b89d9481f8f41c851cce41797653b77c4cba60853317b9` |
+| `separate/shom/optical_context.parquet` | — | 17141 | 392 | S105 | `3cdcc5a853819d2dd8986d024ef40df52f898aaa080c8713ed09ec11a1384c01` |
+| `separate/shom/shiplog_overlap.json` | — | 464 | — | S107 | `73e968cd23a21e9e30f6c8c254cfea35e88ae5c121350137ac6c5ea47d4abecc` |
+| `separate/shom/station_losses.parquet` | — | 11524 | 661 | S158 | `1cf58cdeb0971d21dc173c770464dd624ea7fb73a0e57bf3a6207fea1bfc3937` |
+| `separate/shom/support_windows.parquet` | — | 27755 | 700 | S109 | `02fa5d990e2ce6e146e795b3cc1212ec8323dc132da3ce93c02d951a055170c1` |
+| `separate/spreads/lines.parquet` | — | 116195 | 3571 | S159 | `3abb21088a01d632b4336064f4a424856cd33ebb53c4b2557b39996bf6bc7e80` |
+| `separate/spreads/pairs.parquet` | — | 58841 | 894 | S160 | `146dcfa5371b9f67fee40936b047ad4536de1030476c95c30598386109f4ebf7` |
+| `separate/spreads/report.json` | — | 1563 | — | S161 | `4a0966b8e7b798466c421ed785dd6f5c6eededaae788f0b81f1601baef7558a7` |
+| `separate/spreads/validation.parquet` | — | 29799 | 148 | S162 | `8f6347eb7884bc0bfe92e6c11364a57d928dbaa7cbd9bfcf367b2ebbcca9f9dc` |
+| `separate/transfer/contextual.json` | — | 32176 | — | S163 | `4d01a1ec55df6a10360cdb20a6a080dabcd14ccf62e28933b19c399a191f4d44` |
+| `separate/transfer/contextual.parquet` | — | 2137979 | 98259 | S164 | `30f59c37d74770acc6160f29664549ddd442a7566c587f3b4c07b281dd35e963` |
+| `separate/transfer/holdout.json` | — | 9381 | — | S165 | `00de076c59d3abd6b68a75d4dce281a91374329483cc63062192633fafbb8634` |
+| `separate/transfer/pairs.parquet` | — | 55540 | 1478 | S166 | `17c224a81bd280fc711b50a033debfded3f11a5beea2963aa4b5d45991fd4b9a` |
+| `separate/transfer/report.json` | — | 62283 | — | S167 | `309e8e8986e069cb3a5ac088c63e8660dff74828d5a6d9e9a50d91f85bd58316` |
+| `separate/transfer/roles.json` | — | 110628 | — | S168 | `fe10cf5538141e3351650e008bb21f62343fc7b11121462db2828244019b60b8` |
+| `separate/transfer/roles.parquet` | — | 3297423 | 98259 | S169 | `8926e5ee2eb714b9682f3e7daa20cdac2db60d1e9cbb5e87c5ec063a15f48931` |
+| `separate/transfer/support.json` | — | 17382 | — | S170 | `e884834536d66cccdcab034fa33d986f1ebc222dfac61a26656c1c559e524984` |
+| `separate/transfer/support.parquet` | — | 1237616 | 98259 | S171 | `690b0d10cb7bf2a70279a16cbe87c6c6e56dee2d082286dc0b1845cd0e9112ac` |
+| `separate/usgs/pairs.parquet` | — | 47591 | 1752 | S172 | `a0a21398d72b50b292f534a07f6c76f92c971eb7bc7ec146bd95e637ffb84aa2` |
+| `separate/usgs/report.json` | — | 4968 | — | S173 | `8addf7869387d5ad92fa90b683d1e1a2d7e93e9b38cbeadcfa1e5c60f81725d6` |
+| `separate/usgs/sites.parquet` | — | 19033 | 206 | S174 | `8fa4e1676d26dc987b3e3b874d386764b73c2b09e6c623293af9dc76587e4260` |
+| `separate/vintages/fi_lamps.parquet` | — | 92337 | 4892 | S175 | `684a90ffc6ba26d861bc61406c5329df33a1778f273014c0f8703a15af16f974` |
+| `separate/vintages/fi_photometry.json` | — | 3531 | — | S176 | `359ccc765c362e054f4c067f211a76a658ce25ad416fd233394f73759392ba73` |
+| `separate/vintages/new_catalogs.parquet` | — | 605893 | 12197 | S177 | `cd45f052bc7f7cccce62f4462d167dd812d0b2601a40d72f47137d61c0f99b59` |
+| `separate/vintages/new_catalogs_summary.json` | — | 2864 | — | S178 | `457b446b48210e9ad89fcf36126fc9d57477fc7db4171d15e1e09e407d6fad17` |
+| `separate/vintages/new_sectors.parquet` | — | 72304 | 8248 | S179 | `57cc02121faa4c73cd4ff3e62c4f3d2006462ac0f34e616f2c573d33af19ed18` |
+| `separate/weather/report.json` | — | 1149 | — | S180 | `01637184a68f4a767d511c74cea63362380d1616ca888f65f9bfc90006904660` |
+| `separate/weather/weather_links.parquet` | — | 218414 | 10640 | S181 | `f41ade858e21e50ee0630d31865c98de35e76728f3749d5fdea2441569bb3bf5` |
+| `separate/weather/weather_stations.parquet` | — | 378934 | 4349 | S182 | `fa15a3b220b9b1e072617a3c4b2b97a7337b6024d696d001f4c12247b065b3ea` |
+| `signals.parquet` | signal_programs | 589575 | 70021 | S183 | `8e1a5c2dabcd7a8a3278c34a6358356ca88393e5e12f73036ede33a59b656d25` |
 | `stations.fgb` | — | 2743328 | — | — | `849f4695839cbbf7c4c0982b04e7cba30de5f7c0399568d022027fa5a1e50880` |
 | `stations.pmtiles` | — | 4072467 | — | — | `c2c64a073f6b65212a111fc53f22699c7b0ea775daff08f81f2636af1dd95173` |
-| `transcripts/es1847.parquet` | spanish_1847 | 13516 | 20 | S183 | `7d3dbcda81bd6e25a28e920cfc31804976c346349ad31989fb6f5e3b2a6a1c76` |
-| `transcripts/iberia_sources.json` | — | 769 | — | S184 | `8d11bcb3e95a9e6b1ddfbd395fa67da3381b7cf4666a37cfe5d2cfafc8cd9dda` |
-| `transcripts/towers1847.parquet` | historic_towers | 19732 | 5 | S185 | `1ace887c01eabda1607a5c9a41ca4ab12ab8d0d9d61cf4cbad6a32a667653253` |
+| `transcripts/es1847.parquet` | spanish_1847 | 13516 | 20 | S184 | `7d3dbcda81bd6e25a28e920cfc31804976c346349ad31989fb6f5e3b2a6a1c76` |
+| `transcripts/iberia_sources.json` | — | 769 | — | S185 | `8d11bcb3e95a9e6b1ddfbd395fa67da3381b7cf4666a37cfe5d2cfafc8cd9dda` |
+| `transcripts/towers1847.parquet` | historic_towers | 19732 | 5 | S186 | `1ace887c01eabda1607a5c9a41ca4ab12ab8d0d9d61cf4cbad6a32a667653253` |
 | `world/dem_manifest.json` | — | 1212693 | — | S001 | `d5bf64fbed9d56492e6c4403c7190c9059d62c675833361bff77a614c03cc063` |
 | `world/footprints.parquet` | footprints | 1036069 | 41396 | S002 | `a35c2c6464b941014bc9d2141c80729b68ed1618377a83a784e84ba74a89933c` |
-| `world/optics.parquet` | optics | 745950 | 11088 | S186 | `eb717b62914de191c4376528468e21373d6bd5a30d77a3504437e5df59f3cd13` |
+| `world/optics.parquet` | optics | 745950 | 11088 | S187 | `eb717b62914de191c4376528468e21373d6bd5a30d77a3504437e5df59f3cd13` |
 | `world/photometry.parquet` | photometry | 99474 | 11035 | S004 | `1b11df2d1808db8262c43ebbf37d0cd3a00ac5b6b02fa4b55d5c37c5d004669e` |
 | `world/report.json` | — | 1467 | — | S005 | `50677887741c2646885ac8b755205d746400795455f5c2cc18d8b9254f7476af` |
 | `world/sectors.parquet` | sectors | 151513 | 11306 | S006 | `ecdd82a039163454a00691e55a03900f2f81a8aa484637264f6cee0b52dabe86` |
@@ -584,29 +592,29 @@ Los tamaños son bytes exactos en disco. El inventario también está en `manife
 | Patrón | Archivos | Bytes totales | Filas | Esquema |
 |---|---:|---:|---:|---|
 | `additional/vectors/{job}/{batch}/NOTICE.txt` | 29 | 7395 | — | — |
-| `additional/vectors/{job}/{batch}/manifest.json` | 29 | 171822 | — | S187 |
+| `additional/vectors/{job}/{batch}/manifest.json` | 29 | 171822 | — | S188 |
 | `additional/vectors/{job}/{batch}/views.fgb` | 29 | 128443496 | — | — |
-| `additional/vectors/{job}/{batch}/views.parquet` | 29 | 82892155 | 3821 | S188 |
+| `additional/vectors/{job}/{batch}/views.parquet` | 29 | 82892155 | 3821 | S189 |
 | `additional/vectors/{job}/{batch}/views.pmtiles` | 29 | 28788105 | — | — |
 | `hydro/vectors/{job}/{batch}/NOTICE.txt` | 6 | 2052 | — | — |
-| `hydro/vectors/{job}/{batch}/manifest.json` | 6 | 34415 | — | S189 |
+| `hydro/vectors/{job}/{batch}/manifest.json` | 6 | 34415 | — | S190 |
 | `hydro/vectors/{job}/{batch}/views.fgb` | 6 | 27675928 | — | — |
-| `hydro/vectors/{job}/{batch}/views.parquet` | 6 | 16059230 | 871 | S188 |
+| `hydro/vectors/{job}/{batch}/views.parquet` | 6 | 16059230 | 871 | S189 |
 | `hydro/vectors/{job}/{batch}/views.pmtiles` | 6 | 6772210 | — | — |
 | `potential/vectors/{job}/{batch}/NOTICE.txt` | 118 | 30090 | — | — |
-| `potential/vectors/{job}/{batch}/manifest.json` | 118 | 575776 | — | S189 |
+| `potential/vectors/{job}/{batch}/manifest.json` | 118 | 575776 | — | S190 |
 | `potential/vectors/{job}/{batch}/views.fgb` | 110 | 675998984 | — | — |
-| `potential/vectors/{job}/{batch}/views.parquet` | 110 | 394902672 | 12513 | S188 |
+| `potential/vectors/{job}/{batch}/views.parquet` | 110 | 394902672 | 12513 | S189 |
 | `potential/vectors/{job}/{batch}/views.pmtiles` | 110 | 148692053 | — | — |
 | `separate/odbl/views/vectors/{job}/{batch}/NOTICE.txt` | 16 | 5376 | — | — |
-| `separate/odbl/views/vectors/{job}/{batch}/manifest.json` | 16 | 74590 | — | S189 |
+| `separate/odbl/views/vectors/{job}/{batch}/manifest.json` | 16 | 74590 | — | S190 |
 | `separate/odbl/views/vectors/{job}/{batch}/views.fgb` | 16 | 54920824 | — | — |
-| `separate/odbl/views/vectors/{job}/{batch}/views.parquet` | 16 | 33685057 | 1771 | S188 |
+| `separate/odbl/views/vectors/{job}/{batch}/views.parquet` | 16 | 33685057 | 1771 | S189 |
 | `separate/odbl/views/vectors/{job}/{batch}/views.pmtiles` | 16 | 12128236 | — | — |
 | `world/vectors/{job}/{batch}/NOTICE.txt` | 282 | 71910 | — | — |
-| `world/vectors/{job}/{batch}/manifest.json` | 282 | 1582236 | — | S187, S189 |
+| `world/vectors/{job}/{batch}/manifest.json` | 282 | 1582236 | — | S188, S190 |
 | `world/vectors/{job}/{batch}/views.fgb` | 282 | 1307439224 | — | — |
-| `world/vectors/{job}/{batch}/views.parquet` | 282 | 813667998 | 41396 | S188 |
+| `world/vectors/{job}/{batch}/views.parquet` | 282 | 813667998 | 41396 | S189 |
 | `world/vectors/{job}/{batch}/views.pmtiles` | 282 | 302017255 | — | — |
 
 ### Campos en orden físico
@@ -685,308 +693,310 @@ Los tipos Arrow se conservan literalmente. En JSON se enumeran las claves superi
 
 **S036** · `JSON · records, distinct, raw_llm, guarded, holdout, agreements_including_abstentions, mutual_abstentions, corroborated_rows, photo_vs_text, modified_vetoes, review_mono, unvetoed_mono, remaining_mono, vlm_original, vlm_vs_photo, colour_vetoes`
 
-**S037** · `JSON · heroes, inferred, reviewed, admitted, by_attribute, independent_test_of_final_adjudication`
+**S037** · `record_id large_string, catalog_pattern large_string, display_pattern large_string, pattern_rule large_string`
 
-**S038** · `qid large_string, sha1 large_string, material large_string, site large_string, condition large_string, form large_string, scored bool, reviewed_fine bool, basis large_string, has_adjudication bool`
+**S038** · `JSON · heroes, inferred, reviewed, admitted, by_attribute, independent_test_of_final_adjudication`
 
-**S039** · `NumPy · (2584, 1024) float32`
+**S039** · `qid large_string, sha1 large_string, material large_string, site large_string, condition large_string, form large_string, scored bool, reviewed_fine bool, basis large_string, has_adjudication bool`
 
-**S040** · `JSON · siglip, joint, monochrome, unvetoed, false_veto, fine, fine_daylight, basic_selected, joint_selected`
+**S040** · `NumPy · (2584, 1024) float32`
 
-**S041** · `sha1 large_string, p_exterior double, top int64, qid string, origin large_string, requested_title large_string, title large_string, descriptionurl large_string, url large_string, thumburl large_string, mime large_string, width int64, height int64, DateTimeOriginal large_string, Credit large_string, Artist large_string, LicenseShortName large_string, UsageTerms large_string, LicenseUrl large_string, Copyrighted large_string, Restrictions large_string, Attribution large_string, station_id large_string, category_only bool, chromatic bool, development bool, license_complete bool, joint_score double, candidate bool, reviewed bool, gallery_decision large_string, before_gallery bool, image_rank int64, embedding_row int64`
+**S041** · `JSON · siglip, joint, monochrome, unvetoed, false_veto, fine, fine_daylight, basic_selected, joint_selected`
 
-**S042** · `JSON · mean, std, intercept, coef, dino_multiplier, n, validation, metrics, threshold, category_threshold, training_scores, test_file`
+**S042** · `sha1 large_string, p_exterior double, top int64, qid string, origin large_string, requested_title large_string, title large_string, descriptionurl large_string, url large_string, thumburl large_string, mime large_string, width int64, height int64, DateTimeOriginal large_string, Credit large_string, Artist large_string, LicenseShortName large_string, UsageTerms large_string, LicenseUrl large_string, Copyrighted large_string, Restrictions large_string, Attribution large_string, station_id large_string, category_only bool, chromatic bool, development bool, license_complete bool, joint_score double, candidate bool, reviewed bool, gallery_decision large_string, before_gallery bool, image_rank int64, embedding_row int64`
 
-**S043** · `qid large_string, neighbor large_string, rank int64, cosine double`
+**S043** · `JSON · mean, std, intercept, coef, dino_multiplier, n, validation, metrics, threshold, category_threshold, training_scores, test_file`
 
-**S044** · `JSON · categories, category_pages, category_claims, category_qids, gallery_decisions, dated_alternatives, recovery_053, recovery_054, by_origin, unique_titles, distinct_files, multi_qid_files, eligible_files, eligible_qids, eligible_encoded, covered_qids, pending_files, excluded_after_encoding, excluded_ambiguous_encoded, eligible_by_origin, encoded_by_origin, target_station_count, first_choice_missing, encoded, aligned, shortlist, heroes, by_hero_origin, image_credits_checked, category_scope, human_review, input_hashes, thumbs_digest, assets`
+**S044** · `qid large_string, neighbor large_string, rank int64, cosine double`
 
-**S045** · `CSV · comparison, region, attribute, rows, clusters, evidence, left_called, left_tp, right_called, right_tp, left_f1, right_f1, delta_f1, valid_draws, delta_p025, delta_p975`
+**S045** · `JSON · categories, category_pages, category_claims, category_qids, gallery_decisions, dated_alternatives, recovery_053, recovery_054, by_origin, unique_titles, distinct_files, multi_qid_files, eligible_files, eligible_qids, eligible_encoded, covered_qids, pending_files, excluded_after_encoding, excluded_ambiguous_encoded, eligible_by_origin, encoded_by_origin, target_station_count, first_choice_missing, encoded, aligned, shortlist, heroes, by_hero_origin, image_credits_checked, category_scope, human_review, input_hashes, thumbs_digest, assets`
 
-**S046** · `JSON · shape, pattern, base`
+**S046** · `CSV · comparison, region, attribute, rows, clusters, evidence, left_called, left_tp, right_called, right_tp, left_f1, right_f1, delta_f1, valid_draws, delta_p025, delta_p975`
 
-**S047** · `sha1 large_string, p_exterior double, top int64, qid string, origin large_string, requested_title large_string, title large_string, descriptionurl large_string, url large_string, thumburl large_string, mime large_string, width int64, height int64, DateTimeOriginal large_string, Credit large_string, Artist large_string, LicenseShortName large_string, UsageTerms large_string, LicenseUrl large_string, Copyrighted large_string, Restrictions large_string, Attribution large_string, station_id large_string, category_only bool, chromatic bool, development bool, license_complete bool, joint_score double, candidate bool, reviewed bool, gallery_decision large_string, before_gallery bool, image_rank int64`
+**S047** · `JSON · shape, pattern, base`
 
-**S048** · `record_id large_string, key large_string, base large_string, pattern large_string, shape large_string, llm_base large_string, llm_pattern large_string, llm_shape large_string, tower_m double, base_basis large_string, pattern_basis large_string, shape_basis large_string, llm_agrees bool`
+**S048** · `sha1 large_string, p_exterior double, top int64, qid string, origin large_string, requested_title large_string, title large_string, descriptionurl large_string, url large_string, thumburl large_string, mime large_string, width int64, height int64, DateTimeOriginal large_string, Credit large_string, Artist large_string, LicenseShortName large_string, UsageTerms large_string, LicenseUrl large_string, Copyrighted large_string, Restrictions large_string, Attribution large_string, station_id large_string, category_only bool, chromatic bool, development bool, license_complete bool, joint_score double, candidate bool, reviewed bool, gallery_decision large_string, before_gallery bool, image_rank int64`
 
-**S049** · `source large_string, source_id large_string, name large_string, lat double, lon double, country large_string, station_type large_string, source_status large_string, adm_id null, national_id large_string, focal_height_m double, tower_height_m double, nominal_range_nm double, light_characteristic large_string, all_characteristics large_string, sector_count int64, sectors_json large_string, has_fog_signal bool, has_racon bool, structure_desc large_string, year_reference_raw large_string, date_semantics large_string, vintage_date large_string, license large_string, license_tier large_string, url large_string, raw_file large_string, raw_sha256 large_string, reason large_string, characteristic large_string, remarks large_string, range_raw large_string, range_nm double, focal_m double, sectors large_string, shared_nominal_range bool, light_id large_string, station_id large_string, job large_string, shard large_string, status large_string, features double, ground_m double, samples double, kernel_ms double, unobstructed double, shadow double, beyond_horizon double, n_az double, radius_m double`
+**S049** · `record_id large_string, key large_string, base large_string, pattern large_string, shape large_string, llm_base large_string, llm_pattern large_string, llm_shape large_string, tower_m double, base_basis large_string, pattern_basis large_string, shape_basis large_string, llm_agrees bool`
 
-**S050** · `JSON · status, suppressed, reasons, by_source, sectors, sha256`
+**S050** · `source large_string, source_id large_string, name large_string, lat double, lon double, country large_string, station_type large_string, source_status large_string, adm_id null, national_id large_string, focal_height_m double, tower_height_m double, nominal_range_nm double, light_characteristic large_string, all_characteristics large_string, sector_count int64, sectors_json large_string, has_fog_signal bool, has_racon bool, structure_desc large_string, year_reference_raw large_string, date_semantics large_string, vintage_date large_string, license large_string, license_tier large_string, url large_string, raw_file large_string, raw_sha256 large_string, reason large_string, characteristic large_string, remarks large_string, range_raw large_string, range_nm double, focal_m double, sectors large_string, shared_nominal_range bool, light_id large_string, station_id large_string, job large_string, shard large_string, status large_string, features double, ground_m double, samples double, kernel_ms double, unobstructed double, shadow double, beyond_horizon double, n_az double, radius_m double`
 
-**S051** · `light_id large_string, entity_id string, station_id large_string, lat double, lon double, focal_m double, range_nm double, historical_flag bool, reason large_string, sectors large_string, job large_string, shard large_string, status large_string, features double, ground_m double, samples double, kernel_ms double, unobstructed double, shadow double, beyond_horizon double, n_az double, radius_m double`
+**S051** · `JSON · status, suppressed, reasons, by_source, sectors, sha256`
 
-**S052** · `JSON · layer, strict, candidates, requests, processed, grids, stations_with_grids, sectors, samples, shards, vector_shards, features, max_area_relative_error, ground_tiles, kernel_ms, status, scenario_counts, spectra, colour_methods, sector_flags, line_of_sight_stations`
+**S052** · `light_id large_string, entity_id string, station_id large_string, lat double, lon double, focal_m double, range_nm double, historical_flag bool, reason large_string, sectors large_string, job large_string, shard large_string, status large_string, features double, ground_m double, samples double, kernel_ms double, unobstructed double, shadow double, beyond_horizon double, n_az double, radius_m double`
 
-**S053** · `light_id large_string, station_id large_string, lat double, lon double, focal_m double, job large_string, batch large_string, ground_m double, levels list<element: double>, focal_index int64, water int64, threshold_counts list<element: int64>, unlit_at_max int64, evaluations int64, ms double, sha256 large_string, offset int64, size int64, status large_string, error large_string`
+**S053** · `JSON · layer, strict, candidates, requests, processed, grids, stations_with_grids, sectors, samples, shards, vector_shards, features, max_area_relative_error, ground_tiles, kernel_ms, status, scenario_counts, spectra, colour_methods, sector_flags, line_of_sight_stations`
 
-**S054** · `JSON · requests, counts, files, water_cells, cells_evaluated, tiles_in_prior, with_focal, no_water, notice, shape, eye_m, k, step_m, sha256`
+**S054** · `light_id large_string, station_id large_string, lat double, lon double, focal_m double, job large_string, batch large_string, ground_m double, levels list<element: double>, focal_index int64, water int64, threshold_counts list<element: int64>, unlit_at_max int64, evaluations int64, ms double, sha256 large_string, offset int64, size int64, status large_string, error large_string`
 
-**S055** · `JSON · columns, rows`
+**S055** · `JSON · requests, counts, files, water_cells, cells_evaluated, tiles_in_prior, with_focal, no_water, notice, shape, eye_m, k, step_m, sha256`
 
-**S056** · `year int64, n_retrospective int64, lost_retrospective int64, other_retrospective int64, region large_string, pdf_page int64, url large_string, horizontal_difference int64, uncertain_n bool, eligible_for_causal_inference bool, fiscal_year int64, n_report int64, lost_report int64, other_report int64, difference_n int64, difference_lost int64, difference_other int64`
+**S056** · `JSON · columns, rows`
 
-**S057** · `year int64, n int64, lost int64, other int64`
+**S057** · `year int64, n_retrospective int64, lost_retrospective int64, other_retrospective int64, region large_string, pdf_page int64, url large_string, horizontal_difference int64, uncertain_n bool, eligible_for_causal_inference bool, fiscal_year int64, n_report int64, lost_report int64, other_report int64, difference_n int64, difference_lost int64, difference_other int64`
 
-**S058** · `JSON · inputs, assets, source, table, printed_pages, reference, year_basis, horizontal_pass, vertical_pass, comparison_rows, matches, causal_eligible`
+**S058** · `year int64, n int64, lost int64, other int64`
 
-**S059** · `year int64, n int64, lost int64, other int64, region large_string, pdf_page int64, url large_string, horizontal_difference int64, uncertain_n bool, eligible_for_causal_inference bool`
+**S059** · `JSON · inputs, assets, source, table, printed_pages, reference, year_basis, horizontal_pass, vertical_pass, comparison_rows, matches, causal_eligible`
 
-**S060** · `inquiry_uid large_string, register_uid large_string, inquiry_day timestamp[us], inquiry_pdf_page int64, inquiry_duplicate bool, register_day timestamp[us], register_pdf_page int64, register_duplicate bool, difference_days int64, multiple_inquiries bool, scan_day_conflict bool, confirmed_identity bool`
+**S060** · `year int64, n int64, lost int64, other int64, region large_string, pdf_page int64, url large_string, horizontal_difference int64, uncertain_n bool, eligible_for_causal_inference bool`
 
-**S061** · `record_uid large_string, reference_id large_string, difference_days int64, same_cause bool, identity_confirmed bool, causal_eligible bool`
+**S061** · `inquiry_uid large_string, register_uid large_string, inquiry_day timestamp[us], inquiry_pdf_page int64, inquiry_duplicate bool, register_day timestamp[us], register_pdf_page int64, register_duplicate bool, difference_days int64, multiple_inquiries bool, scan_day_conflict bool, confirmed_identity bool`
 
-**S062** · `record_uid large_string, source_id large_string, record_sha256 large_string, ia_details_url large_string, source_pdf_sha256 large_string, incident_date_precision large_string, verification_status large_string, cause_harmonized large_string, vessel_name_raw large_string, lighthouses_mentioned_count int64, series large_string, page int64, page_end int64, year int64, loss_day timestamp[us], hearing_day timestamp[ns], hearing_precedes_loss bool, duplicate_of string, year_source large_string, quality_review bool, duplicate bool, clock_role string, stranding_clock string, light_text string, visibility_text string, has_printed_coordinates bool, causal_eligible bool`
+**S062** · `record_uid large_string, reference_id large_string, difference_days int64, same_cause bool, identity_confirmed bool, causal_eligible bool`
 
-**S063** · `JSON · gate, scans, hearing_before_loss, ns_pairs, ns_exact_day, investigations, register_rows, linked, distinct_register_links, day_comparable, day_conflicts, duplicated_rows, clock_strandings, printed_pairs, linked_with_printed_coordinates, clocks_with_date, human_review, causal_eligible, inputs, outputs`
+**S063** · `record_uid large_string, source_id large_string, record_sha256 large_string, ia_details_url large_string, source_pdf_sha256 large_string, incident_date_precision large_string, verification_status large_string, cause_harmonized large_string, vessel_name_raw large_string, lighthouses_mentioned_count int64, series large_string, page int64, page_end int64, year int64, loss_day timestamp[us], hearing_day timestamp[ns], hearing_precedes_loss bool, duplicate_of string, year_source large_string, quality_review bool, duplicate bool, clock_role string, stranding_clock string, light_text string, visibility_text string, has_printed_coordinates bool, causal_eligible bool`
 
-**S064** · `site_id large_string, status large_string, signed_m double, east_m double, north_m double, year int64, source large_string`
+**S064** · `JSON · gate, scans, hearing_before_loss, ns_pairs, ns_exact_day, investigations, register_rows, linked, distinct_register_links, day_comparable, day_conflicts, duplicated_rows, clock_strandings, printed_pairs, linked_with_printed_coordinates, clocks_with_date, human_review, causal_eligible, inputs, outputs`
 
-**S065** · `kind large_string, name large_string, country large_string, lat double, lon double, p571 double, dissolution_claim bool, years_land int64, years_boundary int64, direction_r double, series_ok bool, shift_m double, sen_m_yr double, recent_m double, lc2025_m double, lc2025_status large_string, lc2021_m double, lc2021_status large_string, wc21_m double, wc21_status large_string, lc2020_m double, lc2020_status large_string, wc20_m double, wc20_status large_string, event large_string, event_year int64, event_conflict bool, dem_status large_string, dsm_m double, slope_deg double, zero_posts double, tide_km double, tide_lat double, tide_lon double, tide_usable bool, spring_proxy_m double, wave_km double, wave_lat double, wave_lon double, wave_n int64, wave_usable bool, hs_median_m double, hs_p95_m double, hs_p99_m double, hs_max_m double, gshhg_vertex_km double, another_site_30m bool, pilot bool, followup bool, scene_n int64, scene_land_n int64, scene_land_years int64, matched_n int64, matched_shift_m double, line_valid_n int64, line_pairs int64, line_shift_m double, scene_med_m double, scene_iqr_m double, near_sea bool, paired_land bool, agreement_m double, screen_ok bool, shift_floor_m double, approach_flag bool, review_count int8, station_offset_max_m double, check_position bool, site_id large_string`
+**S065** · `site_id large_string, status large_string, signed_m double, east_m double, north_m double, year int64, source large_string`
 
-**S066** · `site_id large_string, entity_id string, station_id large_string, representative bool, resolution large_string`
+**S066** · `kind large_string, name large_string, country large_string, lat double, lon double, p571 double, dissolution_claim bool, years_land int64, years_boundary int64, direction_r double, series_ok bool, shift_m double, sen_m_yr double, recent_m double, lc2025_m double, lc2025_status large_string, lc2021_m double, lc2021_status large_string, wc21_m double, wc21_status large_string, lc2020_m double, lc2020_status large_string, wc20_m double, wc20_status large_string, event large_string, event_year int64, event_conflict bool, dem_status large_string, dsm_m double, slope_deg double, zero_posts double, tide_km double, tide_lat double, tide_lon double, tide_usable bool, spring_proxy_m double, wave_km double, wave_lat double, wave_lon double, wave_n int64, wave_usable bool, hs_median_m double, hs_p95_m double, hs_p99_m double, hs_max_m double, gshhg_vertex_km double, another_site_30m bool, pilot bool, followup bool, scene_n int64, scene_land_n int64, scene_land_years int64, matched_n int64, matched_shift_m double, line_valid_n int64, line_pairs int64, line_shift_m double, scene_med_m double, scene_iqr_m double, near_sea bool, paired_land bool, agreement_m double, screen_ok bool, shift_floor_m double, approach_flag bool, review_count int8, station_offset_max_m double, check_position bool, site_id large_string`
 
-**S067** · `JSON · all, annual_rows, buoys, followup, followup_windows, p571_proxy, pilot, raw_land_2years_before_followup, scene_count, scene_status, scene_year, scenes_with_tide, sensitivity, tides, transects, unique_scene_ids, wikidata`
+**S067** · `site_id large_string, entity_id string, station_id large_string, representative bool, resolution large_string`
 
-**S068** · `site_id large_string, utc large_string, scene large_string, year int64, collection large_string, green_negative double, valid_fraction double, status large_string, minus_m double, plus_m double, signed_m double, east_m double, north_m double, line_n double, line_m double, line_minus_m double, line_plus_m double, tide_m double`
+**S068** · `JSON · all, annual_rows, buoys, followup, followup_windows, p571_proxy, pilot, raw_land_2years_before_followup, scene_count, scene_status, scene_year, scenes_with_tide, sensitivity, tides, transects, unique_scene_ids, wikidata`
 
-**S069** · `id large_string, site_id large_string, class large_string, lat double, lon double, meters double, check_link bool`
+**S069** · `site_id large_string, utc large_string, scene large_string, year int64, collection large_string, green_negative double, valid_fraction double, status large_string, minus_m double, plus_m double, signed_m double, east_m double, north_m double, line_n double, line_m double, line_minus_m double, line_plus_m double, tide_m double`
 
-**S070** · `site_id large_string, aid_id large_string, offset_m double, original_sen double, original_shift double, statuses list<element: string>, alternative_m list<element: double>, alternative_ok bool, alternative_sen double, alternative_shift double`
+**S070** · `id large_string, site_id large_string, class large_string, lat double, lon double, meters double, check_link bool`
 
-**S071** · `site_id large_string, rank int64, uid large_string, compartment large_string, distance_m double, quality large_string, long_term double, excluded_years list<element: int64>, offsets_m list<element: double>`
+**S071** · `site_id large_string, aid_id large_string, offset_m double, original_sen double, original_shift double, statuses list<element: string>, alternative_m list<element: double>, alternative_ok bool, alternative_sen double, alternative_shift double`
 
-**S072** · `JSON · source, attribution, calibrated, gate, baseline, years, anchor_sites, max_grid_correction_m, returned, primary_radius_m, tests, posthoc, inputs, outputs`
+**S072** · `site_id large_string, rank int64, uid large_string, compartment large_string, distance_m double, quality large_string, long_term double, excluded_years list<element: int64>, offsets_m list<element: double>`
 
-**S073** · `site_id large_string, radius_m int64, grid_correction_m double, check_position bool, review_count int8, approach_flag bool, points int64, good_points int64, status large_string, compartment large_string, long_term double, n_years int8, years list<element: int64>, sentinel_m list<element: double>, landsat_offset_m list<element: double>, sentinel_sen double, landsat_sen double, sentinel_shift double, landsat_shift double`
+**S073** · `JSON · source, attribution, calibrated, gate, baseline, years, anchor_sites, max_grid_correction_m, returned, primary_radius_m, tests, posthoc, inputs, outputs`
 
-**S074** · `site_id large_string, status large_string, tile_sha256 large_string, valid_fraction double, elevation_m_odn double, grid_angle_deg double, break_6_m double, break_8_m double, break_12_m double, historical_or_structural_risk bool`
+**S074** · `site_id large_string, radius_m int64, grid_correction_m double, check_position bool, review_count int8, approach_flag bool, points int64, good_points int64, status large_string, compartment large_string, long_term double, n_years int8, years list<element: int64>, sentinel_m list<element: double>, landsat_offset_m list<element: double>, sentinel_sen double, landsat_sen double, sentinel_shift double, landsat_shift double`
 
-**S075** · `JSON · sites, status, scenarios, sensitivity, calibrated, inputs, source, outputs`
+**S075** · `site_id large_string, status large_string, tile_sha256 large_string, valid_fraction double, elevation_m_odn double, grid_angle_deg double, break_6_m double, break_8_m double, break_12_m double, historical_or_structural_risk bool`
 
-**S076** · `site_id large_string, scenario large_string, polygon_gap_m double, ring_hits int64, inside bool`
+**S076** · `JSON · sites, status, scenarios, sensitivity, calibrated, inputs, source, outputs`
 
-**S077** · `JSON · gate, source, schema, initial_is_first_light, admission_changed, nga, markers, towers, initial_known, current_known, later_structure, matched, p571_comparable, p571_initial, p571_current, subset, all_markers, lighthouse_only, inputs`
+**S077** · `site_id large_string, scenario large_string, polygon_gap_m double, ring_hits int64, inside bool`
 
-**S078** · `qid large_string, sha1 large_string, material large_string, site large_string, condition large_string, form large_string, scored bool`
+**S078** · `JSON · gate, source, schema, initial_is_first_light, admission_changed, nga, markers, towers, initial_known, current_known, later_structure, matched, p571_comparable, p571_initial, p571_current, subset, all_markers, lighthouse_only, inputs`
 
-**S079** · `id large_string, source large_string, name large_string, lat double, lon double, construction_record double, lit_by double, original_id large_string, m double, gap double, entity_id large_string, similarity double, pass_link bool, row_id large_string, from_exclusive double, to_inclusive double, station_id large_string`
+**S079** · `qid large_string, sha1 large_string, material large_string, site large_string, condition large_string, form large_string, scored bool`
 
-**S080** · `id large_string, source large_string, name large_string, lat double, lon double, construction_record double, lit_by double, original_id large_string`
+**S080** · `id large_string, source large_string, name large_string, lat double, lon double, construction_record double, lit_by double, original_id large_string, m double, gap double, entity_id large_string, similarity double, pass_link bool, row_id large_string, from_exclusive double, to_inclusive double, station_id large_string`
 
-**S081** · `number large_string, name_ja large_string, candidate_station_id large_string, candidate_entities list<element: string>, decision large_string, lighting_label large_string, lighting_date large_string, source_url large_string, source_pdf_page int16, raw_sha256 large_string, review_url large_string, earlier_service_url large_string, earlier_service_sha256 large_string, review_sha256 large_string, evidence_sha256 large_string, in_history_page_6 bool, history_url large_string, history_sha256 large_string, license large_string, license_url large_string, treatment_eligible bool`
+**S081** · `id large_string, source large_string, name large_string, lat double, lon double, construction_record double, lit_by double, original_id large_string`
 
-**S082** · `order large_string, manufacturer large_string, n_inventory_records int64`
+**S082** · `number large_string, name_ja large_string, candidate_station_id large_string, candidate_entities list<element: string>, decision large_string, lighting_label large_string, lighting_date large_string, source_url large_string, source_pdf_page int16, raw_sha256 large_string, review_url large_string, earlier_service_url large_string, earlier_service_sha256 large_string, review_sha256 large_string, evidence_sha256 large_string, in_history_page_6 bool, history_url large_string, history_sha256 large_string, license large_string, license_url large_string, treatment_eligible bool`
 
-**S083** · `source large_string, source_id large_string, name large_string, lat double, lon double, country large_string, year_first_lit int64, year_tower_built int64, year_fresnel_upgrade int64, license large_string, url large_string, year_first_construction int64, year_lens_made int64, year_lens_mention int64, year_station_candidate int64, conversion_evidence_line int64, date_semantics large_string, station_type large_string, status large_string, adm_id large_string, national_id large_string, region large_string, focal_height_m double, tower_height_m double, nominal_range_nm double, light_characteristic large_string, fresnel_order large_string, optic_type large_string, structure_desc large_string, raw_units_note large_string, raw_file large_string, raw_sha256 large_string, meters double, second_margin_m double, nearest_station_id large_string, similarity double, pass_link bool, station_id large_string, p729_candidate int16, p571 int16`
+**S083** · `order large_string, manufacturer large_string, n_inventory_records int64`
 
-**S084** · `JSON · url, sha256, main, former_candidates, date_count, matched_nrhp, with_qid, differ_established, established_and_tower_differ, p571_tower, hatteras`
+**S084** · `source large_string, source_id large_string, name large_string, lat double, lon double, country large_string, year_first_lit int64, year_tower_built int64, year_fresnel_upgrade int64, license large_string, url large_string, year_first_construction int64, year_lens_made int64, year_lens_mention int64, year_station_candidate int64, conversion_evidence_line int64, date_semantics large_string, station_type large_string, status large_string, adm_id large_string, national_id large_string, region large_string, focal_height_m double, tower_height_m double, nominal_range_nm double, light_characteristic large_string, fresnel_order large_string, optic_type large_string, structure_desc large_string, raw_units_note large_string, raw_file large_string, raw_sha256 large_string, meters double, second_margin_m double, nearest_station_id large_string, similarity double, pass_link bool, station_id large_string, p729_candidate int16, p571 int16`
 
-**S085** · `inventory_id large_string, region large_string, pdf_page int64, name large_string, year_site_candidate int16, year_last_tower_candidate int16, ocr_line large_string`
+**S085** · `JSON · url, sha256, main, former_candidates, date_count, matched_nrhp, with_qid, differ_established, established_and_tower_differ, p571_tower, hatteras`
 
-**S086** · `inventory_id large_string, pdf_page int64, region large_string, name large_string, multiple bool, station_raw large_string, tower_raw large_string, original_optic_raw large_string, year_station_established int16, year_tower_built int16, year_original_optic int16, tower_height_m double, material large_string, shape large_string, markings large_string`
+**S086** · `inventory_id large_string, region large_string, pdf_page int64, name large_string, year_site_candidate int16, year_last_tower_candidate int16, ocr_line large_string`
 
-**S087** · `inventory_id large_string, pdf_page int64, region string, name large_string, multiple bool, station_raw large_string, tower_raw large_string, original_optic_raw large_string, year_station_established int16, year_tower_built int16, year_original_optic int16, tower_height_m double, material large_string, shape large_string, markings large_string, key string, source_id large_string, lat double, lon double, entity_id large_string, m double, similarity double, catalog_name large_string, p571 int16, same_name bool`
+**S087** · `inventory_id large_string, pdf_page int64, region large_string, name large_string, multiple bool, station_raw large_string, tower_raw large_string, original_optic_raw large_string, year_station_established int16, year_tower_built int16, year_original_optic int16, tower_height_m double, material large_string, shape large_string, markings large_string`
 
-**S088** · `row_id large_string, from_exclusive int64, to_inclusive int64`
+**S088** · `inventory_id large_string, pdf_page int64, region string, name large_string, multiple bool, station_raw large_string, tower_raw large_string, original_optic_raw large_string, year_station_established int16, year_tower_built int16, year_original_optic int16, tower_height_m double, material large_string, shape large_string, markings large_string, key string, source_id large_string, lat double, lon double, entity_id large_string, m double, similarity double, catalog_name large_string, p571 int16, same_name bool`
 
-**S089** · `reference_id large_string, station_id large_string, rank int64, position_uncertainty_m_est double, upper_m double, lower_m double, inside_if_radius_holds bool`
+**S089** · `row_id large_string, from_exclusive int64, to_inclusive int64`
 
-**S090** · `reference_id large_string, loss_year int64, source_url large_string, license large_string, raw_sha256 large_string, ref_gazetteer_source large_string, ref_gazetteer_license large_string, cause_harmonized large_string, has_fog_mention bool, is_night_mentioned bool, casualty_position_basis large_string, position_uncertainty_m_est double, uncertainty_tier large_string, coincident bool, causal_eligible bool, position_observed bool`
+**S090** · `reference_id large_string, station_id large_string, rank int64, position_uncertainty_m_est double, upper_m double, lower_m double, inside_if_radius_holds bool`
 
-**S091** · `JSON · inputs, outputs, grids, records, quarantined, retained, coincident, radius_nm, pairs, n_near, inner, probes, robust, robust_references, robust_by_state, robust_night, publishable, estimate`
+**S091** · `reference_id large_string, loss_year int64, source_url large_string, license large_string, raw_sha256 large_string, ref_gazetteer_source large_string, ref_gazetteer_license large_string, cause_harmonized large_string, has_fog_mention bool, is_night_mentioned bool, casualty_position_basis large_string, position_uncertainty_m_est double, uncertainty_tier large_string, coincident bool, causal_eligible bool, position_observed bool`
 
-**S092** · `reference_id large_string, station_id large_string, light_id large_string, modern_state large_string, modern_colour large_string, stable_terrain bool, stable_sector bool, modern_n_open int64, modern_n_shadow int64, visible_clear bool, stable_clear bool, all_in_clear_sector bool, visible_haze bool, stable_haze bool, visible_fog bool, stable_fog bool, historical_exposure bool, rank int64, position_uncertainty_m_est double, upper_m double, lower_m double, inside_if_radius_holds bool, robust_probe bool`
+**S092** · `JSON · inputs, outputs, grids, records, quarantined, retained, coincident, radius_nm, pairs, n_near, inner, probes, robust, robust_references, robust_by_state, robust_night, publishable, estimate`
 
-**S093** · `episode_id large_string, record_uid large_string, place large_string, event_date_iso large_string, event_time_local large_string, time_precision large_string, light large_string, visibility large_string, causal_eligible bool, reference large_string, scope large_string, gazetteer_id large_string, reference_country_code large_string, reference_lat double, reference_lon double, reference_feature_code large_string, position_observed bool, historical_exposure bool, source_credit large_string, solar_30min_min_deg double, solar_30min_max_deg double, solar_30min large_string, solar_60min_min_deg double, solar_60min_max_deg double, solar_60min large_string, solar_90min_min_deg double, solar_90min_max_deg double, solar_90min large_string`
+**S093** · `reference_id large_string, station_id large_string, light_id large_string, modern_state large_string, modern_colour large_string, stable_terrain bool, stable_sector bool, modern_n_open int64, modern_n_shadow int64, visible_clear bool, stable_clear bool, all_in_clear_sector bool, visible_haze bool, stable_haze bool, visible_fog bool, stable_fog bool, historical_exposure bool, rank int64, position_uncertainty_m_est double, upper_m double, lower_m double, inside_if_radius_holds bool, robust_probe bool`
 
-**S094** · `review_reason large_string, episode_id large_string, loss_uid large_string, name_score double, has_valid_coords bool, identity_confirmed bool, causal_eligible bool`
+**S094** · `episode_id large_string, record_uid large_string, place large_string, event_date_iso large_string, event_time_local large_string, time_precision large_string, light large_string, visibility large_string, causal_eligible bool, reference large_string, scope large_string, gazetteer_id large_string, reference_country_code large_string, reference_lat double, reference_lon double, reference_feature_code large_string, position_observed bool, historical_exposure bool, source_credit large_string, solar_30min_min_deg double, solar_30min_max_deg double, solar_30min large_string, solar_60min_min_deg double, solar_60min_max_deg double, solar_60min large_string, solar_90min_min_deg double, solar_90min_max_deg double, solar_90min large_string`
 
-**S095** · `record_uid large_string, reviewed int64, primary_stranding large_string, event_date_iso large_string, event_time_local large_string, light large_string, visibility large_string, place large_string, scan_page int64, evidence_pages large_string, time_precision large_string, duplicate_of large_string, event_kind large_string, evidence_sha256 large_string, review_type large_string, primary_record bool, causal_eligible bool, pilot bool, volume_sha256 large_string, evaluation bool`
+**S095** · `review_reason large_string, episode_id large_string, loss_uid large_string, name_score double, has_valid_coords bool, identity_confirmed bool, causal_eligible bool`
 
-**S096** · `JSON · gate, causal_eligible, model, prompt_sha256, discarded_pilots, comparison, records, judgments, unique_volumes, chronology_review, clock_flags, literal_all_five, counts, inputs, assets`
+**S096** · `record_uid large_string, reviewed int64, primary_stranding large_string, event_date_iso large_string, event_time_local large_string, light large_string, visibility large_string, place large_string, scan_page int64, evidence_pages large_string, time_precision large_string, duplicate_of large_string, event_kind large_string, evidence_sha256 large_string, review_type large_string, primary_record bool, causal_eligible bool, pilot bool, volume_sha256 large_string, evaluation bool`
 
-**S097** · `record_uid large_string, record_sha256 large_string, source_id large_string, source_url large_string, source_file_sha256 large_string, rights_class large_string, series large_string, page_start int64, page_end int64, vessel_name_raw large_string, official_inquiry_no large_string, loss_date_ocr large_string, incident_date_precision large_string, hearing_date_ocr large_string, dedup_cluster_size int64, cause_harmonized large_string, verification_status large_string, has_printed_location_or_coords bool, has_printed_coords bool, clock_detected bool, light_detected bool, weather_detected bool, overlap_existing_maritime_flag bool, overlap_existing_archives_flag bool, review_chronology bool, clock_misattributed bool, clock_interval bool, weather_from_prior_message bool, coordinate_suspect bool, causal_eligible bool`
+**S097** · `JSON · gate, causal_eligible, model, prompt_sha256, discarded_pilots, comparison, records, judgments, unique_volumes, chronology_review, clock_flags, literal_all_five, counts, inputs, assets`
 
-**S098** · `record_uid large_string, job large_string, pilot bool, text_sha256 large_string, field large_string, status large_string, start int64, end int64, quote_sha256 large_string, choices int64, logit_gap double, detected_term large_string, causal_eligible bool`
+**S098** · `record_uid large_string, record_sha256 large_string, source_id large_string, source_url large_string, source_file_sha256 large_string, rights_class large_string, series large_string, page_start int64, page_end int64, vessel_name_raw large_string, official_inquiry_no large_string, loss_date_ocr large_string, incident_date_precision large_string, hearing_date_ocr large_string, dedup_cluster_size int64, cause_harmonized large_string, verification_status large_string, has_printed_location_or_coords bool, has_printed_coords bool, clock_detected bool, light_detected bool, weather_detected bool, overlap_existing_maritime_flag bool, overlap_existing_archives_flag bool, review_chronology bool, clock_misattributed bool, clock_interval bool, weather_from_prior_message bool, coordinate_suspect bool, causal_eligible bool`
 
-**S099** · `ship large_string, place large_string, event_date_iso large_string, event_time_local large_string, time_precision large_string, light large_string, visibility large_string, evidence_pages large_string, record_uid large_string, supplement_id large_string, evidence_sha256 large_string, review_type large_string, causal_eligible bool, volume_sha256 large_string`
+**S099** · `record_uid large_string, job large_string, pilot bool, text_sha256 large_string, field large_string, status large_string, start int64, end int64, quote_sha256 large_string, choices int64, logit_gap double, detected_term large_string, causal_eligible bool`
 
-**S100** · `station_id large_string, reference_id large_string, distance_m double, loss_year int64, cause_harmonized large_string, source_id large_string, position_uncertainty_m_est double, coincident bool, position_uncertainty_class large_string, is_night_mentioned bool, is_day_mentioned bool, has_fog_mention bool, stable_modern_state large_string, precise_modern bool, episode_year int16, claim_id large_string, episode large_string, relative_year int64, treatment_eligible bool`
+**S100** · `ship large_string, place large_string, event_date_iso large_string, event_time_local large_string, time_precision large_string, light large_string, visibility large_string, evidence_pages large_string, record_uid large_string, supplement_id large_string, evidence_sha256 large_string, review_type large_string, causal_eligible bool, volume_sha256 large_string`
 
-**S101** · `JSON · stations_sha256, links_sha256, records, pairs, context_rows, screen, estimable, estimate, traffic_observed, historical_exposure_observed, reasons`
+**S101** · `station_id large_string, reference_id large_string, distance_m double, loss_year int64, cause_harmonized large_string, source_id large_string, position_uncertainty_m_est double, coincident bool, position_uncertainty_class large_string, is_night_mentioned bool, is_day_mentioned bool, has_fog_mention bool, stable_modern_state large_string, precise_modern bool, episode_year int16, claim_id large_string, episode large_string, relative_year int64, treatment_eligible bool`
 
-**S102** · `reference_id large_string, source_id large_string, source_name large_string, source_record_id large_string, source_url large_string, raw_sha256 large_string, license large_string, vessel_name large_string, loss_year int64, loss_month int64, loss_day int64, loss_date_precision large_string, cause_harmonized large_string, is_night_mentioned bool, is_day_mentioned bool, has_fog_mention bool, position_uncertainty_class large_string, position_uncertainty_m_est double, coincident bool, causal_eligible bool, decade int64, invalid_calendar_date bool, reported_loss_month int64, reported_loss_day int64`
+**S102** · `JSON · stations_sha256, links_sha256, records, pairs, context_rows, screen, estimable, estimate, traffic_observed, historical_exposure_observed, reasons`
 
-**S103** · `light_id large_string, source_id large_string, decade int64, tolerance_m int64, open_reference large_string, shadow_reference large_string, difference_m double`
+**S103** · `reference_id large_string, source_id large_string, source_name large_string, source_record_id large_string, source_url large_string, raw_sha256 large_string, license large_string, vessel_name large_string, loss_year int64, loss_month int64, loss_day int64, loss_date_precision large_string, cause_harmonized large_string, is_night_mentioned bool, is_day_mentioned bool, has_fog_mention bool, position_uncertainty_class large_string, position_uncertainty_m_est double, coincident bool, causal_eligible bool, decade int64, invalid_calendar_date bool, reported_loss_month int64, reported_loss_day int64`
 
-**S104** · `reference_id large_string, station_id large_string, light_id large_string, modern_state large_string, modern_colour large_string, light_distance_m double, stable_terrain bool, stable_sector bool, modern_n_open int64, modern_n_shadow int64, visible_clear bool, stable_clear bool, all_in_clear_sector bool, visible_haze bool, stable_haze bool, visible_fog bool, stable_fog bool, historical_exposure bool`
+**S104** · `light_id large_string, source_id large_string, decade int64, tolerance_m int64, open_reference large_string, shadow_reference large_string, difference_m double`
 
-**S105** · `JSON · inputs, n, invalid_calendar_dates, usable_calendar_days, sources, day_mentions, night_mentions, fog_mentions, named_centroids, repeated_positions, nearby, radius_nm, loss_counts_by_radius_nm, linked_stations, grid_pairs, grids, states, open_or_shadow, stable_in_clear_sector, precise_unique_stable, matched_by_tolerance_m, matched_with_first_light, matched_with_lens, light_time_mention, by_time, verified_historical_exposure, publishable, estimate, outputs`
+**S105** · `reference_id large_string, station_id large_string, light_id large_string, modern_state large_string, modern_colour large_string, light_distance_m double, stable_terrain bool, stable_sector bool, modern_n_open int64, modern_n_shadow int64, visible_clear bool, stable_clear bool, all_in_clear_sector bool, visible_haze bool, stable_haze bool, visible_fog bool, stable_fog bool, historical_exposure bool`
 
-**S106** · `JSON · all_links_with_day, all_coincident_links, all_coincident_losses, all_coincident_with_vv, links_with_day, same_calendar_day, losses, pairs_moving, pairs_vv, pairs_ww, pairs_regime, historical_exposure, traffic_observed, estimate, comparison`
+**S106** · `JSON · inputs, n, invalid_calendar_dates, usable_calendar_days, sources, day_mentions, night_mentions, fog_mentions, named_centroids, repeated_positions, nearby, radius_nm, loss_counts_by_radius_nm, linked_stations, grid_pairs, grids, states, open_or_shadow, stable_in_clear_sector, precise_unique_stable, matched_by_tolerance_m, matched_with_first_light, matched_with_lens, light_time_mention, by_time, verified_historical_exposure, publishable, estimate, outputs`
 
-**S107** · `reference_id large_string, station_id large_string, distance_m double, rank int64, year_first_lit int16, year_fresnel_upgrade int16, possible_pure_retrofit bool, loss_year int64, event_time int64, lens_time int64`
+**S107** · `JSON · all_links_with_day, all_coincident_links, all_coincident_losses, all_coincident_with_vv, links_with_day, same_calendar_day, losses, pairs_moving, pairs_vv, pairs_ww, pairs_regime, historical_exposure, traffic_observed, estimate, comparison`
 
-**S108** · `claim_id large_string, station_id large_string, has_coordinates bool, episode_year int16, episode large_string, years int64, omit_pre int64, calendar_pre int16, calendar_post int16, reports_years_pre int64, vv_years_pre int64, moving_years_pre int64, moving_vv_years_pre int64, four_regimes_pre bool, loss_records_pre int64, joint_years_pre int64, reports_years_post int64, vv_years_post int64, moving_years_post int64, moving_vv_years_post int64, four_regimes_post bool, loss_records_post int64, joint_years_post int64, common_sources int64, joint_year_sources int64, precise_grounding_sources int64`
+**S108** · `reference_id large_string, station_id large_string, distance_m double, rank int64, year_first_lit int16, year_fresnel_upgrade int16, possible_pure_retrofit bool, loss_year int64, event_time int64, lens_time int64`
 
-**S109** · `CSV · source_volume_id, fiscal_year, section, pdf_page, field, review_subtotal, read_subtotal, sum_body, summary_pdf_page, summary_table, annual_value, agrees_visual, agrees_total_ocr, agrees_body_ocr`
+**S109** · `claim_id large_string, station_id large_string, has_coordinates bool, episode_year int16, episode large_string, years int64, omit_pre int64, calendar_pre int16, calendar_post int16, reports_years_pre int64, vv_years_pre int64, moving_years_pre int64, moving_vv_years_pre int64, four_regimes_pre bool, loss_records_pre int64, joint_years_pre int64, reports_years_post int64, vv_years_post int64, moving_years_post int64, moving_vv_years_post int64, four_regimes_post bool, loss_records_post int64, joint_years_post int64, common_sources int64, joint_year_sources int64, precise_grounding_sources int64`
 
-**S110** · `group string, source_volume_id string, pdf_page int64, fiscal_year int64, section string, period string, calendar_month string, is_total bool, is_month bool, is_undated bool, i int64, j int64, field string, scale int64, ocr_units int64, visual_units int64, exact bool, state string, flags list<element: string>, box list<element: int64>, column_review bool, heading_conflict bool`
+**S110** · `CSV · source_volume_id, fiscal_year, section, pdf_page, field, review_subtotal, read_subtotal, sum_body, summary_pdf_page, summary_table, annual_value, agrees_visual, agrees_total_ocr, agrees_body_ocr`
 
-**S111** · `CSV · group, source_volume_id, pdf_page, fiscal_year, section, column, field, has_undated_row, sum_12_months, sum_body, read_subtotal, review_subtotal, visual_sum_body, internal, printed, months_only_printed, subtotal_match, all_positions_match, visual_complete, visual_consistent, missing_body, internal_with_disagreement`
+**S111** · `group string, source_volume_id string, pdf_page int64, fiscal_year int64, section string, period string, calendar_month string, is_total bool, is_month bool, is_undated bool, i int64, j int64, field string, scale int64, ocr_units int64, visual_units int64, exact bool, state string, flags list<element: string>, box list<element: int64>, column_review bool, heading_conflict bool`
 
-**S112** · `CSV · fiscal_year, start, end, status, print_year, source_volume_id, title_page, tables, excluded_scans`
+**S112** · `CSV · group, source_volume_id, pdf_page, fiscal_year, section, column, field, has_undated_row, sum_12_months, sum_body, read_subtotal, review_subtotal, visual_sum_body, internal, printed, months_only_printed, subtotal_match, all_positions_match, visual_complete, visual_consistent, missing_body, internal_with_disagreement`
 
-**S113** · `JSON · schema_version, source, fiscal_year_end, catalog_snapshot, pdf_page_origin, cell_indices_origin, long_side_pixels, counts, annual_posthoc, external_run, frozen_utc, pyarrow, legacy_method, external_method, input_sha256, output_sha256`
+**S113** · `CSV · fiscal_year, start, end, status, print_year, source_volume_id, title_page, tables, excluded_scans`
 
-**S114** · `JSON · external, FY1876, external_1876, FY1879, external_1879_1884, FY1880, FY1881, FY1882, FY1884, legacy, FY1888, legacy_development, FY1893, legacy_pilot, FY1896, FY1902, legacy_fresh`
+**S114** · `JSON · schema_version, source, fiscal_year_end, catalog_snapshot, pdf_page_origin, cell_indices_origin, long_side_pixels, counts, annual_posthoc, external_run, frozen_utc, pyarrow, legacy_method, external_method, input_sha256, output_sha256`
 
-**S115** · `group string, source_volume_id string, pdf_page int64, fiscal_year int64, section string, period string, calendar_month string, is_total bool, is_month bool, is_undated bool, legacy_group string, horizontal_check bool, visual_horizontal bool, vertical_checks int64, printed_checks int64, review_columns list<element: string>, mismatch_columns list<element: string>, number_of_fields int64, person_order_conflict bool, persons_1 int64, persons_2 int64, tonnage_damaged int64, total_loss int64, partial_loss int64, uncertain int64, no_damage int64, total int64, tonnage_lost decimal128(7, 2), crew int64, passengers int64, lives_lost int64, unverified_fields list<element: string>`
+**S115** · `JSON · external, FY1876, external_1876, FY1879, external_1879_1884, FY1880, FY1881, FY1882, FY1884, legacy, FY1888, legacy_development, FY1893, legacy_pilot, FY1896, FY1902, legacy_fresh`
 
-**S116** · `CSV · group, source_volume_id, pdf_page, fiscal_year, section, registration_error, raster_sha256_gray8, pages, columns, rows, positions, registration_failures, horizontal, visual_horizontal, all_checks, all_printed, all_cells, all_three, internal, printed, subtotal_match, months_only_printed, all_positions_match, visual_complete, visual_consistent, missing_body, internal_with_disagreement, missing, false_blank, known, known_correct, positive, positive_correct, blank, blank_correct, months, months_correct, undated, undated_correct`
+**S116** · `group string, source_volume_id string, pdf_page int64, fiscal_year int64, section string, period string, calendar_month string, is_total bool, is_month bool, is_undated bool, legacy_group string, horizontal_check bool, visual_horizontal bool, vertical_checks int64, printed_checks int64, review_columns list<element: string>, mismatch_columns list<element: string>, number_of_fields int64, person_order_conflict bool, persons_1 int64, persons_2 int64, tonnage_damaged int64, total_loss int64, partial_loss int64, uncertain int64, no_damage int64, total int64, tonnage_lost decimal128(7, 2), crew int64, passengers int64, lives_lost int64, unverified_fields list<element: string>`
 
-**S117** · `fiscal_year int64, pdf_page int64, j int64, reader large_string, target large_string, expected double, computed double, printed_ok bool, direct_ok bool, internal_ok bool, scope large_string`
+**S117** · `CSV · group, source_volume_id, pdf_page, fiscal_year, section, registration_error, raster_sha256_gray8, pages, columns, rows, positions, registration_failures, horizontal, visual_horizontal, all_checks, all_printed, all_cells, all_three, internal, printed, subtotal_match, months_only_printed, all_positions_match, visual_complete, visual_consistent, missing_body, internal_with_disagreement, missing, false_blank, known, known_correct, positive, positive_correct, blank, blank_correct, months, months_correct, undated, undated_correct`
 
-**S118** · `group large_string, source_volume_id large_string, pdf_page int64, fiscal_year int64, section large_string, period large_string, calendar_month large_string, is_total bool, is_month bool, is_undated bool, i int64, j int64, field large_string, scale int64, ocr_units double, visual_units double, exact bool, state large_string, flags list<element: string>, box list<element: int64>, column_review bool, heading_conflict bool, second_units double, third_units double, consensus double, agreed_units double, fused double, combined double`
+**S118** · `fiscal_year int64, pdf_page int64, j int64, reader large_string, target large_string, expected double, computed double, printed_ok bool, direct_ok bool, internal_ok bool, scope large_string`
 
-**S119** · `JSON · visual_units, second_units, consensus, changed_positions, two_readers, whole_corpus_including_development, adjudication, inputs`
+**S119** · `group large_string, source_volume_id large_string, pdf_page int64, fiscal_year int64, section large_string, period large_string, calendar_month large_string, is_total bool, is_month bool, is_undated bool, i int64, j int64, field large_string, scale int64, ocr_units double, visual_units double, exact bool, state large_string, flags list<element: string>, box list<element: int64>, column_review bool, heading_conflict bool, second_units double, third_units double, consensus double, agreed_units double, fused double, combined double`
 
-**S120** · `group large_string, source_volume_id large_string, pdf_page int64, fiscal_year int64, section large_string, period large_string, calendar_month large_string, is_total bool, is_month bool, is_undated bool, i int64, j int64, field large_string, scale int64, ocr_units double, visual_units double, exact bool, state large_string, flags list<element: string>, box list<element: int64>, column_review bool, heading_conflict bool, second_units double, third_units double, consensus double, offset int64, count int64, dotted bool, ink double, gradient double, vlm double, fused double`
+**S120** · `JSON · visual_units, second_units, consensus, changed_positions, two_readers, whole_corpus_including_development, adjudication, inputs`
 
-**S121** · `entity_id large_string, pharos_name large_string, country large_string, pharos_cohort large_string, lat double, lon double, pharos_p571 int16, n_chronicles int64, n_sources int64, sources_list large_string, best_match_status large_string, open_redistribution_ok bool, year_first_lit int16, year_first_lit_agreement large_string, year_first_lit_sources large_string, year_subsequent_tower_latest int16, subsequent_tower_years_all large_string, has_subsequent_tower bool, year_fresnel_first_installed int16, year_fresnel_upgrade int16, fresnel_install_type large_string, fresnel_order_first large_string, fresnel_agreement large_string, co_new_tower_at_fresnel bool, co_height_change_at_fresnel bool, co_relocation_at_fresnel bool, co_fog_signal_at_fresnel bool, co_fuel_change_at_fresnel bool, co_characteristic_change_at_fresnel bool, pure_fresnel_conversion_candidate bool, p571_minus_first_lit int16, p571_later_than_first_lit bool, p571_equals_subsequent_tower bool, source_urls large_string, station_id large_string`
+**S121** · `group large_string, source_volume_id large_string, pdf_page int64, fiscal_year int64, section large_string, period large_string, calendar_month large_string, is_total bool, is_month bool, is_undated bool, i int64, j int64, field large_string, scale int64, ocr_units double, visual_units double, exact bool, state large_string, flags list<element: string>, box list<element: int64>, column_review bool, heading_conflict bool, second_units double, third_units double, consensus double, offset int64, count int64, dotted bool, ink double, gradient double, vlm double, fused double`
 
-**S122** · `reference_id large_string, station_id large_string, light_id large_string, modern_grid large_string, colour large_string, light_distance_m double, fresnel_claims large_string, historical_exposure null, modern_clear bool, modern_haze bool, modern_fog bool`
+**S122** · `entity_id large_string, pharos_name large_string, country large_string, pharos_cohort large_string, lat double, lon double, pharos_p571 int16, n_chronicles int64, n_sources int64, sources_list large_string, best_match_status large_string, open_redistribution_ok bool, year_first_lit int16, year_first_lit_agreement large_string, year_first_lit_sources large_string, year_subsequent_tower_latest int16, subsequent_tower_years_all large_string, has_subsequent_tower bool, year_fresnel_first_installed int16, year_fresnel_upgrade int16, fresnel_install_type large_string, fresnel_order_first large_string, fresnel_agreement large_string, co_new_tower_at_fresnel bool, co_height_change_at_fresnel bool, co_relocation_at_fresnel bool, co_fog_signal_at_fresnel bool, co_fuel_change_at_fresnel bool, co_characteristic_change_at_fresnel bool, pure_fresnel_conversion_candidate bool, p571_minus_first_lit int16, p571_later_than_first_lit bool, p571_equals_subsequent_tower bool, source_urls large_string, station_id large_string`
 
-**S123** · `reference_id large_string, station_id large_string, kind large_string, distance_m double, azimuth_deg double, rank int64`
+**S123** · `reference_id large_string, station_id large_string, light_id large_string, modern_grid large_string, colour large_string, light_distance_m double, fresnel_claims large_string, historical_exposure null, modern_clear bool, modern_haze bool, modern_fog bool`
 
-**S124** · `reference_id large_string, same_name_ids int32, spatial_candidate bool, kind large_string, source_volume_id large_string, pdf_page int64, printed_page large_string, event_year double, target_year large_string, label large_string, lat double, lon double, match_method large_string, matched_gazetteer_id large_string, matched_feature_code large_string, same_page_position bool, printed_last_number double, sum_preceding_numbers double, raw_location_asserted bool, causal_eligible bool`
+**S124** · `reference_id large_string, station_id large_string, kind large_string, distance_m double, azimuth_deg double, rank int64`
 
-**S125** · `JSON · radius_nm, reference_types, spatial_candidates, references_linked, pairs, stations, grid_pairs, grid_states, grid_pairs_with_retrofit_candidate, historical_exposures, open_event_candidates, sha256`
+**S125** · `reference_id large_string, same_name_ids int32, spatial_candidate bool, kind large_string, source_volume_id large_string, pdf_page int64, printed_page large_string, event_year double, target_year large_string, label large_string, lat double, lon double, match_method large_string, matched_gazetteer_id large_string, matched_feature_code large_string, same_page_position bool, printed_last_number double, sum_preceding_numbers double, raw_location_asserted bool, causal_eligible bool`
 
-**S126** · `CSV · group, source_volume_id, pdf_page, fiscal_year, section, method, field, column, sum_12_months, read_subtotal, review_subtotal, internal, printed, subtotal_match, all_13_match`
+**S126** · `JSON · radius_nm, reference_types, spatial_candidates, references_linked, pairs, stations, grid_pairs, grid_states, grid_pairs_with_retrofit_candidate, historical_exposures, open_event_candidates, sha256`
 
-**S127** · `JSON · development, pilot, fresh`
+**S127** · `CSV · group, source_volume_id, pdf_page, fiscal_year, section, method, field, column, sum_12_months, read_subtotal, review_subtotal, internal, printed, subtotal_match, all_13_match`
 
-**S128** · `group large_string, source_volume_id large_string, pdf_page int64, fiscal_year int64, section large_string, period large_string, is_total bool, person_order_conflict bool, persons_1 int64, persons_2 int64, horizontal_check bool, vertical_checks int64, printed_checks int64, review_columns list<element: string>, unverified_fields list<element: string>, total_loss int64, partial_loss int64, uncertain int64, no_damage int64, total int64, tonnage_lost int64, tonnage_damaged int64, crew int64, passengers int64, lives_lost int64`
+**S128** · `JSON · development, pilot, fresh`
 
-**S129** · `JSON · model, jobs, renders, unique_pages, sources, iberia_pages, locator_hits, reviewed_blank, locator_eligible, stops, survey`
+**S129** · `group large_string, source_volume_id large_string, pdf_page int64, fiscal_year int64, section large_string, period large_string, is_total bool, person_order_conflict bool, persons_1 int64, persons_2 int64, horizontal_check bool, vertical_checks int64, printed_checks int64, review_columns list<element: string>, unverified_fields list<element: string>, total_loss int64, partial_loss int64, uncertain int64, no_damage int64, total int64, tonnage_lost int64, tonnage_damaged int64, crew int64, passengers int64, lives_lost int64`
 
-**S130** · `volume large_string, page int64, start int64, term large_string, source_result large_string`
+**S130** · `JSON · model, jobs, renders, unique_pages, sources, iberia_pages, locator_hits, reviewed_blank, locator_eligible, stops, survey`
 
-**S131** · `JSON · pred, frozen, expanded`
+**S131** · `volume large_string, page int64, start int64, term large_string, source_result large_string`
 
-**S132** · `JSON · resolution, additional_candidates, with_name, unnamed, near_osm_pair, license`
+**S132** · `JSON · pred, frozen, expanded`
 
-**S133** · `JSON · attribution, license, source, conflicts_between_queries`
+**S133** · `JSON · resolution, additional_candidates, with_name, unnamed, near_osm_pair, license`
 
-**S134** · `osm_id large_string, wikidata large_string, distance_m double`
+**S134** · `JSON · attribution, license, source, conflicts_between_queries`
 
-**S135** · `JSON · gate, inputs, all_rows, no_qid, repeated_ids, without_overlap, without_overlap_no_qid`
+**S135** · `osm_id large_string, wikidata large_string, distance_m double`
 
-**S136** · `osm_id large_string, lat double, lon double, name large_string, wikidata large_string, kind large_string, tower bool, queries list<element: string>, tags large_string`
+**S136** · `JSON · gate, inputs, all_rows, no_qid, repeated_ids, without_overlap, without_overlap_no_qid`
 
-**S137** · `JSON · attribution, license, url, source_sha256, details_sha256, published, exclusions, compared, exact, mentions_nga, mean, median, rotation_control, matched_request_sha256, all_published, missing_admiralty, by_source`
+**S137** · `osm_id large_string, lat double, lon double, name large_string, wikidata large_string, kind large_string, tower bool, queries list<element: string>, tags large_string`
 
-**S138** · `light_id large_string, osm_id large_string, metres double, source_mentions_nga bool, agreement double, rotated double`
+**S138** · `JSON · attribution, license, url, source_sha256, details_sha256, published, exclusions, compared, exact, mentions_nga, mean, median, rotation_control, matched_request_sha256, all_published, missing_admiralty, by_source`
 
-**S139** · `osm_id large_string, lat double, lon double, name large_string, wikidata large_string, kind large_string, tower bool, queries list<element: string>, tags large_string, j int64, m double, gap double, entity_id large_string, similarity double, pass_link bool, resolution large_string, nearest_id large_string, added_id large_string`
+**S139** · `light_id large_string, osm_id large_string, metres double, source_mentions_nga bool, agreement double, rotated double`
 
-**S140** · `JSON · overlap, with_fixed_negatives, light_vs_floating, without_qid, with_qid, without_weak_label, by_source, by_class`
+**S140** · `osm_id large_string, lat double, lon double, name large_string, wikidata large_string, kind large_string, tower bool, queries list<element: string>, tags large_string, j int64, m double, gap double, entity_id large_string, similarity double, pass_link bool, resolution large_string, nearest_id large_string, added_id large_string`
 
-**S141** · `light_id large_string, station_id large_string, osm_id large_string, scope large_string, kind large_string, name large_string, lat double, lon double, ref large_string, reason large_string, remarks large_string, characteristic large_string, range_raw large_string, range_nm double, focal_m double, sectors large_string, job large_string, shard large_string, status large_string, features double, ground_m double, samples double, kernel_ms double, unobstructed double, shadow double, beyond_horizon double, n_az double, radius_m double`
+**S141** · `JSON · overlap, with_fixed_negatives, light_vs_floating, without_qid, with_qid, without_weak_label, by_source, by_class`
 
-**S142** · `JSON · attribution, license, url, source_sha256, considered, status, scope, sectors`
+**S142** · `light_id large_string, station_id large_string, osm_id large_string, scope large_string, kind large_string, name large_string, lat double, lon double, ref large_string, reason large_string, remarks large_string, characteristic large_string, range_raw large_string, range_nm double, focal_m double, sectors large_string, job large_string, shard large_string, status large_string, features double, ground_m double, samples double, kernel_ms double, unobstructed double, shadow double, beyond_horizon double, n_az double, radius_m double`
 
-**S143** · `JSON · inputs, output, rows, references, source, method, clock_sensitivity, verified_positions, eligible`
+**S143** · `JSON · attribution, license, url, source_sha256, considered, status, scope, sectors`
 
-**S144** · `volume large_string, pdf_page int64, line int64, sha256 large_string, scan_readable int64, single_stranding_verified int64, date_within_fy int64, event_time_verified int64, event_light_category large_string, event_visibility_verified int64, event_visibility_category large_string, location_basis large_string, transcript_issue large_string, overlap_within_38 int64, explicit_stratum bool, causal_eligible bool, review_source large_string, basis large_string, printed_date_reading large_string, reported_clock large_string, place_note large_string, gazetteer_id string, country_code large_string, feature_code large_string, reference_lat double, reference_lon double, position_observed bool, historical_exposure bool, source_credit large_string, solar_30min_min_deg double, solar_30min_max_deg double, solar_30min large_string, solar_60min_min_deg double, solar_60min_max_deg double, solar_60min large_string, solar_90min_min_deg double, solar_90min_max_deg double, solar_90min large_string`
+**S144** · `JSON · inputs, output, rows, references, source, method, clock_sensitivity, verified_positions, eligible`
 
-**S145** · `volume large_string, pdf_page int64, line int64, sha256 large_string, text large_string, word_count int64, max_run int64, aligned_share double, event bool, light bool, visibility bool, review bool, causal_eligible bool`
+**S145** · `volume large_string, pdf_page int64, line int64, sha256 large_string, scan_readable int64, single_stranding_verified int64, date_within_fy int64, event_time_verified int64, event_light_category large_string, event_visibility_verified int64, event_visibility_category large_string, location_basis large_string, transcript_issue large_string, overlap_within_38 int64, explicit_stratum bool, causal_eligible bool, review_source large_string, basis large_string, printed_date_reading large_string, reported_clock large_string, place_note large_string, gazetteer_id string, country_code large_string, feature_code large_string, reference_lat double, reference_lon double, position_observed bool, historical_exposure bool, source_credit large_string, solar_30min_min_deg double, solar_30min_max_deg double, solar_30min large_string, solar_60min_min_deg double, solar_60min_max_deg double, solar_60min large_string, solar_90min_min_deg double, solar_90min_max_deg double, solar_90min large_string`
 
-**S146** · `JSON · eligible_pages, read_pages, volumes, lines, supported, joint, visual_review, review_sha256, causal_eligible, sha256`
+**S146** · `volume large_string, pdf_page int64, line int64, sha256 large_string, text large_string, word_count int64, max_run int64, aligned_share double, event bool, light bool, visibility bool, review bool, causal_eligible bool`
 
-**S147** · `volume large_string, pdf_page int64, line int64, sha256 large_string, scan_readable int64, single_stranding_verified int64, date_within_fy int64, event_time_verified int64, event_light_category large_string, event_visibility_verified int64, event_visibility_category large_string, location_basis large_string, transcript_issue large_string, overlap_within_38 int64, explicit_stratum bool, causal_eligible bool, review_source large_string`
+**S147** · `JSON · eligible_pages, read_pages, volumes, lines, supported, joint, visual_review, review_sha256, causal_eligible, sha256`
 
-**S148** · `sha1 large_string, station_id large_string, qid large_string, Artist large_string, Credit large_string, Attribution large_string, LicenseShortName large_string, LicenseUrl large_string, UsageTerms large_string, descriptionurl large_string, url large_string, title large_string, record_id large_string, anchor_basis large_string, height_anchor_mm double, physical_width_known bool, orthographic bool, basis_note large_string, changes large_string, thumb_sha256 large_string, mask_sha256 large_string, job large_string, review large_string, status large_string, score double, quality double, height_px int64, width_px int64, apparent_ratio double, xy_height_units list<element: list<element: double>>`
+**S148** · `volume large_string, pdf_page int64, line int64, sha256 large_string, scan_readable int64, single_stranding_verified int64, date_within_fy int64, event_time_verified int64, event_light_category large_string, event_visibility_verified int64, event_visibility_category large_string, location_basis large_string, transcript_issue large_string, overlap_within_38 int64, explicit_stratum bool, causal_eligible bool, review_source large_string`
 
-**S149** · `JSON · inputs, counts, screened, admitted, holdout, controls, models, prompt, conditional_reviews, n_reviewed, withheld_without_review, sha256, unverified`
+**S149** · `sha1 large_string, station_id large_string, qid large_string, Artist large_string, Credit large_string, Attribution large_string, LicenseShortName large_string, LicenseUrl large_string, UsageTerms large_string, descriptionurl large_string, url large_string, title large_string, record_id large_string, anchor_basis large_string, height_anchor_mm double, physical_width_known bool, orthographic bool, basis_note large_string, changes large_string, thumb_sha256 large_string, mask_sha256 large_string, job large_string, review large_string, status large_string, score double, quality double, height_px int64, width_px int64, apparent_ratio double, xy_height_units list<element: list<element: double>>`
 
-**S150** · `JSON · doi, outcome, inputs, results`
+**S150** · `JSON · inputs, counts, screened, admitted, holdout, controls, models, prompt, conditional_reviews, n_reviewed, withheld_without_review, sha256, unverified`
 
-**S151** · `JSON · casualty_rows, descriptive_ranges, designs, inputs_sha256, layers, origin, outputs_sha256, publishable, selected_passages, uslss_covers, uslss_near_duplicates`
+**S151** · `JSON · doi, outcome, inputs, results`
 
-**S152** · `source int16, deck int16, reports int64, moving int64, stationary int64, moving_vv int64, vv_valid int64, ww_valid int64, fog_code int64`
+**S152** · `JSON · casualty_rows, descriptive_ranges, designs, inputs_sha256, layers, origin, outputs_sha256, publishable, selected_passages, uslss_covers, uslss_near_duplicates`
 
-**S153** · `station_id large_string, year int16, reports int64, moving int64, stationary int64, moving_vv int64, inside_rounding int64, vv_valid int64, ww_valid int64, fog_code int64, low_vv int64, high_vv int64, daylight int64, night int64, bright_day int64, bright_night int64, fog_day int64, fog_night int64, observed_dates int64, months int64`
+**S153** · `source int16, deck int16, reports int64, moving int64, stationary int64, moving_vv int64, vv_valid int64, ww_valid int64, fog_code int64`
 
-**S154** · `JSON · license, inputs_sha256, original, moving_vv_relaxed, archives, hashes, individual, stations, station_years, station_days, pairs, traffic_observed, historical_treatment, windows, local_days_sha256`
+**S154** · `station_id large_string, year int16, reports int64, moving int64, stationary int64, moving_vv int64, inside_rounding int64, vv_valid int64, ww_valid int64, fog_code int64, low_vv int64, high_vv int64, daylight int64, night int64, bright_day int64, bright_night int64, fog_day int64, fog_night int64, observed_dates int64, months int64`
 
-**S155** · `JSON · stations_sha256, links_sha256, raw_pool_sha256, grid_count, excluded, records, pairs, context_rows, screen, estimable, estimate, traffic_observed, historical_exposure_observed, reasons`
+**S155** · `JSON · license, inputs_sha256, original, moving_vv_relaxed, archives, hashes, individual, stations, station_years, station_days, pairs, traffic_observed, historical_treatment, windows, local_days_sha256`
 
-**S156** · `reference_id large_string, source_id large_string, source_name large_string, source_record_id large_string, source_url large_string, raw_sha256 large_string, license large_string, loss_year int64, loss_month int64, loss_day int64, loss_date_precision large_string, cause_harmonized large_string, is_night_mentioned bool, is_day_mentioned bool, has_fog_mention bool, position_uncertainty_class large_string, position_uncertainty_m_est double, coincident bool, causal_eligible bool`
+**S156** · `JSON · stations_sha256, links_sha256, raw_pool_sha256, grid_count, excluded, records, pairs, context_rows, screen, estimable, estimate, traffic_observed, historical_exposure_observed, reasons`
 
-**S157** · `reference_id large_string, station_id large_string, distance_m double, rank int64`
+**S157** · `reference_id large_string, source_id large_string, source_name large_string, source_record_id large_string, source_url large_string, raw_sha256 large_string, license large_string, loss_year int64, loss_month int64, loss_day int64, loss_date_precision large_string, cause_harmonized large_string, is_night_mentioned bool, is_day_mentioned bool, has_fog_mention bool, position_uncertainty_class large_string, position_uncertainty_m_est double, coincident bool, causal_eligible bool`
 
-**S158** · `volume large_string, left_page int64, side int64, pdf_page int64, line int64, job large_string, ocr_sha256 large_string, text large_string, ended bool, number large_string, parsed bool, name large_string, latitude large_string, longitude large_string, miles large_string, appearance large_string, light_ft large_string, building_ft large_string, years large_string, apparatus large_string`
+**S158** · `reference_id large_string, station_id large_string, distance_m double, rank int64`
 
-**S159** · `volume large_string, left_page int64, number large_string, line_left int64, name large_string, latitude large_string, longitude large_string, miles large_string, line_right int64, appearance large_string, light_ft large_string, building_ft large_string, years large_string, apparatus large_string, year_field large_string, printed_year_tokens list<element: string>, lat double, lon double, candidate_station_id large_string, approx_distance_m double, causal_eligible bool, light_ft_first large_string, building_ft_first large_string, years_first large_string, apparatus_first large_string, repeated bool, light_ft_confirmed bool, building_ft_confirmed bool, years_confirmed bool, apparatus_confirmed bool`
+**S159** · `volume large_string, left_page int64, side int64, pdf_page int64, line int64, job large_string, ocr_sha256 large_string, text large_string, ended bool, number large_string, parsed bool, name large_string, latitude large_string, longitude large_string, miles large_string, appearance large_string, light_ft large_string, building_ft large_string, years large_string, apparatus large_string`
 
-**S160** · `JSON · pages, renders, complete, lines, parsed, pairs, first_pass_pairs, by_book, possible_coordinates, candidate_station_links, repeated, agreements, validation, sha256, causal_eligible`
+**S160** · `volume large_string, left_page int64, number large_string, line_left int64, name large_string, latitude large_string, longitude large_string, miles large_string, line_right int64, appearance large_string, light_ft large_string, building_ft large_string, years large_string, apparatus large_string, year_field large_string, printed_year_tokens list<element: string>, lat double, lon double, candidate_station_id large_string, approx_distance_m double, causal_eligible bool, light_ft_first large_string, building_ft_first large_string, years_first large_string, apparatus_first large_string, repeated bool, light_ft_confirmed bool, building_ft_confirmed bool, years_confirmed bool, apparatus_confirmed bool`
 
-**S161** · `volume large_string, left_page int64, number large_string, light_ft_reference large_string, building_ft_reference large_string, years_reference large_string, split large_string, line_left double, name large_string, latitude large_string, longitude large_string, miles large_string, line_right double, appearance large_string, light_ft large_string, building_ft large_string, years large_string, apparatus large_string, year_field large_string, printed_year_tokens list<element: string>, lat double, lon double, candidate_station_id large_string, approx_distance_m double, causal_eligible bool, _merge dictionary<values=string, indices=int8, ordered=0>, matched bool, light_ft_exact bool, building_ft_exact bool, years_exact bool, legible_years bool, years_sequence bool, method large_string, light_ft_first large_string, building_ft_first large_string, years_first large_string, apparatus_first large_string, repeated bool, light_ft_confirmed bool, building_ft_confirmed bool, years_confirmed bool, apparatus_confirmed bool`
+**S161** · `JSON · pages, renders, complete, lines, parsed, pairs, first_pass_pairs, by_book, possible_coordinates, candidate_station_links, repeated, agreements, validation, sha256, causal_eligible`
 
-**S162** · `JSON · inputs, sha256, model, threshold, features, gate, provider, external, external_25m`
+**S162** · `volume large_string, left_page int64, number large_string, light_ft_reference large_string, building_ft_reference large_string, years_reference large_string, split large_string, line_left double, name large_string, latitude large_string, longitude large_string, miles large_string, line_right double, appearance large_string, light_ft large_string, building_ft large_string, years large_string, apparatus large_string, year_field large_string, printed_year_tokens list<element: string>, lat double, lon double, candidate_station_id large_string, approx_distance_m double, causal_eligible bool, _merge dictionary<values=string, indices=int8, ordered=0>, matched bool, light_ft_exact bool, building_ft_exact bool, years_exact bool, legible_years bool, years_sequence bool, method large_string, light_ft_first large_string, building_ft_first large_string, years_first large_string, apparatus_first large_string, repeated bool, light_ft_confirmed bool, building_ft_confirmed bool, years_confirmed bool, apparatus_confirmed bool`
 
-**S163** · `id large_string, record_id large_string, qid large_string, admitted bool, structure_only_prob double, structure_only bool, context_prob double, context bool, no_qid_prob double, no_qid bool, held_out_provider bool`
+**S163** · `JSON · inputs, sha256, model, threshold, features, gate, provider, external, external_25m`
 
-**S164** · `JSON · gate, inputs, spatial_support, coverage, mixed_class_sources, without_weak_training_label, without_lighthouse_leading_role, lighthouses_also_used_for_leading, without_earlier_nz_chronicles`
+**S164** · `id large_string, record_id large_string, qid large_string, admitted bool, structure_only_prob double, structure_only bool, context_prob double, context bool, no_qid_prob double, no_qid bool, held_out_provider bool`
 
-**S165** · `m double, gap double, source large_string, source_id large_string, country large_string, station_type large_string, positive bool, id large_string, qid large_string, core bool, extended bool, pred bool, weak_label int64, seen bool`
+**S165** · `JSON · gate, inputs, spatial_support, coverage, mixed_class_sources, without_weak_training_label, without_lighthouse_leading_role, lighthouses_also_used_for_leading, without_earlier_nz_chronicles`
 
-**S166** · `JSON · inputs, radii, status, mixed_ibge_group_as_positive, full_control_sha256, rows_local_only, pairs_sha256`
+**S166** · `m double, gap double, source large_string, source_id large_string, country large_string, station_type large_string, positive bool, id large_string, qid large_string, core bool, extended bool, pred bool, weak_label int64, seen bool`
 
-**S167** · `JSON · inputs, gate, seed, replicates, cutoff, thresholds_m, radii, holdout_requested, models, admission_audit, scores_sha256`
+**S167** · `JSON · inputs, radii, status, mixed_ibge_group_as_positive, full_control_sha256, rows_local_only, pairs_sha256`
 
-**S168** · `id large_string, record_id large_string, admitted bool, held_out_provider bool, role_full double, role_score double, role bool, anonymous_full double, anonymous_score double, anonymous bool, proposed bool, source large_string, separation_m double, reverse_gap_m double, reference_type large_string, reference_id large_string, crossfit_positive bool, port_sensitivity bool`
+**S168** · `JSON · inputs, gate, seed, replicates, cutoff, thresholds_m, radii, holdout_requested, models, admission_audit, scores_sha256`
 
-**S169** · `JSON · inputs, scores_sha256, positive, negative, coefficients, intercept, all, without_qid, by_provider, terms, code_sha256, gate`
+**S169** · `id large_string, record_id large_string, admitted bool, held_out_provider bool, role_full double, role_score double, role bool, anonymous_full double, anonymous_score double, anonymous bool, proposed bool, source large_string, separation_m double, reverse_gap_m double, reference_type large_string, reference_id large_string, crossfit_positive bool, port_sensitivity bool`
 
-**S170** · `id large_string, record_id large_string, score double, evaluation large_string, source_class large_string, source large_string, source_id large_string, separation_m double, recheck bool, guarded bool`
+**S170** · `JSON · inputs, scores_sha256, positive, negative, coefficients, intercept, all, without_qid, by_provider, terms, code_sha256, gate`
 
-**S171** · `USAorder int64, LRR double, LCI90 double, DateRange large_string, BIAS_appli large_string, State large_string, PubLink large_string, site_id string, gap_m double, axis_gap_deg double`
+**S171** · `id large_string, record_id large_string, score double, evaluation large_string, source_class large_string, source large_string, source_id large_string, separation_m double, recheck bool, guarded bool`
 
-**S172** · `JSON · doi, source, inputs, code, transects, series, links, matched_transects, primary_m, max_degrees, min_transects, radii, posthoc, calibrated, outputs`
+**S172** · `USAorder int64, LRR double, LCI90 double, DateRange large_string, BIAS_appli large_string, State large_string, PubLink large_string, site_id string, gap_m double, axis_gap_deg double`
 
-**S173** · `site_id large_string, transects int64, min_gap_m double, long_rate_m_yr double, retreat_share double, advance_share double, last_year int64, lat double, lon double, sen_m_yr double, review_count int8, shift_m double, check_position bool, east_m double, north_m double, zone int64, cell_x int64, cell_y int64, radius_m int64, nonoverlap bool`
+**S173** · `JSON · doi, source, inputs, code, transects, series, links, matched_transects, primary_m, max_degrees, min_transects, radii, posthoc, calibrated, outputs`
 
-**S174** · `source_id large_string, lamp_id int64, role large_string, mode large_string, height_m double, fixed_cd double, effective_cd double, published_nm double, expression large_string, rhythm large_string, timing large_string, phases_ms large_string, period_ms int32, predicted_100_cd double, predicted_200_cd double, allard_nm double`
+**S174** · `site_id large_string, transects int64, min_gap_m double, long_rate_m_yr double, retreat_share double, advance_share double, last_year int64, lat double, lon double, sen_m_yr double, review_count int8, shift_m double, check_position bool, east_m double, north_m double, zone int64, cell_x int64, cell_y int64, radius_m int64, nonoverlap bool`
 
-**S175** · `JSON · rows, timing, all_lamps, by_signal, source_sha256`
+**S175** · `source_id large_string, lamp_id int64, role large_string, mode large_string, height_m double, fixed_cd double, effective_cd double, published_nm double, expression large_string, rhythm large_string, timing large_string, phases_ms large_string, period_ms int32, predicted_100_cd double, predicted_200_cd double, allard_nm double`
 
-**S176** · `source large_string, source_id large_string, name large_string, lat double, lon double, country large_string, station_type large_string, status large_string, adm_id null, national_id large_string, focal_height_m double, tower_height_m double, nominal_range_nm double, light_characteristic large_string, all_characteristics large_string, sector_count int64, sectors_json large_string, has_fog_signal bool, has_racon bool, structure_desc large_string, year_reference_raw large_string, date_semantics large_string, vintage_date large_string, license large_string, license_tier large_string, url large_string, raw_file large_string, raw_sha256 large_string`
+**S176** · `JSON · rows, timing, all_lamps, by_signal, source_sha256`
 
-**S177** · `JSON · generated_utc, new_catalogs_rows, new_sectors_rows, by_source`
+**S177** · `source large_string, source_id large_string, name large_string, lat double, lon double, country large_string, station_type large_string, status large_string, adm_id null, national_id large_string, focal_height_m double, tower_height_m double, nominal_range_nm double, light_characteristic large_string, all_characteristics large_string, sector_count int64, sectors_json large_string, has_fog_signal bool, has_racon bool, structure_desc large_string, year_reference_raw large_string, date_semantics large_string, vintage_date large_string, license large_string, license_tier large_string, url large_string, raw_file large_string, raw_sha256 large_string`
 
-**S178** · `source large_string, source_id large_string, sector_idx int64, start_deg double, end_deg double, color large_string, range_nm double, characteristic large_string, license_tier large_string`
+**S178** · `JSON · generated_utc, new_catalogs_rows, new_sectors_rows, by_source`
 
-**S179** · `JSON · source, years, qualified_weather_stations, locations, within_km, sha256`
+**S179** · `source large_string, source_id large_string, sector_idx int64, start_deg double, end_deg double, color large_string, range_nm double, characteristic large_string, license_tier large_string`
 
-**S180** · `station_id large_string, weather_km double, station large_string`
+**S180** · `JSON · source, years, qualified_weather_stations, locations, within_km, sha256`
 
-**S181** · `station large_string, lat double, lon double, elevation_m double, days int64, fog_reports int64, mean_le_1nm int64, mean_le_5nm int64, years int64, month_days list<element: int64>, month_fog_reports list<element: int64>, month_mean_le_5nm list<element: int64>, fog_reports_per_100_days double, low_visibility_day_pct double`
+**S181** · `station_id large_string, weather_km double, station large_string`
 
-**S182** · `record_id large_string, source large_string, kind large_string, timing large_string, signature large_string, audio large_string, racon large_string`
+**S182** · `station large_string, lat double, lon double, elevation_m double, days int64, fog_reports int64, mean_le_1nm int64, mean_le_5nm int64, years int64, month_days list<element: int64>, month_fog_reports list<element: int64>, month_mean_le_5nm list<element: int64>, fog_reports_per_100_days double, low_visibility_day_pct double`
 
-**S183** · `label large_string, footnote large_string, site large_string, character_group large_string, lenticular_mark double, sea_height_m double, millas double, annual_cost_reales double, qualification large_string, observed_status_year int64, operating_claim bool, source_url large_string, attribution large_string, pdf_page int64, printed_page int64, row int64, pdf_sha256 large_string, table_sha256 large_string, basis large_string`
+**S183** · `record_id large_string, source large_string, kind large_string, timing large_string, signature large_string, audio large_string, racon large_string`
 
-**S184** · `JSON · lista`
+**S184** · `label large_string, footnote large_string, site large_string, character_group large_string, lenticular_mark double, sea_height_m double, millas double, annual_cost_reales double, qualification large_string, observed_status_year int64, operating_claim bool, source_url large_string, attribution large_string, pdf_page int64, printed_page int64, row int64, pdf_sha256 large_string, table_sha256 large_string, basis large_string`
 
-**S185** · `label large_string, source_year_from int64, source_year_to int64, submerged_m double, base_lantern_above_water_m double, height_m double, diam_base_m double, diam_tide_m double, diam_tower_base_m double, diam_shaft_top_m double, wall_start_m double, wall_top_m double, door_m double, tower_reales double, lamp_reales double, total_reales double, height_residual_mm int64, height_mm int64, diam_base_mm int32, diam_tide_mm int32, diam_tower_base_mm int32, diam_shaft_top_mm int32, source_url large_string, attribution large_string, pdf_page int64, printed_page int64, row int64, pdf_sha256 large_string, table_sha256 large_string, basis large_string`
+**S185** · `JSON · lista`
 
-**S186** · `record_id large_string, light_id large_string, entity_id string, range_nm double, lat double, lon double, focal_m double, station_id large_string, reason large_string, sectors large_string, job large_string, shard large_string, status large_string, features double, ground_m double, samples double, kernel_ms double, unobstructed double, shadow double, beyond_horizon double, n_az double, radius_m double`
+**S186** · `label large_string, source_year_from int64, source_year_to int64, submerged_m double, base_lantern_above_water_m double, height_m double, diam_base_m double, diam_tide_m double, diam_tower_base_m double, diam_shaft_top_m double, wall_start_m double, wall_top_m double, door_m double, tower_reales double, lamp_reales double, total_reales double, height_residual_mm int64, height_mm int64, diam_base_mm int32, diam_tide_mm int32, diam_tower_base_mm int32, diam_shaft_top_mm int32, source_url large_string, attribution large_string, pdf_page int64, printed_page int64, row int64, pdf_sha256 large_string, table_sha256 large_string, basis large_string`
 
-**S187** · `JSON · batch_sha256, directional_vetoes, ids, report, sha256`
+**S187** · `record_id large_string, light_id large_string, entity_id string, range_nm double, lat double, lon double, focal_m double, station_id large_string, reason large_string, sectors large_string, job large_string, shard large_string, status large_string, features double, ground_m double, samples double, kernel_ms double, unobstructed double, shadow double, beyond_horizon double, n_az double, radius_m double`
 
-**S188** · `fid_opt large_string, light_id large_string, kind large_string, colour large_string, visibility_nm int64, geodesic_km2 double, cell_km2 double, geometry binary`
+**S188** · `JSON · batch_sha256, directional_vetoes, ids, report, sha256`
 
-**S189** · `JSON · batch_sha256, ids, report, sha256`
+**S189** · `fid_opt large_string, light_id large_string, kind large_string, colour large_string, visibility_nm int64, geodesic_km2 double, cell_km2 double, geometry binary`
+
+**S190** · `JSON · batch_sha256, ids, report, sha256`
