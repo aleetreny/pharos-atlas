@@ -10,7 +10,8 @@ from .sources import write, sha
 from .optics.__main__ import area_km2
 from .optics.dem import NOTICE
 from .optics.engine import GEOD, SHADOW, VISIBLE, MISSING
-from .optics.geometry import vectorize, write_vectors
+from .optics.geometry import vectorize, write_vectors, valid_multi, polygon_parts
+import shapely as sh
 from .optics.photometry import NM, VISIBILITIES
 
 VECTORS = ROOT / "vectors"
@@ -54,7 +55,21 @@ def decode(item, path):
         actual = GEOD.geometry_area_perimeter(geom)[0] / 1e6
         expected = area_km2(mask, edges, float(step))
         if actual <= 0 or abs(actual / expected - 1) > 0.002:
-            raise ArithmeticError("Area mismatch")
+            # At a cut through the origin a polar polygon can have a pinched ring.
+            # Reproject independent wedges before dissolving common boundaries.
+            wedges = [
+                vectorize(
+                    mask[i : i + 24], edges[i : i + 25], float(step), float(x), float(y)
+                )
+                for i in range(0, len(mask), 24)
+                if mask[i : i + 24].any()
+            ]
+            geom = sh.orient_polygons(
+                valid_multi(list(polygon_parts(sh.union_all(wedges))))
+            )
+            actual = GEOD.geometry_area_perimeter(geom)[0] / 1e6
+            if actual <= 0 or abs(actual / expected - 1) > 0.002:
+                raise ArithmeticError(f"Area mismatch {actual}/{expected}")
         rows.append(
             dict(
                 fid_opt=f"{key}/{kind}/{v}/{c}",
@@ -97,7 +112,28 @@ def export(batch):
                 diag["error"] = str(exc)
             ids[item["light_id"]] = diag
         try:
-            report = write_vectors(features, folder) if features else {"features": 0}
+            for extent, grid in (
+                (16384, 0),
+                (32768, 0),
+                (65536, 0),
+                (32768, 4.77731426782),
+                (65536, 9.55462853565),
+                (65536, 19.1092570713),
+            ):
+                try:
+                    report = (
+                        write_vectors(
+                            features, folder, extent=extent, display_grid_m=grid
+                        )
+                        if features
+                        else {"features": 0}
+                    )
+                    break
+                except ValueError as err:
+                    if "PMTiles" not in str(err) or grid > 15:
+                        raise
+                    for name in ("views.fgb", "views.parquet", "views.pmtiles"):
+                        (folder / name).unlink(missing_ok=True)
         except Exception as exc:
             return (str(batch), type(exc).__name__, str(exc)[:220])
         (folder / "NOTICE.txt").write_text(

@@ -56,7 +56,6 @@ def stacks(
     never=False,
     exclusion=0,
 ):
-    n = len(date)
     rel = np.arange(-window, window + 1)
     treated = np.flatnonzero(light & (date >= 1760) & (date <= 1900))
     years = date[treated, None].astype(int) + shift + rel
