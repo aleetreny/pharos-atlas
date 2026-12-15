@@ -2,6 +2,8 @@
 
 El [contrato de datos](../docs/FRONTEND_DATA_CONTRACT.md) describe el contenido que se puede consultar. [La auditoría](../research/audits/FINAL_COMPLETENESS_AUDIT.md) fija qué puede afirmarse con esos datos. El directorio de entrega no se publica automáticamente.
 
+El [complemento opcional del atlas](../research/atlas_extra.md) se consulta desde `data/processed/atlas_extra/atlas_extra.duckdb` por `station_id`. Incluye programas ópticos, cuencas adicionales, alternativas fotográficas y atributos documentales. Su manifiesto y sus capas son independientes del corte congelado 0.5.6.
+
 ## Verificación desde la raíz del repositorio
 
 Se necesita la caché local de originales, inferencias, referencias y procesados. Los datos pesados se excluyen de Git. Un clon vacío no reproduce los archivos sin esas instantáneas y los sitios de origen pueden cambiar. El siguiente bloque no inicia trabajos en Modal. Usa el entorno científico existente en este equipo.

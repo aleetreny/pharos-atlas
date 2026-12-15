@@ -1,0 +1,704 @@
+review_id,station_id,sha1,origin,link_status,link_note,reviewer_kind,human_validated
+A003,wd:Q10279205,ae5fdaac2f894b7e0a975b0b3e43f89665cf084e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A004,wd:Q5142102,6d18b431c731973cb5d48165ec41c97b40ea6c86,P18,p18_direct_verified,Small native thumbnail (200x184 px); NPS public-domain photo matches Colchester Reef Light,ai_agent_metadata_audit,False
+A005,wd:Q8052543,7132a389d2c7ad83b1d97bc678c45521b3d09470,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A006,wd:Q7260548,fc5126ef6f07914c95379ee7930ae5b96757a3a2,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A007,wd:Q55117002,7c1bcff433bf1250622ef843399903656353764e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A008,wd:Q1209895,03550d417e1f888794617bf0bc9ad37cb4a2dce1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A009,wd:Q45324387,44e1d6626c6c8b01d852ffa1c60eb71457ace782,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A011,wd:Q105648172,0e242b864a2021642b8a87225e538c4207965687,P18,p18_direct_generic_title,Nearby town only ('Ramena'); link relies on Wikidata P18 claim,ai_agent_metadata_audit,False
+A015,wd:Q24849233,c62e8b19defd7723ea14b51f75ea5130f7e1ebd8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A017,wd:Q28375795,daf4049d07992199c432ae645492cfc16a863a88,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A019,wd:Q28124807,5bc6cdc9fe0edb486f23f4472f56e85cc1a61b73,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A020,wd:Q7859191,2bc13ef9094825ae3771bd10b3a717b544259b5b,P18,p18_direct_verified,Relocated historic North Pierhead Light at Rogers Street Fishing Village Museum,ai_agent_metadata_audit,False
+A024,wd:Q5042885,c9512055a577888cbc3523da2d88e3098ac96a1e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A027,wd:Q109232559,36e1b3acc85d39cd79f7101f60c32e876c4291c1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A029,wd:Q10280141,668297b240a331b1f9221237359726ac2a4aa866,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A030,wd:Q28874338,36bea4eaeeab1ee7ea263ec92f1450b56c9d8da5,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A032,wd:Q9300521,d9cd5760f1f64eb43409742990d275f949a683c6,P18,p18_direct_verified,Abbreviation 'CSV' matches Cabo de São Vicente,ai_agent_metadata_audit,False
+A038,wd:Q5856436,fe161c0d5a897a9275ef558e47ba1f6f6aed17c0,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A039,wd:Q38913648,db02f509446d4a1e85f861d439ae350fa13a1752,P18,p18_direct_generic_title,Camera/photographer generic title ('0144 SMED Photography'); relies on Wikidata P18,ai_agent_metadata_audit,False
+A040,wd:Q61415892,87c1571ca894f2c4f8a3aa645cbfe1badcea0e9b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A041,wd:Q12336758,91e8ff30c06fd29ec413b05b7080698bc507a781,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A043,wd:Q10480255,4b53912d71981bcb40e95be824cb05b0da99a883,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A044,wd:Q7017273,52ba8d7d5a0859249a3162eea9fb074974fb78bf,P18,p18_direct_verified,Alternate official name 'Plum Island Lighthouse',ai_agent_metadata_audit,False
+A045,wd:Q3739791,2276a56243b32c43d331ea7845b4db20777ddc06,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A046,wd:Q28374944,68f5aab4ed6dd0e4857299fdc8995bbd2ec2fb8c,P18,p18_direct_mismatch_or_risk,Title says '(ant.)' (anterior/front) while station is Range Rear,ai_agent_metadata_audit,False
+A047,wd:Q7083724,77975ff80cd3b5c19a0ff7dec7431b9b2baa0591,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A050,wd:Q5680754,06ee022622464f5c81fd67053cf9f1f45d0d5a8f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A051,wd:Q29856343,600a359d5a83aed402d0736f59f6c03207a2d6d4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A053,wd:Q3376538,4178a1fc0de195bc236959daac2d06439f3439df,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A060,wd:Q11234333,e97d80f10c8bd3385357d08bae814216d28b6781,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A061,wd:Q3741881,26a610a2653944dd929c8f3e8f28866ee4369bc9,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A062,wd:Q29982274,4e94e289aacc31016fea07903f28a6cf1900925e,P18,p18_direct_verified,Valencian name 'Cap de l'Horta' matches Cabo de las Huertas,ai_agent_metadata_audit,False
+A064,wd:Q141530170,200a5753da2b5a1e8ccbbce355a4b14a24838927,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A065,wd:Q6147476,6922a1905f59ee5c1caf6b099639ae613f3f86e9,P18,p18_direct_verified,Memorial lighthouse matches release station_id wd:Q6147476 (Titanic Memorial),ai_agent_metadata_audit,False
+A066,wd:Q55051743,5341ca3dea51f4d7577d463ba7c6caf51de1a7df,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A067,wd:Q4878099,b2e6b910baebb6489f77641854280c96b63bfa93,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A068,wd:Q28374994,1f9926412e4f3f227d6e776b62e119ef5902d18e,P18,p18_direct_verified,Jèrriais name matches Sorel Point,ai_agent_metadata_audit,False
+A070,wd:Q3378553,f70d1bcda8e0eef1face00b4ee37589e6d09934d,P18,p18_direct_verified,Alternate official name 'Phare Cap Blanc' at Cap Bénat,ai_agent_metadata_audit,False
+A073,wd:Q5758878,9be66b0ff81f03f3f387840f1cc4b33b715c1cbb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A075,wd:Q7083329,512b805e076250ec99b9b2b32c3f9bf343bdf9e9,P18,p18_direct_mismatch_or_risk,2003 replica of the demolished 1873 Olcott Light; held out as non-original replica,ai_agent_metadata_audit,False
+A076,wd:Q1657846,14dc1085700a198495f7acf6454cb219938ec1cd,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A078,wd:Q3376488,ab274810f86a0bebd4c9a533186affd02bf96fcd,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A079,wd:Q4785961,dce52baff4cfb6e0a7c9f46c07c5b0dea0708447,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A080,wd:Q7975085,0585112a59059ea59b8a35bd689f9e1cb2cf2df9,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A082,wd:Q4924664,11c2d9cb6cdc28ae4cc997ffc57463ef66e5b5f4,P18,p18_direct_mismatch_or_risk,Title explicitly states 'Rebuilt' (2008 replica of burned 1851 Blakistone Light),ai_agent_metadata_audit,False
+A083,wd:Q15217844,d786c1874487ace642d414703f95ff18ef8d4551,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A084,wd:Q1034459,1bc7f046b734ed23ae695ad29790288116bd3610,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A085,wd:Q15225715,3331f3b73287ef8130ff8f9ef176c030a7824f0d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A086,wd:Q13035108,2405b142ee757f08ac3c618fd99b4fd20ff3feec,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A087,wd:Q5315389,bc1aff58ed94dec00ecac9185191b23e1cb904b9,P18,p18_direct_verified,Alternate official name 'Point Gratiot Light',ai_agent_metadata_audit,False
+A088,wd:Q30302794,5c175d40fd7d77bdfa4f52236377052a46354fc0,P18,p18_direct_verified,Common name 'Faro de Ceuta' matches Punta Almina,ai_agent_metadata_audit,False
+A090,wd:Q4767932,142e3e03837301423011c7660c80be8e6a4e1af4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A092,wd:Q62006302,cf450fd19180fc0940d31e3d227c3c6b5b4ba3b4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A094,wd:Q67123634,2988974eb258b92998c3faaa3219f41d62e9bac0,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A095,wd:Q28465947,997b466a74ec66d3244d072e6ebf75a861f9b7b3,P18,p18_direct_verified,Memorial lighthouse in Roath Park matches release station_id wd:Q28465947 (Scott Memorial),ai_agent_metadata_audit,False
+A098,wd:Q105192745,8574a91295dc13f91aa447ed8c4ab72ab26e8ea4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A105,wd:Q42329572,eca74cfd70695c677eb195c40353f30920df518c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A106,wd:Q3269761,3cec8b89508fcb8d085faaf6b4f99c7f2772708c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A107,wd:Q11295266,616bc7bc32872df6c10df9350249896df42d1a89,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A108,wd:Q28375586,4c4bec6eb838bb86b5ed79caf25d3311cf01b54c,P18,p18_direct_verified,Exmouth WA location matches Vlamingh Head Lighthouse,ai_agent_metadata_audit,False
+A109,wd:Q24882616,277cb60dd95f040b009397f6719ac435b5ccc222,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A117,wd:Q58623595,b8ad30879b189e525a7982870af1f3adec615d33,P18,p18_direct_generic_title,Generic Panoramio title ('Lighthouse at Sea'); relies on Wikidata P18,ai_agent_metadata_audit,False
+A119,wd:Q5856309,3bd847b70f3d57e57aec9be158c4f7cde41d9645,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A120,wd:Q16555269,e3822f938e0cac06510a63a2cecd2bba52579064,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A121,wd:Q7842389,f984ef8db2785dd384f83c2f61071ff20a976f83,P18,p18_direct_mismatch_or_risk,"Title names 'Trinidad Memorial Lighthouse' (1949 memorial/replica), distinct from Trinidad Head Light",ai_agent_metadata_audit,False
+A123,wd:Q55611926,1b0600e91401787eac3f85d5dba3078f4bed44ef,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A124,wd:Q26455455,d7005828d0806ae10dac88e8c52caa484a525ce5,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A125,wd:Q10280110,dcb2d686866db3303a026450050a99ecbe58edf9,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A126,wd:Q115974952,832405351e72a6d4ddde1d2f5bcf6f6f3a305202,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A127,wd:Q7376081,e6850e934e4ed0d8224041330ab9d6a5c00b52bd,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A129,wd:Q3378357,4690d634dbce712acd8e8db53a2893d4b2139529,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A131,wd:Q2224112,60a90bc1af41a988ccdfec3047896bbec2a2ab7c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A132,wd:Q5471861,d029c119f311401360441ec446a25e969b817f0c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A135,wd:Q108887969,803de16e81905537b3078e2d5b0f74022e0931c3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A138,wd:Q30092979,c616473c546547cbe05cbad0b8ca158783ca9ee0,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A141,wd:Q107642596,430d7e334a0425e3949e8e378ef36e675796af6d,P18,p18_direct_verified,Geierswalde location matches Leuchtturm Lausitz,ai_agent_metadata_audit,False
+A143,wd:Q59134413,65708f0beccc0463ea53cf5a9902f79b438127c7,P18,p18_direct_mismatch_or_risk,"Title names Nassau Water Tower ('TORRE DEL AGUA'), not Fort Fincastle masonry lighthouse itself",ai_agent_metadata_audit,False
+A144,wd:Q30018280,55e283967f94e6cc04866c306c0e9bd67f6fd1e7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A145,wd:Q1795607,f50709eb55d9a6ba8725a015831b6ce15606a534,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A148,wd:Q33131705,6cd99e0c044cfd9284b2154178514820a7db2186,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A149,wd:Q28376182,3b3229ccd1960f9891e4e53c6a42078aae808f6a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A152,wd:Q3378457,c16b0d09628b1b78ef1a6d654d3d058f5244a2fb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A157,wd:Q744547,0222241d2c35cb52ab31da6b529024188f3d6270,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A163,wd:Q438067,ec38618bef4f520cb7e7b209124b52ac1c6dd63f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A165,wd:Q5856363,b7bf21f4a0632c7878e9b9eefddd68a738334745,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A166,wd:Q8960894,1ec08838080e5cd2e0eb27e5405142d219f72722,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A168,wd:Q7260562,a5a2a451d7e6fdcea8df30edf649c670ac6b3cfd,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A169,wd:Q39751322,0b2c0184c44ac991f79036f2ce583c4b5727de6c,P18,p18_direct_mismatch_or_risk,Title names 'Citadelle byzantine 9.jpg' with no lighthouse/Chebba corroboration; fortress ruin only,ai_agent_metadata_audit,False
+A171,wd:Q2514051,b8a93d01a404897244051b89db17dc99f96ba377,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A172,wd:Q17674295,51cdbf2b52b2ab2407135e58b10f3ce48e6fe2cc,P18,p18_direct_verified,Harwich Low Lighthouse houses Harwich Maritime Museum,ai_agent_metadata_audit,False
+A173,wd:Q118583042,c74304c8bbe65f391f93948f244a3d83b5bafd1b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A175,wd:Q8960876,f393aa39dc14d31412d8e815a7cbb1c58f22f85d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A179,wd:Q7439903,6a37700a63dd6af10f33d28e147efc824be01981,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A180,wd:Q7208082,118144078bc71d181b3cf676d54ce35b1f1e2a50,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A181,wd:Q28376178,1099c79155ad5c12b6ca1d1f478657c22903cd74,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A183,wd:Q28374603,e1acece10eb1aafd99b81c7a78543b25666c1849,P18,p18_direct_verified,Official name 'Torre lanterna Montorsoli' (Messina) matches Punta San Raineri,ai_agent_metadata_audit,False
+A184,wd:Q109354690,cfb06e9c6afa61f69152bd335529d31e90202607,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A186,wd:Q31431727,fc6fbfd55e056eb7119bb7f4e2b4933c88eeb2bf,P18,p18_direct_verified,Gasparilla Island State Park = Port Boca Grande Lighthouse,ai_agent_metadata_audit,False
+A187,wd:Q3378444,253293d0bfe7c30c0193b3a98e65033c3cc93215,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A189,wd:Q28374562,2c21468e2b9dd35c5d3a7dac150f1f09bfca4055,P18,p18_direct_mismatch_or_risk,Misnamed filename 'Fort CARRE.jpg' (wrong fort name) and 1.8 m from sibling station wd:Q1409002 (A245),ai_agent_metadata_audit,False
+A190,wd:Q1798958,074bf2a53a18b898c5871c61c94e88e0a58eda8b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A191,wd:Q62422882,c2d42273997a758bf50b77b812869c8c1892ab34,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A192,wd:Q6112569,c9ade175b0661ab1f8bcd74249b8833b48d1766e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A197,wd:Q14716282,b480c995dfba0ca232e75f813f3a2a4f0278ef15,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A198,wd:Q21486130,8b7c8b8d4f9c0ca09f259635616c98393e44a78e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A201,wd:Q21639906,7e770352496695c5f95b37498957ee77daabfcef,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A203,wd:Q78334092,7944dd16b11bcb13d22176c24cc2e94b3217ef6e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A208,wd:Q40549204,cba396e506bfc89d88950a568a4e6c5f3209e3c7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A209,wd:Q2460201,bec46a64bad507c66dd9d374f2b64a331a912dae,P18,p18_direct_verified,Tunø Kirke tower directly serves as Tunø Lighthouse,ai_agent_metadata_audit,False
+A213,wd:Q14709506,0d74d6efc01495c30cde12ee09857b0516b94b8b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A215,wd:Q11309665,3fc36d3b4aa9bfbb21f04e244d1c9bf0ef30e4bb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A217,wd:Q7084172,7d442200bf2eab2339e042ed979f0dc78e2fcda9,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A218,wd:Q115605018,dedce7d10e5fa3d3b55853302f6dd4980af2d98a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A222,wd:Q3499472,81dc23832af5bce963501bb1b271adfec58f323b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A223,wd:Q16307767,630942c446c2e3d5a7ce88bf1217d1c20d3b9de2,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A227,wd:Q28374829,6d3220c4454c572f49adc6551feb6a2c3799f6a4,P18,p18_direct_generic_title,Island/city only ('Ilha do Mel - Paranaguá'); relies on Wikidata P18,ai_agent_metadata_audit,False
+A235,wd:Q5443684,7df8ca2b3e01ca2694830e5b9fe944af7a6d2954,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A238,wd:Q16555267,47b3f6227cc64626479a2ac511dd8fda7013f233,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A239,wd:Q7084510,201d6da4c1d886bd873c00e896d81626453d069c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A241,wd:Q62030825,6a7cae4f4486932bc664a67366c23e545894e126,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A242,wd:Q33134014,c4c4f9eaa49bd178c6c434e5dfc626b9ae9f4127,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A245,wd:Q1409002,d9d1fa2e90e371b6f96786a9d64817ca0b0b620c,P18,p18_direct_verified,Release 0.5.6 sibling station 1.8 m from wd:Q28374562 (Wisłoujście Lighthouse); fortress QID includes the historic lighthouse tower,ai_agent_metadata_audit,False
+A246,wd:Q33231846,853fcca8590f6fc57f14e7f09306abe94dcaed0e,P18,p18_direct_verified,Russian 'Церковь-маяк на Секирной горе' (church-lighthouse) matches Solovetsky lighthouse,ai_agent_metadata_audit,False
+A249,wd:Q6275284,68e981c009d81d1099d327468af3941883e5e1e0,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A253,wd:Q137566498,1040267be3e35d93cfd16703cbda645dee84c82b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A259,wd:Q28465916,74994a18158791d327611c7cf92fbb95f3ef92bb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A261,wd:Q30015062,747c209784172e7d83d2f8ad5a42d56d672c4bfb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A262,wd:Q3715786,ca0f45ff26205f48bb950d87cc919d05fab90488,P18,p18_direct_verified,Dover Castle Roman Pharos matches Dubris Pharos,ai_agent_metadata_audit,False
+A270,wd:Q218118,8c409f4c900ea82a52bd1d2653e95c15cdf04857,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+A272,wd:Q1768822,157b00f9ca8a58a9ce2d637c6d66ee597ee82afa,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B001,wd:Q26837538,bf352f682aad50fb56d6d2e88d11e849376e5ce6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B002,wd:Q2890500,3d30c0b5471792bd07715640e42f4de5efcd9941,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B003,wd:Q27921313,42132c1f3b66ec95b00c6ca3afa2c614b809b3c8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B004,wd:Q39880273,615d05ce348449706f45c9b1da9bbb0c4b878427,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B005,wd:Q28375954,94b14345e00f841b080af6112e58f958885ed6bd,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B006,wd:Q6750266,b01f6d439727c09d0afe2228fe82a0a9b7fe876d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B007,wd:Q18540102,c144834f3e54c08b53c6c2fc9f3e9875e79e3ffe,P18,p18_direct_verified,Romanian 'Farul Carol' (Constanța) matches Q18540102,ai_agent_metadata_audit,False
+B008,wd:Q28496407,2ab7fcfb75119c37caa5476763de59f7466ffe9d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B009,wd:Q28333645,88358d9700b9780e17b13b2c77bbcdf6f5c32173,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B010,wd:Q2085046,578271bb7ba30d7e7882834fe7dfbe543b783dce,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B011,wd:Q17806914,be0c2edcc3055ec4b40d00caf68949041a5ecf9d,P18,p18_direct_generic_title,Generic geograph title ('Lookout tower'); relies on Wikidata P18,ai_agent_metadata_audit,False
+B012,wd:Q62009436,411214269bc7d4616adddd1fb04e40e0e6c78b66,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B013,wd:Q11643474,709fe8cff946fa6eea95c5970039f6f9e04a8f0c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B014,wd:Q7363153,5400655307ea3ff5e5e54119036ea98269ec3a0a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B016,wd:Q68666626,f0f6c364e290ead76daf5f9d09a7d16ad765cf23,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B017,wd:Q5856559,ec426677b7603606da7b8735c1ff2e36ef049d02,P18,p18_direct_generic_title,City/pier only ('Calais pier'); relies on Wikidata P18,ai_agent_metadata_audit,False
+B018,wd:Q55314489,c822bf5902b629dfb25d6b3576c984c823805a40,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B019,wd:Q3739193,7eec95d0c8b1bc059b276793f4defa2fe2ab49d9,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B020,wd:Q88349781,5d3eed2a134988eb97fd0617a80aa1634a7043ff,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B021,wd:Q29020903,9ea44cc98f974790f3bf6fbe3868ade01b3e18ec,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B022,wd:Q15219952,c8b3e935ce4e807482166cb51b42f12debc8d73c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B023,wd:Q16964744,1323c81fc97a7d689a62e4e243b303948bfadee9,P18,p18_direct_verified,Filename contains 'evening'; visually bright sunlit daylight exterior,ai_agent_metadata_audit,False
+B024,wd:Q18126946,2c26938ede5996f4bf1f63ae993543cc406d0e82,P18,p18_direct_verified,Malayalam script matches Kovilthottam Lighthouse,ai_agent_metadata_audit,False
+B026,wd:Q3378409,cf875a4c10219cbbe581bb70fd9fa5a1569c2e82,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B027,wd:Q107745732,32b7fd2cf7003f7342fd0c1e53518191fefb026d,P18,p18_direct_verified,Russian 'Вышка' (Vyshka village) is the location of Chetyryokhbugorny lighthouse,ai_agent_metadata_audit,False
+B028,wd:Q33139091,01b43d8bb125ce9947a93ba856a26aca3ff41727,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B029,wd:Q18746975,67255facbe051e17f831f5115d362009cf96c253,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B030,wd:Q17828293,b7c33068f916d1db7bfb60f646f379f658bbec92,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B031,wd:Q115161318,af166d48bb9cadd0d01e24bc97d08b77f527341a,P18,p18_direct_generic_title,"City-only title ('SHARM EL SHIEKH, EGYPT'); relies on Wikidata P18",ai_agent_metadata_audit,False
+B032,wd:Q55524592,b38780362958882bd8f9f4964867a54c69053d7f,P18,p18_direct_verified,Japanese '細島灯台' matches Hososhima Lighthouse,ai_agent_metadata_audit,False
+B033,wd:Q33135499,11cb3004609b29fb5ebca0a5831947b9c86e9fff,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B034,wd:Q33201583,82b6cd957a184aaa88ee9de3520208c8c88e9fb6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B035,wd:Q1357930,10f5e2d0166affa027621e9339d2b404bf379f59,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B036,wd:Q22683452,d5ec459c1b2cd35b03309a188deb24eda4fcd9a5,P18,p18_direct_generic_title,Region-only title ('Algérie - Oranie - 134'); relies on Wikidata P18,ai_agent_metadata_audit,False
+B037,wd:Q55606573,4a449714835c0de6ead48b167fbc1faf6e44b613,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B038,wd:Q21639918,c0bf77ff5327816342f9dba8b0208fe55a16ad47,P18,p18_direct_verified,Russian Inkerman rear range light matches station,ai_agent_metadata_audit,False
+B039,wd:Q33225857,d5039552d53604d750015615d8767f5e0a5d4dfa,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B040,wd:Q368025,a9389e2cf557d835e566cf5bd92b1ca7f4974c8c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B041,wd:Q6413910,4489e94e5bae04e5c74b96d3ab1e46b351cb8304,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B042,wd:Q85623158,9c32ee662c1fd066c07512c9adf7496230ecc878,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B043,wd:Q33231957,a83ef7bb0ee08c41cdd0a64ed0e263c492e16a8d,P18,p18_direct_verified,Russian Kronstadt Sea Channel rear range light matches station,ai_agent_metadata_audit,False
+B044,wd:Q38999822,734496fac001138a4a248d16033d8a672085eccc,P18,p18_direct_generic_title,City-only title ('Sea .. Bizerte'); relies on Wikidata P18,ai_agent_metadata_audit,False
+B045,wd:Q28465907,1652b30ae0e91177d262fa7afaf9b49aa2b61e82,P18,p18_direct_verified,Decorative folly lighthouse in Portmeirion; matches release station_id,ai_agent_metadata_audit,False
+B046,wd:Q28321891,4f27fd7d71764f3ebd28798b5d9c80564a8eb8db,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B047,wd:Q18127759,e6350689038525ed95fc65e615b1c165f1e03e49,P18,p18_direct_verified,Local synonym 'Andhakaranazhi Lighthouse' matches Manakkodam Lighthouse,ai_agent_metadata_audit,False
+B049,wd:Q28376315,64dfd7bf6538d4ccb581d4057f4cd464616d0e9a,P18,p18_direct_generic_title,Generic Panoramio title ('Standing out'); relies on Wikidata P18,ai_agent_metadata_audit,False
+B050,wd:Q4567115,68f8b340b52466abf1601d8e8ff8505c30cca3ca,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B051,wd:Q28333625,ab20f99d9e3831c94de4364e82cd5208440e0a51,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B052,wd:Q33195605,189b9fb1c6616aceb478cc304f58bcfbd26b1b67,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B053,wd:Q5034632,d20410e8625cfc98ddbc57972489cc04de3c977f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B054,wd:Q33180739,5f9c35ed6c2d0ededc4de8c49f584e0d71d38086,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B055,wd:Q30580631,3fb0936119f717c4e0225297a62917d8f515ac85,P18,p18_direct_verified,Local name 'Terre-Sainte lighthouse' matches Saint-Pierre Lighthouse (Réunion),ai_agent_metadata_audit,False
+B056,wd:Q16555247,4f2d2abcedb0a3ed9814312db656b24a03454ece,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B057,wd:Q45023977,7a7b5bad34719037705711eabf92ddd099d6e1d6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B059,wd:Q28496191,356c75b742496b4bfab6fe60f724d949147b1c83,P18,p18_direct_mismatch_or_risk,Title names conflicting nearby beacon 'Metal Man Lighthouse' alongside Oyster Island,ai_agent_metadata_audit,False
+B060,wd:Q3378365,3c6267059776cb1c8c1faddc06a56f70d2c786f8,P18,p18_direct_verified,Fos-sur-Mer lighthouse matches Phare de Saint-Gervais,ai_agent_metadata_audit,False
+B061,wd:Q141031802,ff1801f576f12f4c03f5ceb801a2f783f6859852,P18,p18_direct_generic_title,City-only title ('Napier 3'); relies on Wikidata P18,ai_agent_metadata_audit,False
+B063,wd:Q5396696,be2e4878a942582cac630e851b83c8b1ed0c0102,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B064,wd:Q103152519,2d135188090322b593ebab8f666af9c77f5a83ab,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B065,wd:Q28375784,53a022dc7ac4cadf3d887c54f7693e5b78b7e6ba,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B066,wd:Q28375048,6763dabd4f253c91b83800b10b7d74a87c5b4550,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B068,wd:Q33181242,9b675a84eff2a07b4eb5caca4a0b2dbd0a4b5d23,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B069,wd:Q3378560,fc1851a182466ee960f90ef7c4d405db179ef98c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B070,wd:Q15218669,1f3e6b922dbd53099809b5b7d597d86b2f38b979,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B071,wd:Q31053619,e4e0a6581d2eb4c6ca879cd1bec7ca870c5f9944,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B072,wd:Q41784986,edaae1ec0f1cec5caa999fe0ae37816a70280b04,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B073,wd:Q304471,9bd952baf9cb963693e5e72452a4111b3c345f7e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B074,wd:Q5856384,5fea9cdd0cc6e7fac1c9e5199d3408da2dce23a2,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B076,wd:Q7686723,bad698a1b8083e3dda2e877c7c40220238f27b0f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B077,wd:Q109661859,ce53bda365582c55682a8711f4b3df37caee17f1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B078,wd:Q33131059,831bd6f0b4b372d32de44e4b978ebf6d5ee9781b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B079,wd:Q6942767,907b8d2f9b7af26d867314a196c8023cf29844d9,P18,p18_direct_generic_title,"Names vessel and city ('Laurentian in Muskegon'), not specific pierhead light; relies on Wikidata P18",ai_agent_metadata_audit,False
+B080,wd:Q7636742,856b906ca33b0c0a70a7c2e292d36c7c1bebfe4d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B081,wd:Q7971153,04d862166c4159e9a78b70e7d5408792655c3e9f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B082,wd:Q6773039,1f687f64136a4de64bf2f4d5e616172704431471,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B083,wd:Q3378362,21c54e824cb220fd209251cc3eab4e6fd8342ba6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B084,wd:Q3652320,d6e11df240c933dbd833b6c8f3f5ff3ef34d2618,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B085,wd:Q3378496,855f238784a3bf7a9bd6e588298c806ba56fa7ad,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B086,wd:Q28922045,1d2acd9d5905044e52dd9397f48554bb3bb70ddd,P18,p18_direct_generic_title,Generic Panoramio title ('Lighthouse'); relies on Wikidata P18,ai_agent_metadata_audit,False
+B087,wd:Q10280170,3077113fc65ee54ed183e902be0385265e3ecb11,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B088,wd:Q6020750,eef39fc13c31f7f45eacb363ea7119d20527370a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B089,wd:Q28710741,5a3e62976814ca2f33b545f186e6da05192af87d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B090,wd:Q28465950,4808b663d845e97f585c01ea5e3f7075335494a3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B091,wd:Q7288480,7473de6ea90bfe731e07eb5be4e191348faf1cf8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B094,wd:Q12327375,cbf1472523079e3d61b5e1b52256e6e8ef49626a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B095,wd:Q42351649,6286b49c4d095be6be3292cbe20a12b96b78bb19,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B096,wd:Q43133120,504feaf21d61321599a9ff87fb74dbacbfc86fe3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B097,wd:Q6983120,19a492e52219049ae742ca6b17a0634b92010a03,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B098,wd:Q30058311,8269f0e4c613704ed95d248147cbb51377a97090,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B099,wd:Q11650317,fa296f2831ce64255b171c9023a4a5ed53fc991c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B101,wd:Q28465933,419eab6892fd36ca78e81adbd15b0884442604a4,P18,p18_direct_generic_title,City-only title ('Lighthouse in Dover'); Dover has multiple pier lights; relies on Wikidata P18,ai_agent_metadata_audit,False
+B102,wd:Q28496197,1c0cd615c9d2274a04f148c38ce8f8d1bfdddccd,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B103,wd:Q7427213,478c51e09be9301512452e3753f075a3164ae6dd,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B104,wd:Q39727636,771bd416109f903dfb1782f30471d6b339567df8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B105,wd:Q3378423,2a6820e75e3de126751133216b3dcc03bfad79d1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B106,wd:Q125421511,b3acea6c25d596388a97f19af1a2df96215c8993,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B109,wd:Q17353884,65ac0cda37deeb1712b7187dc16e61e1c8263e26,P18,p18_direct_verified,Greek 'Φάρος Αη Σώστη' matches Agios Sostis Lighthouse,ai_agent_metadata_audit,False
+B115,wd:Q33129653,048c38ac889c237b9a00c8ae98277b463a16d579,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B116,wd:Q32299752,a79cfed03fd763edeeb275cfdd4b35c25b763d8c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B117,wd:Q47016759,10e6b5426e3281148e60c0030897b0dcebac60f6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B119,wd:Q19279502,66d4047d3979fdaed1a7e8b41c4cc8937b521c5e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B120,wd:Q1525286,cd9cea87e8ebe85868778759331f0b678889dadb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B121,wd:Q28803312,d078e4cc340e98f2b9eb72847e38c668cd293ad6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B123,wd:Q33129597,f2a4fceee3c5ba4ef77f0b2056b49527351a4161,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B124,wd:Q29841335,7918bf5594b2abe04ce3e578dcabcba03737c3ae,P18,p18_direct_generic_title,"Island/system title ('Diego Garcia PEL'), omits Minni Minni; relies on Wikidata P18",ai_agent_metadata_audit,False
+B125,wd:Q10280144,9446cccf095108d9435f12f0590cdedf43b79b6b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B126,wd:Q3739737,8ce43e2fcd2f5771d53a1ec99a7ade7c149d7c84,P18,p18_direct_verified,Guantanamo Bay location matches Windward Point Light,ai_agent_metadata_audit,False
+B127,wd:Q82034552,8c1584b71e96b2fe165b561603e3b229c6583f06,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B128,wd:Q28374640,1044c5a4d45d542a1c618173d015edb970ff2b1e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B130,wd:Q33201253,5a0e7f1ef7743464b45cd16cd1d0a55aca0f9359,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B131,wd:Q2463341,fb4cc763b777d7905264dfce92ca878369131d26,P18,p18_direct_verified,Spelling variant 'Tyrhaug Fyr' matches Kyrhaug Lighthouse,ai_agent_metadata_audit,False
+B132,wd:Q33183695,0da786d05923d33ad711855250aaed41d36b6448,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B133,wd:Q10280145,b751c4877c78170eb014e74b08a47f304ad327b3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B134,wd:Q62033940,383da683cf85d6a0671bd1e7aa816756516475f4,P18,p18_direct_generic_title,Generic object title ('West cardinal spar buoy and sector light'); relies on Wikidata P18,ai_agent_metadata_audit,False
+B135,wd:Q752327,95268416657c9527a9b68a0062a503bcfdcc138a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B137,wd:Q28375425,a691e309c9e26541e096db2eaf8b968c79d086a2,P18,p18_direct_verified,Official Croatian name 'Tajer' (Sestrica Vela) matches station,ai_agent_metadata_audit,False
+B138,wd:Q1821430,9ed2cbe977195a42eefccec09d1293628691c748,P18,p18_direct_verified,German 'VerkehrszentraleEms' matches Knock radar/lighthouse,ai_agent_metadata_audit,False
+B139,wd:Q33137877,616b840036ab44c23ae73e1ba54f3befff654c75,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+B140,wd:Q5436125,cdf272e809203d187d4f0741087191f8423a1560,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C002,wd:Q39233228,c83bdec437262411648ecb0f6eed470c45e285aa,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C004,wd:Q28376187,72b7e9bc17b752fe82188b211b161f982b0ce9bb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C005,wd:Q114098810,7c9d2400f4cdf51940991c5ffd662158d2f86232,P18,p18_direct_verified,Glückstadt sector light matches Rhinplate Nord,ai_agent_metadata_audit,False
+C006,wd:Q2205850,bc0269734d197ba22d593f930b1c5848f5a0f254,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C007,wd:Q62619389,346fe53feec0d3bc67f94caded4771aca8e430dc,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C008,wd:Q33182278,62596298355a3018b9b19ca1f9ba7c2f213dc065,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C010,wd:Q33177664,9bed4dbe775f5990b3071e37572f7bbfa8a2f02e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C014,wd:Q62009359,3a36dca88441972fa0d3c42ed1f0f780af000a9b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C016,wd:Q123107788,dfe738d554daf37bcc0351df7774a4a70bf59ab4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C017,wd:Q40960927,c7789aaf17c5e5a72ac74585adf4ad3cf8d5d53d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C018,wd:Q29167228,0db94a4cd92ad37837f1a21ce500f8a4cf74a5ce,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C020,wd:Q33193832,8726767d6f619f389e44a2700b706c9a01fb7aff,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C021,wd:Q3378265,b8f639b5b17024e5220e32fb8da5ba760f995791,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C022,wd:Q4576438,07019081ce30028c5fe13e77bc1ff3237ca96ab7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C024,wd:Q5598729,d795c9910fe9f81c110850c0983ea6cdcb90f824,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C025,wd:Q747200,06aeeed0f133e2a54e561327783d5204a478075b,P18,p18_direct_generic_title,Generic cruise-date title ('Hurtigruten 20150320'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C026,wd:Q3378240,b009bbdaf55c570ee6115400475a01cd7b521bef,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C027,wd:Q117883698,4464f7ec07ed71bc983ad7ef969bef96c9e042c6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C028,wd:Q55119825,561cd4d2cc2ee79228e932340cabe3a2aa0fb5e4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C029,wd:Q28375661,7709d71f3d3da86ac0bcd9d2a590726293511e0f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C030,wd:Q5250767,3d708ccb570e66ff0d774dc4913abb2b4b3a1fa4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C031,wd:Q11988839,d88c61def20ea4d821993d31ef01ff9c1bd08a3b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C032,wd:Q3378556,9183922482c2f48028fbf4ed809de8f4e8327bed,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C034,wd:Q821462,72bc44083e774f0ce80ed5b88bcb0b53b8a4db61,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C036,wd:Q33193149,18009d90e239ce18cc7212524d32991de54ed125,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C037,wd:Q8960910,15e4254d3f1b81fc28137de8dd2937d776ee2e49,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C038,wd:Q3378264,3d4162b80a25872760fa246e4b1d728f4567aaf8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C040,wd:Q10280149,71c1d1bf7bec12058b3f49991ffbee293e3e9d5d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C041,wd:Q28376324,61fd93155ff3c57b566920583d39958582f15a59,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C042,wd:Q5856524,a304da1d24b399d2d79ca7c9449773dad65b1092,P18,p18_direct_generic_title,Names 'West light' without 'Tayport'; relies on Wikidata P18,ai_agent_metadata_audit,False
+C044,wd:Q6345873,45d3c8dc178527bd09ef813007191bcddb69cb1a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C045,wd:Q28376423,e86211f04523a3eea056a7da20d85702d9e8e90f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C046,wd:Q5519028,a6b97759ae3f4cc3142628eef0d234d4f302e655,P18,p18_direct_generic_title,Country-only title ('Majak irsko'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C048,wd:Q59779964,faa2800ec2dc5522e85d6d2eaf72f5b79b0ee5f5,P18,p18_direct_generic_title,Terminal/city title ('Terminal Pesquero de Antofagasta'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C049,wd:Q28922581,46b8b8ef438784cf26c24816d6aa5a35c87a130d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C050,wd:Q28375682,6e5fa6218ae0c9d6ecd91120527cb99d85c360e6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C051,wd:Q6956691,e6e2350a275b70fa30f3473b8fe849e937c5676b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C052,wd:Q29959008,cd60197a880e8fea8717860b52f1ef5689bc12a7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C053,wd:Q5856390,9ffd6abd19a3404c368a0316e4cf8339029abe58,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C054,wd:Q55095796,162f1fc5f6a2af89f33c0b8fee642323bbd697c1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C055,wd:Q33393505,058aa4d4dcb46c6ce031f4e9e1656564b2372267,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C056,wd:Q33177441,e05fdf38998c5efc513f0d186d2d580bcd00a490,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C057,wd:Q17778718,75c8e4e822e01a0a62636d0ff40e376879a0a626,P18,p18_direct_generic_title,Country-only title ('Schottland Lighthouse'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C059,wd:Q55237824,b148045cb52b3349557db1f25ba8174996a8840b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C060,wd:Q16555256,ab7ac97baca8846cb47a3c4179dbba28cd5ce6bb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C062,wd:Q7396465,730a7cfc762b857c9d52f54356923cb047c41055,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C063,wd:Q28465952,ede9de6c8cd16885cee24d1ab361558e954f811e,P18,p18_direct_generic_title,"Tugboat name ('Sea Tiger'), not lighthouse name; relies on Wikidata P18",ai_agent_metadata_audit,False
+C064,wd:Q33180827,24bdd0f60dc3f395a6dee6477bf15eab7f70a24f,P18,p18_direct_verified,Swedish 'Sandhamns lotsstation' matches station,ai_agent_metadata_audit,False
+C066,wd:Q33138516,bc8e50be4058ca88efbbf5c76170c1042ee2b81e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C067,wd:Q55518404,ebe981fddceef7b08429ce219abe1dd5d218e7e4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C068,wd:Q5473757,f22b40c1137fc26c0db76c2536c2ceca492ee383,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C069,wd:Q28375872,b344e133f9d8864e31455a89a3afc3383aa64b88,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C070,wd:Q3437766,8d2c78f4f6ce89f6a67942f20614fb1096b5d260,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C072,wd:Q33606500,6a921e8a0af553f769070e9b6948dc3b8dc6b058,P18,p18_direct_verified,Southern point of Heimaey = Stórhöfði Lighthouse,ai_agent_metadata_audit,False
+C073,wd:Q33184176,b8d6746a528e38f5f6faef7d68048481de65d07c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C075,wd:Q1517848,c0347cf440fdac2cf99511e13957bf146f93e852,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C077,wd:Q6416484,da95819237638aa599ba9f058b016416c645fb35,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C080,wd:Q30306545,b77d6c7be6e65327942b7dabeb0fad5242ee69b8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C081,wd:Q55082163,1b785f005760adb0adfe02f94225ddbccdeb9cb2,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C084,wd:Q33190920,8b5292dbf0b265a8fe6175f321f545373dbff117,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C085,wd:Q28465957,0720fc7dd751501a57137f98e86132602554e068,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C086,wd:Q40460470,f916cc61cd77fd1ed3a43763f7d7ae7f9af75774,P18,p18_direct_generic_title,Generic title ('Hamn'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C088,wd:Q3739811,40864621bfe946279e6b5a796b47dfbc94b3efa9,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C089,wd:Q26630126,7f109689d47c29e4be0eed80f425ff373493578f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C090,wd:Q5253240,60eba0267855006554d0253674d2d2b80bfa50b5,P18,p18_direct_generic_title,Harbor-only title ('Lewes Inner Harbor'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C093,wd:Q7425874,5938a264267d14d62bbdd4a09ed0a20f082ef5c1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C095,wd:Q3378226,df274d84072275d128b320f538350b7101bd4d17,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C096,wd:Q26206723,aa2c13b461bfd5d86ab83e96c5509b58a1dfdc4c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C097,wd:Q62031464,ace7404e1837d4e9c919153bb82441f0250862ac,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C098,wd:Q3378245,31c50c7cbdc28daad153319f38befe2791ad9d1e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C099,wd:Q20894714,d8262ec0bb09a8f33bf21fb1e20cda232cd4b61a,P18,p18_direct_verified,Isla de Lobos lighthouse = Punta Martiño Lighthouse,ai_agent_metadata_audit,False
+C100,wd:Q3378308,cffe18f75dbf36edea93e677ed2a9cd599d1509b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C101,wd:Q12053524,527ffe055f477d16d16ed3fcd045522263666b9d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C103,wd:Q39131733,2a30d42b230a4e3c96f400c08313a34a7910c74b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C104,wd:Q28496276,62db6662372e94c0b7e01db47175adf0e7725f56,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C107,wd:Q26156178,83021cceeecd2b3a5b5e8053af13a282aa63b199,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C108,wd:Q33179045,f569f846fefb0b456995336bb698b4ee381fc7bd,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C110,wd:Q1882321,dac6bdb4511a68113ecc4a719696cce1d8ee4386,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C111,wd:Q7230493,f5ce7d751f195b581250bbb4d62700306ae811d0,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C112,wd:Q1821417,5607f8d6b4ea7a094d24189442cd09830214af27,P18,p18_direct_verified,Digits '1951' are camera frame number (taken 2017-11-25),ai_agent_metadata_audit,False
+C113,wd:Q26094938,9b7e88eae56debe922aa7044589a86cfc38a17d7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C114,wd:Q127266937,27d8753f6d8bac28f78700af1e8882b5af12af91,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C115,wd:Q33199853,ef9c35bf44a733b181248dfe33d531a59fb2efce,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C117,wd:Q22683650,55fc5ae41a9e29a2826b92c7b24d4d2efed1d4f6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C118,wd:Q42047028,388340d4f9c2f3e03062070a02dd548f966a0a8f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C119,wd:Q3378495,a8a13a2f60bc78c660db7bebf7d6e3c5f2910912,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C120,wd:Q15224005,af1b2430cddec028dd95fa863bd51b8e9eb3bca6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C121,wd:Q28465871,81ec6ca8b8406f8affb0a2e5befb34a0409f5aeb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C122,wd:Q33184466,aa1f0eba8c9950846892f4f78d576c392e84d79c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C123,wd:Q40674419,52d54d9a5f2f5ebcc17f2c375b85f71f051a8670,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C126,wd:Q113004896,b7a25248d62519d0551eb7bd1a8a9fecb99e05a5,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C127,wd:Q66475705,61825ef3f3709ae7355d12fde6209dd11b3a6324,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C128,wd:Q62032391,7548cacc5979c7c27c9051a56202893e9de6242e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C130,wd:Q6841223,7b4c73673b226c738a3ebf5c15f66f376b470cde,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C131,wd:Q28465868,3309a03a8e9c33dd4ac54265142392ca961f7802,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C132,wd:Q2752669,f951e878255fcb563476abd2dd3adf91b9a15a78,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C134,wd:Q21663826,0db99026d7cfc13d7702df29a3c83898a1b13218,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C135,wd:Q33225232,6a81d37788924aa901132cf7f854ae7b78496a16,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C136,wd:Q1821467,982bac49e9c1fdf6ceb6be24173d81ed428496b3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C138,wd:Q28375919,a8648310d461121f190efeca728ca5a1fdc89390,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C139,wd:Q3739764,6fc192ea57b1d7fc33352b34a9ca09f37b0dbe66,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C140,wd:Q28375691,b002c2f6d15d164d075470103840223c5542b07a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C147,wd:Q28375829,241de03026b4fc2a3d2e5fb91ae2ced535c52ba4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C148,wd:Q139381933,53aa7d7346c57f8579b33b2d12d36f493cc2e934,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C149,wd:Q28520535,d65f72c7fbd48f97bb921115ba3d0e2b528f902b,P18,p18_direct_generic_title,City-only title ('argostoli006'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C150,wd:Q7566786,88b4ee5e7b85ba84aea4a6b9cc53530ad35f6c0f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C151,wd:Q26527913,e75e5fe64a3c83458b3df2165f43680eb92fcfba,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C153,wd:Q33311327,7d7abf2417f2761926e2133d89c4b4f2e1e8303f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C154,wd:Q41769827,5880e8ba94f1d18ed052fbc28c86bc7dcd593a57,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C155,wd:Q27921367,3212cc4c7652594c49a0bd72bdb53ef13fc680d0,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C156,wd:Q21561366,f93cf55c7b3d778f6779993dcdc51bad064318af,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C158,wd:Q6744592,f7f0b702dc24a0a74c0eeeb68f7490d767db0c57,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C160,wd:Q22996477,a5cfcaffe7aa93fac83860efa427d1953af14cca,P18,p18_direct_verified,Historical aviation beacon; matches release station_id,ai_agent_metadata_audit,False
+C161,wd:Q33083342,6120cfa5285fcf1247ae1b361f169590f647a1cb,P18,p18_direct_verified,1932 landmark bascule light; matches release station_id,ai_agent_metadata_audit,False
+C162,wd:Q33131028,eefe08230117b8b187f7a266a6ae31d929442928,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C164,wd:Q33133925,ce121f96f5e41323b26faec8c621de114436ab73,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C165,wd:Q40790705,5940ac31fe9c2d12a17ddb017b3b89beabba3a01,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C166,wd:Q7415820,c0a6cd0e47a4241524974505d262ec0a01ea148c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C167,wd:Q28375626,62608a1448d8bc988761892c272c2530c61706b8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C168,wd:Q30878235,9ffbed352700775dc5c017116efdab45907531a0,P18,p18_direct_generic_title,City-only title ('Dalian China Lighthouse-in-Dalian-Bay'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C170,wd:Q10602253,710f2bb28d418a0bee21076f72bcc6d09f63ffb6,P18,p18_direct_verified,1959 color photograph from fyr.org; matches Nordvalen lighthouse,ai_agent_metadata_audit,False
+C171,wd:Q3739790,92965160f404fdeae3fb567498324e6728ca4489,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C172,wd:Q33134287,184152899253f2f5ee13724f491e1c9d27c3e031,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C173,wd:Q33228096,b76eca7667da711b438f8977453367c80dabe56b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C174,wd:Q28375674,b5249b129355d5c9905457a28af12bcb8744884b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C175,wd:Q28375415,1efa164ce21f93539f8bd124469e6deb71c22d6c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C176,wd:Q33131004,7166965e3c143834dd569b457fd5620e69c38455,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C178,wd:Q7208009,0bcb8fa158dcd6b5f77edeac46bc8f194f02c602,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C179,wd:Q33134101,84bfd17bc55ada814bbc94e9d7a920c0e11f6289,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C181,wd:Q28375928,27176386932ca56b5224895e9714465e4dc79e82,P18,p18_direct_generic_title,Generic camera/boat title ('cpt artistidis440'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C182,wd:Q30113781,637c6910b65fa9675b5941c6a7313cb28f53130e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C184,wd:Q42029099,7b89d5fffb641275debd2c81b0a69ce9a7333642,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C187,wd:Q28376013,6c1575658081e75e9cf31422854bdd08fc60173f,P18,p18_direct_generic_title,Country-only title ('Lighthouse Croatia-01979'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C189,wd:Q41010456,125db56bc91ecf04639e8d36b92f1ea53cfae51f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C191,wd:Q7699292,c3825aee3653c9accc1c1dc1493fe77cbc2df3a5,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C192,wd:Q7169046,064241aa5b0fd5fd3a8532a79b2babec763265af,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C193,wd:Q55282114,687f02d450ce3ad30027243a1bfb1a457eb7574c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C194,wd:Q40765585,7e42d319a96a8398cbce8c619032c3b212780019,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C195,wd:Q108799879,e2999af2423d5008f030f976b14d2c1064d6c9cb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C198,wd:Q45324652,e3950b97b2089133261aa13d2872467f0f577fb1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C199,wd:Q55051023,0250836702fae08700cbcc4e354838805d7d3dbc,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C201,wd:Q33201371,4a64f212590e0399d1233b8afe0de81727d63221,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C202,wd:Q28375679,2b7369a990e780fabfcb237ad871174d5bb3cbab,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C203,wd:Q28376225,e91f819027f98473966b5de25ae70aa6225d0c1b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C204,wd:Q28375443,9c6816444d80906fdd713b4da4d238b662f1ef5c,P18,p18_direct_verified,Cyrillic 'Покойний Дол' matches Pokonji Dol Lighthouse,ai_agent_metadata_audit,False
+C205,wd:Q28375395,00c26b668eaf6f26f6ec7d57fa6dbcba3299b71f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C206,wd:Q33200965,13f7e00097e0ae3e66385758e70d4fa2017f6079,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C207,wd:Q5856495,863bbfb2d9c71df491e1b215f5af257dfe368533,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C208,wd:Q28376010,8916f74984efbc78d5a35c6ad1c6cd99bfd00df3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C210,wd:Q48946923,240417412e08f9846f1c13cc4a3a4785c4b72a3b,P18,p18_direct_verified,Monument-lighthouse at Cape Dezhnev; matches release station_id,ai_agent_metadata_audit,False
+C211,wd:Q28375924,c6be5b9361ce72d04999292aed1e78988b68d65c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C212,wd:Q40993218,b06f45f447232d1559d19fb5e91ffd8e59cfb696,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+C213,wd:Q31875604,b8ddac0fa68f51fd6d1a5e1b11bf9a725e5b9dc1,P18,p18_direct_generic_title,Event-only title ('Arrivée de la traînière basque'); relies on Wikidata P18,ai_agent_metadata_audit,False
+C215,wd:Q40773323,a5c4fc61e584d00207a045b6d4d2c53bce99cd92,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D001,wd:Q7207272,fa59bf14fb033906b1b8b1119cfb918aabc4414e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D002,wd:Q7628986,bff180d931ce6385b301e887e1f8424f3cec3c0a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D004,wd:Q3378463,ad74420945df72bcc7a1c0602f01d30dee81217e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D005,wd:Q17828593,12455699c0fd83ca5b5b749bfd45774f2c2997ed,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D006,wd:Q5475898,92ae94de5e51f327d39b9f43a9d2fab77759dafc,P18,p18_direct_verified,Small native thumbnail (200x241 px); '14footbk.jpg' matches Fourteen Foot Bank Light,ai_agent_metadata_audit,False
+D007,wd:Q3378480,1fa3ad46ff2106af7587f47930b9e91f302158c4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D008,wd:Q15261568,d6d4071f50181480914885104a35e62453026ea8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D009,wd:Q3378432,50616cfb54fec34789507d1bb5788ca279c86117,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D010,wd:Q7367806,cbbb494a821ac5bf4de410b967c712c07a6ebe58,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D012,wd:Q3378442,e629982e8ee9cd2bdd6db3740c7132c779b17181,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D015,wd:Q7288481,4fa2903a904f62aef9603c10c1ba8a1d6c04dbe7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D017,wd:Q971002,21f11af479079188c5f1fd438a4a0622f6c6f463,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D018,wd:Q5419772,a583b7dfd8fd948b05a89e6c874685f63ae41a7c,P18,p18_direct_generic_title,Generic NOAA ID title ('Line4046 - Flickr - NOAA Photo Library'); relies on Wikidata P18,ai_agent_metadata_audit,False
+D025,wd:Q6884889,7d700408d23c6d57f9e852a8099da682a610aea6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D030,wd:Q7354450,4fbacd9a877d22e50a1fd4d545c1b834294df785,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+D031,wd:Q26132872,321608813abb935e664089f158fd27554b15d1f1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E001,wd:Q6419517,29d2b8b90f2f325e7bd580bb6884a545c532c87e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E002,wd:Q7208171,e6698c545d76c80744c9f3b64c535bc184a6e9f9,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E003,wd:Q5856473,914412ad43fb653206d59fdf7b501a9c8ca7d874,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E004,wd:Q5848453,7f99670e67dad8d61cd088d98e4d1124741e0fc4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E005,wd:Q19291759,84b4c6449288b702fb39cf1c0d7dbd76d6eac1c3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E007,wd:Q28374943,8442a5acf6da8604497049a9aed70f47a73fd48c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E008,wd:Q29907085,4b6d0995ebd9a46815ce4c472555c89482dcc070,P18,p18_direct_verified,Alternate local name 'Far d'Alcossebre' matches Far d'Irta,ai_agent_metadata_audit,False
+E009,wd:Q12373215,4a8848b066130d498deb3d5130cb5604ffe680c7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E010,wd:Q15130793,341b7fe0b91e175ad708502abe418b708c3201dc,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E011,wd:Q125916086,e5353d224246137821bbfba90a4e3846f27cdbce,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E012,wd:Q10659053,2e7605aa527688f41d84de9d51c79c3c6d07ad7c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E013,wd:Q30754792,a8fa160ac02c2c7520b640fa80a2cb43ec8c3658,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E014,wd:Q3378438,c276c7c8d3fab5c56e7ba506e039439f4bb919e1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E015,wd:Q55286379,8b815af736bc1872f3459ecff0b4cabc5e5b2978,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E016,wd:Q2687914,59de9e1be1df03a34d610ac1a0e8cddba831182a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E017,wd:Q18325508,1ce2f6531ef6f3daa8213af65e4c2d68634c6ff8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E018,wd:Q605609,4a83ecbfb1cd51e03c91310fff670e46114a14fe,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E019,wd:Q4985783,f86102c05e8e15fba7d168638b929fc7028f9094,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E020,wd:Q40732874,a1fe40ecbdc75ec5f8cdd39e1301f0988bcaf969,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E022,wd:Q90863376,b38036224b54387f0e70dd83f5b7743a39bc4f6f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E023,wd:Q28919202,30aa06e1a3d414a5c6f4651ec9e4cd5f4040bca2,P18,p18_direct_verified,Filename contains 'twilight'; visually well-lit stone tower under pastel sky,ai_agent_metadata_audit,False
+E024,wd:Q28375995,cf08dc7cda19d351e6a025ff9696a52b39a7d1ec,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E025,wd:Q28376110,e6b39c5ee92d5f6a54e7c03142875bb8c9bb720c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E026,wd:Q3739780,c41b3aa04dbe77f08235d452f094a61c4eb5bddf,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E027,wd:Q3378413,675419b589603653f59332f6b648034d2f6921a3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E028,wd:Q5856320,bc441728959ed35036718547f87b2d66b3355bde,P18,p18_direct_verified,Comodoro Rivadavia location matches Cabo San Jorge Lighthouse,ai_agent_metadata_audit,False
+E029,wd:Q11481603,067158a357d69b29ed756935f735923e7f523583,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E030,wd:Q4999729,0d443e4a1c90b3e3a7159bbd9b1119cd7057941b,P18,p18_direct_generic_title,Town-only title ('Burnham on Sea'); Burnham has multiple lights; relies on Wikidata P18,ai_agent_metadata_audit,False
+E032,wd:Q3533623,03720cd9db378ca3bc5f64117fe92d29a628b56e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E033,wd:Q2752905,f474557f98fc8a48e87ff961211d9bca7e43f283,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E036,wd:Q11679438,2375024545e011ab97f73e2a850282df1acd1ea2,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E037,wd:Q124043099,06690c9f6f31a08dd8c319817ac4c4fd523a05eb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E038,wd:Q3378420,8887ed7d185c2c9953dca7cff7de645a9ad82678,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E039,wd:Q7415856,62d8d1dc82209961ccac40a4bdeeeebf41a742ad,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E040,wd:Q1065573,8f458d23dacf8ec484d0ab63fd21370bcadb6130,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E042,wd:Q34158791,99f90da1ea7c178171f02a0599541a42c7da805f,P18,p18_direct_verified,West Sea Barrage = Nampo Dam lighthouse,ai_agent_metadata_audit,False
+E044,wd:Q14906863,db7bfef096bd23e75ae64f090ef3b554052cda77,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E045,wd:Q7205822,415c4dd5f8b518a2fcc991ae0099662fd8482fe7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E046,wd:Q17223341,bcc0c7a2d3fddfbab476fd165afd49c50f4444b7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E047,wd:Q28376173,d05642f4a93d9e1ab6da66fe63d2cbbeecb68250,P18,p18_direct_generic_title,Municipality-only title ('Campobello di Mazara122'); relies on Wikidata P18,ai_agent_metadata_audit,False
+E048,wd:Q3378433,ba3ad31688b8ff06feb47697cf88e36c92ee16dc,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E050,wd:Q28374886,a1894eee62ea2e4ce3e2f77c416c6cccd253b957,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E051,wd:Q17827973,08e08f0910f40ce6b2c088b933554b7e57eedfe0,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E052,wd:Q16634749,1a18d622a5292e4d94f896d0fec30ed50da8050d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E053,wd:Q11481917,7a12394bae1b01aa6324650e0eaa7a0664a0c4b0,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E054,wd:Q10430745,fcca7d03d527a56a6561fce6f410bd0727e0331c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E055,wd:Q28333628,fb741d5cff74a4cb9f2ce434bb516d1e8c61b70c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E056,wd:Q17173369,c01fff652cfef4272c52d288b076632325874548,P18,p18_direct_verified,Greek 'Ανδρος -Φάσσα - φάρος' matches Fassa Lighthouse,ai_agent_metadata_audit,False
+E061,wd:Q3378206,ba552040054e21f3b87f5904aee8a7fe44339453,P18,p18_direct_verified,Basque 'Ziburuko itsasargia' matches Phare de Ciboure,ai_agent_metadata_audit,False
+E062,wd:Q89659752,0313f4883b1fe6048e399d725995b780ad11a94a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E063,wd:Q137566468,b5a52d352f6a7dce11bcab0e8234570ad0fb449b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E064,wd:Q7228638,c0dbd6e4c63967c4069f7c3fb521504a7f1afd78,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E065,wd:Q5856337,5bca2da57cc8ff268ca68505afb41c89706b0e97,P18,p18_direct_verified,Monumental lighthouse headquarters; matches release station_id,ai_agent_metadata_audit,False
+E067,wd:Q1805580,c9bfbd93173b181bb05c3cad07f082baa82f10a6,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E069,wd:Q5034997,5f6cd23c8e6c07251b6ce0e579361c6f0519a542,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E073,wd:Q22919094,c19e6ed6a7de5af42b2da67e2720a82f978d593b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+E074,wd:Q125416795,c94bc8778f0c3516d9f15ab1b6f87bce748ebec7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+F001,wd:Q3378509,749675c4c952ddf91b8278fa8a7a898e5bc186ab,P373,p373_title_corroborated,Unshared category; exact French name 'Phare des birvideaux' in title,ai_agent_metadata_audit,False
+F002,wd:Q11679438,2ef84d71378ee1e4a1d8e71489794a750f511a0f,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F003,wd:Q7353828,af049d8e1918f50d8b601b7722bd9ecb583fe5c4,P373,p373_title_corroborated,Unshared category; exact name 'Roches Point lighthouse' in title,ai_agent_metadata_audit,False
+F004,wd:Q7628986,35231cbc567c49167eedcd58492d03abaf53e92b,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F005,wd:Q28375578,6224dca6aedae0103eb260b43693a76b35b2758d,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F006,wd:Q17851868,b76adfb5308231fcb7872565684f4313262ade01,P373,p373_title_corroborated,"Unshared category; exact name 'North Light, Fair Isle' in title",ai_agent_metadata_audit,False
+F007,wd:Q5148027,9efb6b81414958efa39dfa797697e0ac94e58232,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F008,wd:Q28465890,f587994d5ca158bdccf0da22350ccc98690e867e,P373,p373_title_corroborated,Unshared category; exact name 'Fugla Ness Lighthouse' in title,ai_agent_metadata_audit,False
+F009,wd:Q3739193,0d30f71b81672e8b36f6f2f6e443a01705e61a81,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F010,wd:Q3739780,0a7b21ae60dd083bda28cbbfe727612c5c9da278,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F011,wd:Q11643474,0709dbc27d5074ca7fa5e847fd52f6fa8974f1e7,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F012,wd:Q5436069,cae9d4909bd2a781e81d621ef05ba8a323200f74,P373,p373_title_corroborated,Unshared category; exact Spanish name 'Faro del Castillo de los Tres Reyes del Morro',ai_agent_metadata_audit,False
+F013,wd:Q23013083,445f07faac54b50bf2a003a8f13561b0a3cdd281,P373,p373_title_corroborated,Unshared category; exact French name 'Phare de Cap Caxine' in title,ai_agent_metadata_audit,False
+F014,wd:Q3378463,d91e201816d493f0f50351f4b305950d35d220a6,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F015,wd:Q4579890,31c10c0ed48c3df4071556d9806a022a94e4a94e,P373,p373_title_corroborated,Unshared category; exact Norwegian name 'Lyngør fyr' in title,ai_agent_metadata_audit,False
+F016,wd:Q30850506,73b6466e00078c41d5479a188eaead087643e823,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F017,wd:Q7489800,7e021ee1e6b3d03a5505625d40278b88b5f1d1a7,P373,p373_title_corroborated,Unshared category; exact name 'Shark Island Light' in title,ai_agent_metadata_audit,False
+F018,wd:Q28375048,05ad42bf3e525c047123f88854124c720cf03627,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F019,wd:Q34158791,d090f86ad7991ac27684e5331af22f844be4c5b3,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F020,wd:Q7367806,050bd7832f89fb401c7a948d76e87da638d97d09,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F021,wd:Q55518404,a53c44987b714c16fcb2419b162f91e14b036f04,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F022,wd:Q12053524,33e5e4d6276fd0941751c88994e39f3c5894238d,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F023,wd:Q16964753,5c0e39caffc5745b81d3aa9974a55d307fab9d00,P373,p373_title_corroborated,Unshared category; exact name 'Tourlitis lighthouse' in title,ai_agent_metadata_audit,False
+F024,wd:Q12258462,6c1cad475b2dbe9dfa99916da5f7d87f255b5165,P373,p373_title_corroborated,Unshared category; exact Basque name 'Getariako itsasargia' in title,ai_agent_metadata_audit,False
+F025,wd:Q28375578,0c91b0e142a2b1e4fce1c250c5ba8507ccda87f5,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F026,wd:Q7367806,ec765a197aaa0ab0d874836070ba10ccfeeb0ee7,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F027,wd:Q1357930,4111f8b43dc5f8ab28f7456a3c6416b86bf7a62c,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F028,wd:Q28375440,8a9329404435f9572b3914b6a29ec332abf81aa4,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F029,wd:Q13035757,d3ba67a86f935b06e28143eb21cc80dcb8394a43,P373,p373_ambiguous_identity,City-only title 'Walvis Bay-Phare (1).jpg' omits 'Pelican Point',ai_agent_metadata_audit,False
+F030,wd:Q28333621,f74b42b97eb8b6eafb4712ed54906f4b2dfdb37e,P373,p373_title_corroborated,Unshared category; exact name 'Crookhaven Lighthouse' in title,ai_agent_metadata_audit,False
+F031,wd:Q2205850,4f80b5debf2cee14980515189d5df3db9cb3c827,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F032,wd:Q7288480,48168c7588c603cb53c293f6a9ccf0d4734366f0,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F033,wd:Q33198204,f413c497aa376ac4aa897a03e9199255988be59d,P373,p373_ambiguous_identity,Generic camera filename 'D810 2197',ai_agent_metadata_audit,False
+F035,wd:Q1357930,a900733f1a16bc712a528d844dab08c906737fc9,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F036,wd:Q28375834,ce96ea324a7a7a07815535a48898420243495ea1,P373,p373_title_corroborated,Unshared category; exact name 'Peter Island Lighthouse' in title,ai_agent_metadata_audit,False
+F037,wd:Q43133120,bef46ebb45c4f6c928b87eba20ec0a676460c22b,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F038,wd:Q5035039,453af81d151a709a67258cfc34e84ea551a08b4b,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F039,wd:Q5906921,1d8c4c0ce0a29e333849d361b9e93900d0ede8f2,P373,p373_title_corroborated,Unshared category; exact name 'Horton Point Lighthouse' in title,ai_agent_metadata_audit,False
+F040,wd:Q3378362,4d8d88bd51b6ab0dfa8e151b20816c26fb7d796e,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F041,wd:Q1357930,52fb03b735f41de1c54db32f6174930f0c5e0f03,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F042,wd:Q5856320,f9944e97ee1cbfd078d3df5b4dabda6fba161cf2,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F044,wd:Q42416149,f0fb70b0cc3a471b61b306f1220ee829b29dbc15,P373,p373_title_corroborated,Unshared category; exact Portuguese name 'Farol da Ponta Varandinha' in title,ai_agent_metadata_audit,False
+F045,wd:Q1499942,a8f500a5bf2f20cf1c87a6e646ec8fa4c44f862e,P373,p373_title_corroborated,Unshared category; exact Danish name 'Keldsnor Fyr' in title,ai_agent_metadata_audit,False
+F046,wd:Q15196984,636bc3a461feb52a6fe155fc21f36f2cef81b68c,P373,p373_title_corroborated,Unshared category; exact name 'Lighthouse on Bass Rock' in title,ai_agent_metadata_audit,False
+F047,wd:Q10280158,6a38f44d656d8192a1a4c7361b56c599093b25d9,P373,p373_title_corroborated,Unshared category; exact Portuguese name 'Farol de Mae Luiza' in title,ai_agent_metadata_audit,False
+F048,wd:Q4957291,15635bba3bfd81a3421ef92a9bdeb30d69861a7c,P373,p373_title_corroborated,Unshared category; explicit 'Brandywine Shoal' in title (and readable plaque on tower),ai_agent_metadata_audit,False
+F049,wd:Q6405042,fdf247447bf3eb46d0c708b796932af79a72dbba,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F050,wd:Q123107788,b36a6ffc5ceeff413ba19ee3636295cb9da20cb0,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F051,wd:Q7288480,fe13ec2919d122ec995451a8304b721ed65feee4,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F052,wd:Q2753859,c2cb84095a6cc864f345d1267e497c2e2df11445,P373,p373_title_corroborated,Unshared category; explicit 'Eldred Rock' in title,ai_agent_metadata_audit,False
+F053,wd:Q16555298,76961824505603a6d8637d3284cb4256e5f09d20,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F054,wd:Q1525286,868c31e2e6732897affb61262b4ed7b9d6ad816b,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F055,wd:Q3378547,2323bf582716d961309d3285d8f893d743a1d012,P373,p373_title_corroborated,Unshared category; explicit 'Cap Camarat' in title,ai_agent_metadata_audit,False
+F056,wd:Q3363973,b5681117d94f5ebe3596b0102f39084b98bb6a7c,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F057,wd:Q5856404,5711bbda7aaeed3f68701c7395d5cfa03e881163,P373,p373_title_corroborated,Unshared category; exact Spanish name 'faro de en Pou' in title,ai_agent_metadata_audit,False
+F058,wd:Q3378490,89b0307cc706b4da60d4860749284b5670bddfef,P373,p373_title_corroborated,Unshared category; exact French name 'Phare de la Pointe des Dames' in title,ai_agent_metadata_audit,False
+F059,wd:Q7353828,1071d7d07787de7da131edf485c7f3c3e2668bf5,P373,p373_title_corroborated,Unshared category; exact name 'Roches Point Lighthouse' in title,ai_agent_metadata_audit,False
+F060,wd:Q436392,65c4a1ff92af6d8d83e434d00b6321841fd264f5,P373,p373_title_corroborated,Unshared category; exact German name 'Leuchtturm Alte Weser' in title,ai_agent_metadata_audit,False
+F061,wd:Q5945338,5fc15d0bb1faa1ac61115f6b26d1559b2ef49585,P373,p373_title_corroborated,Unshared category; explicit 'Long Island Lighthouses-Huntington' in title,ai_agent_metadata_audit,False
+F062,wd:Q28375674,523b2fbfc5dd8119c15042fd8758424cc7fc60cc,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F063,wd:Q776666,1909eb403da341142e91ac935a71d425fd3ddc12,P373,p373_ambiguous_identity,Generic nickname title 'Simbolo di Genova.jpg' omits 'Lanterna'/'lighthouse',ai_agent_metadata_audit,False
+F065,wd:Q4697091,5e416a8e4f0d3f57c2ebf86c33db516697530151,P373,p373_title_corroborated,Unshared category; exact name 'Ailsa Craig lighthouse' in title,ai_agent_metadata_audit,False
+F066,wd:Q3378182,e3cce832251712dd323c9b7595927b4a7aa50622,P373,p373_title_corroborated,Unshared category; exact French name 'Phare de Bodic' in title,ai_agent_metadata_audit,False
+F067,wd:Q28375834,7f21a44e5ee891ef3a20042b572fc603f070c79b,P373,p373_title_corroborated,Unshared category; exact name 'Peter Island Lighthouse' in title,ai_agent_metadata_audit,False
+F071,wd:Q39727636,11456fd6b82e6d087fef879a789899b5f3e45a30,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F072,wd:Q15224005,a1875b4276229ab3b7d801f9ee03f74c43ead50a,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F073,wd:Q16964753,b0031886bd2a47e531b3b2667994d74c0d4c0b31,P373,p373_ambiguous_identity,Generic poetic title without lighthouse name,ai_agent_metadata_audit,False
+F074,wd:Q1499942,dc6be35b6157db5c9c1273f25ad55fec38fa23da,P373,p373_title_corroborated,Unshared category; exact Danish name 'Keldsnor Fyr' in title,ai_agent_metadata_audit,False
+F075,wd:Q3378495,7c14781b4d1f12acc3af4b91b03c6c41e16177f1,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F076,wd:Q10520589,101b0d6349991ca13be5c103250de05aab0ceba2,P373,p373_title_corroborated,Unshared category; exact name 'Helsinki lighthouse - Helsingin kasuuni' in title,ai_agent_metadata_audit,False
+F077,wd:Q681236,5a7d9859d91732fa8ebbe1caf175ddeaff8aab23,P373,p373_ambiguous_identity,Code-only filename 'XDA PA00105165 02.jpg' omits 'Baleineaux' (no offline Mérimée lookup),ai_agent_metadata_audit,False
+F078,wd:Q28465883,1ebb533db5ff9d370050c62669f556c91e30bf57,P373,p373_title_corroborated,Unshared category; exact name 'The Gantocks lighthouse' in title,ai_agent_metadata_audit,False
+F079,wd:Q28922573,7ce77369de40f9c1a6df39a14383e08d55f860fc,P373,p373_title_corroborated,Unshared category; exact name 'Lighthouse Prestenice' in title,ai_agent_metadata_audit,False
+F080,wd:Q15205148,a6f4163ec2bdb004df3fd1283bb047035bd4b00b,P373,p373_title_corroborated,Unshared category; exact name 'Brough of Birsay Lighthouse' in title,ai_agent_metadata_audit,False
+F081,wd:Q623540,97065e73dba6daa7ef502ddb1a4312f143d31214,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F082,wd:Q1517848,cbc4cc5a6b8f7fbf8846445959a2f119c77bd9bc,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F083,wd:Q26156178,9700689c30d96513e3d284e411e227cf7a3fbdf8,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F084,wd:Q3378265,2e4454bdb025118debdd0a1bcfdc356e59088d24,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F085,wd:Q18149997,6a597671a5ec22d6b0a743956b4f0b7381ea97a1,P373,p373_ambiguous_identity,Filename contains conflicting 'Tarragona Port' text despite Menorca/Ciudadela,ai_agent_metadata_audit,False
+F086,wd:Q33139091,38cbe8c1ff2957e4f2815da04f5ae04a12a55d84,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F087,wd:Q6405042,0cb365830828d433103a97539b179a55df4c4741,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F088,wd:Q3378533,db0c11f91a80beb823bc6e11753cf7ea6506ba46,P373,p373_title_corroborated,Unshared category; explicit 'Rosedo' in title (and visibly painted on tower),ai_agent_metadata_audit,False
+F090,wd:Q3378481,8f104e310fc3043065918b573d39a0c3c6708ce0,P373,p373_ambiguous_identity,City-only title 'Bonifacio Lighthouse.jpg' omits 'Madonetta' (Bonifacio has multiple lights),ai_agent_metadata_audit,False
+F091,wd:Q26094938,6b28be76c54c3f81aa85a5c3ebf5a77d8d5f468b,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F092,wd:Q6405042,b89c5649fbbf4f6a37efe77ccf7584dd34fa36b1,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F094,wd:Q28375626,7ac843bca7c182c24c804acb65b13a832edabd06,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F095,wd:Q28376187,39513b9104aa10744e6d012184d49e7f4749500d,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F096,wd:Q7457261,100ce437ef741a638db69dd197c8935b2a6b31d9,P373,p373_ambiguous_identity,"Generic harbor title 'Inner Harbor, Baltimore' omits 'Seven Foot Knoll'",ai_agent_metadata_audit,False
+F097,wd:Q33227913,96acfbb5fa64e4a6e7ff9103e9df775311699a34,P373,p373_title_corroborated,Unshared category; exact name 'Östra Älgögrundet' in title,ai_agent_metadata_audit,False
+F098,wd:Q6020750,ee4b228452929fc149ae4f0529f761fe15249019,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F101,wd:Q7457261,aa96d7623aecd48523b3aa7abb4c76723f35bf7d,P373,p373_title_corroborated,Unshared category; exact name 'Seven Foot Knoll Light' in title,ai_agent_metadata_audit,False
+F102,wd:Q2413347,9dd6e3bc3e3bc1b2cf4aeee2e346b2b13bb68a0a,P373,p373_title_corroborated,Unshared category; exact French name 'Phare des Îles Sanguinaires' in title,ai_agent_metadata_audit,False
+F105,wd:Q368025,6b7eda61372c6542eceb23497041b690b27b414a,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F106,wd:Q28375679,bfbf565723a680902d61f48e61c3fa43665150cc,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F108,wd:Q3378481,07cfbaf35f8c04c1d24c2743ff354891a75a253a,P373,p373_title_corroborated,Unshared category; explicit 'Bonifacio La Madonneta lighthouse' in title,ai_agent_metadata_audit,False
+F109,wd:Q3378495,c61db2f49c230b864b0d6b6f35d9115c2f76cee9,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F110,wd:Q3437766,04a5f17a3bdb6c89708761c744e3616d041c6c80,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F111,wd:Q3378496,1cc8562f9ccd90fcf5ce2a2cdac0989104636f6b,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+F112,wd:Q10520589,60a3a26da0bb6fa2f73f9fb5d821614641976444,P373,p373_title_corroborated,Unshared category; exact name 'Helsinki lighthouse - Helsingin kasuuni' in title,ai_agent_metadata_audit,False
+G001,wd:Q5856384,1e08eecac7e6943b741baf70e6335ecbff60d198,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+G002,wd:Q7673128,4f47ec493b81420fae1896e18b2fbd4f18e40503,P373,p373_title_corroborated,Unshared category; exact name 'Table Bluff Lighthouse' in title (and sign in photo),ai_agent_metadata_audit,False
+G004,wd:Q17605654,2262093f287214d3c4c425c23c857ca270d90568,P373,p373_title_corroborated,Unshared category; exact Dutch name 'Lichtbaak van Speyk' in title,ai_agent_metadata_audit,False
+G006,wd:Q28376003,134dc2816236837971825092139818fefc43991c,P373,p373_title_corroborated,Unshared category; exact name 'Lighthouse at Palagruža' in title,ai_agent_metadata_audit,False
+G011,wd:Q3378399,d1a26a8be4b8eeee2445ea8eb652ad247b529de4,P373,p373_title_corroborated,Unshared category; exact French name 'Phare de Socoa' in title,ai_agent_metadata_audit,False
+G012,wd:Q7587435,029fe43eefc9e4473912f92bf9e5450519aa4c78,P373,p373_title_corroborated,Unshared category; exact name 'St Catherine's Oratory' in title,ai_agent_metadata_audit,False
+G013,wd:Q5856409,1da707379ffd8a79c74f53e3424d62b073fe1aec,P373,p373_ambiguous_identity,Island-only title 'Mallorca (22624703445).jpg' omits 'Formentor',ai_agent_metadata_audit,False
+G015,wd:Q11679438,8f85ab02db3d10c9396ac940f4b1c76de5bee379,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+G016,wd:Q80183144,923595fc429ce8a57959202de47b5c2830ef114d,P373,p373_ambiguous_identity,"Title 'Twin Lights, Navesink.jpg' omits 'south' disambiguator between twin towers",ai_agent_metadata_audit,False
+G021,wd:Q1541848,7be8ef32d997785bedd2e885f54e2da0afdeac9d,P373,p373_title_corroborated,Unshared category; exact name 'Whitehead Light Station' in title,ai_agent_metadata_audit,False
+G022,wd:Q10280114,741fca5cae719176ded9049e3a9d9864c54af11b,P373,p373_title_corroborated,Unshared category; exact English name in title,ai_agent_metadata_audit,False
+G023,wd:Q429869,844c80b0b658d86800eeccf419bb32f00319448d,P373,p373_title_corroborated,Unshared category; exact name 'South Bass Island Lighthouse' in title,ai_agent_metadata_audit,False
+G032,wd:Q10280158,fd12c50d1fb36119d214b61fa686c129ec64fdb0,P373,p373_title_corroborated,Unshared category; exact Portuguese name 'Farol da Mãe Luiza' in title,ai_agent_metadata_audit,False
+G037,wd:Q14956087,219cecbaacd4772cc93d5404ef4d9c0df27523f2,P373,p373_title_corroborated,Unshared category; exact Estonian name 'Tallinna Põhja tuletorn' (Tallinn North/Front),ai_agent_metadata_audit,False
+G038,wd:Q3378435,317347d6e40d7afee6aeb752a411976070533804,P373,p373_title_corroborated,Unshared category; exact French name 'Phare de l'Anse-à-la-Cabane' in title,ai_agent_metadata_audit,False
+G039,wd:Q304471,005e5d9f74a2486091d4615c5ec69127da45cb34,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+G041,wd:Q28771409,24351d798a351652326b3eac979e421d726f175c,P373,p373_ambiguous_identity,City-only title 'Coast of Melilla spain.jpg' omits lighthouse,ai_agent_metadata_audit,False
+G045,wd:Q11437687,3287421153995f7ea797fec6fbf09cc395cae874,P373,p373_title_corroborated,Unshared category; exact name 'Osezaki fyr' in title,ai_agent_metadata_audit,False
+G046,wd:Q56184660,09bbe5b7fd3f9566a9a31730e966244f022bf7ad,P373,p373_title_corroborated,Unshared category; exact Italian name 'Faro di Punta della Guardia' in title,ai_agent_metadata_audit,False
+G047,wd:Q28375608,756634c6ffdb1f35b570e8da4548c40cad5c1e15,P373,p373_ambiguous_identity,"District-only title 'Moorburg, Hamburg' omits 'Altenwerder Unterfeuer'",ai_agent_metadata_audit,False
+G048,wd:Q7169046,91bfd3718ba32b0a3e2de95e3f01bf5337423082,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+G050,wd:Q12266995,83df53428569acac46b48021da4489465ee56ab8,P373,p373_title_corroborated,Unshared category; exact name 'Santa Clara Lighthouse' in title,ai_agent_metadata_audit,False
+G051,wd:Q131154328,62a01e1ece4612efc1d0ab7b2b77ac412cfd8d39,P373,p373_ambiguous_identity,Ukrainian title 'Хаблівський маяк 01.jpg' omits 'Rear'/задній range disambiguator,ai_agent_metadata_audit,False
+G052,wd:Q1805580,02e40ea603e22d5032038ed4c1bd6b151c70d66d,P373,not_evaluated_superseded_by_p18,Station already served by a visually validated P18 image in this layer,ai_agent_metadata_audit,False
+G057,wd:Q123516969,59b505379a8f8dc853d52d96c6947803a92951ec,P373,p373_title_corroborated,Unshared category; exact name 'Laem Sing Lighthouse' in title,ai_agent_metadata_audit,False
+G058,wd:Q118728256,0033fda0eea730f917ab0c751964d9b16116ab8a,P373,p373_ambiguous_identity,Title 'Marienleuchte Leuchtturm 01.jpg' omits 'New'/'1967' disambiguator vs Old Marienleuchte,ai_agent_metadata_audit,False
+G063,wd:Q7856452,54ee5bf802223c131559ff5a3ce671ed272f8af9,P373,p373_title_corroborated,Unshared category; exact name 'Turtle Rock Light' in title,ai_agent_metadata_audit,False
+G065,wd:Q18149997,466570c602ae52e007cb0679b3a56c97d29e3297,P373,p373_title_corroborated,Unshared category; exact name 'Ciutadella Lighthouse' in title,ai_agent_metadata_audit,False
+L001,wd:Q57450795,950bfb9a94aadbe37d745d1d236a8bb29585d204,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L002,wd:Q7498301,c57f530f55ad560e8f891a1134ffd972bcb0a67a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L003,wd:Q14716104,e61dc00e874a862c6978413de3b1a7c4864da3f9,P18,p18_direct_verified,Small native thumbnail (195x265 px); matches Frankfort Light,ai_agent_metadata_audit,False
+L004,wd:Q16555298,cc43b299ae2b26b80c1949eee48138d91aeddafc,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L005,wd:Q28375578,e3ac18aa788be644f07124e402df5141277b0529,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L006,wd:Q6942751,5f83f22036808dec97e2aa3eeb020f1646925ef2,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L007,wd:Q4587704,f07ff6ebe4fdfaa9b160b5d1012f0ec2d6efc52c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L008,wd:Q108839334,e566cbca0b5c6c651ed47b2952f01bad0b5d68a4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L009,wd:Q28333650,6500ee52dcb75d7ee47a9c8e73684a93f6ff4a55,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L010,wd:Q7543693,b4f89b71724e69f15e1ba04d3f60db4dc64da501,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L011,wd:Q131742544,3b59bc2355a5759251c05f9702a2c3d8e0290907,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L012,wd:Q33507313,1507e2a046a3711f2ba6bbb3a2d27c8821331003,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L014,wd:Q5148027,33813a7b9a81d3c5a85ab1e30b5831d9faa1251c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L015,wd:Q42150310,6817325d4a309b03f7a2457cb888f00537005529,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L016,wd:Q28869310,b8f5bf197415b7cd3584a2466760f08c3f222de8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L018,wd:Q33131160,39bbba7265b3b015bd33099e0639c7436ebca38e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L019,wd:Q7542437,82929b848c827031ec196ab64d1c65facd5bdd27,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L020,wd:Q7970786,91a2209489a4b642af95826b71766496de1d123a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L021,wd:Q33141239,f22d61d675ed261dd87aa159959bec91c7416cf2,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L022,wd:Q28375847,16f18a0237b6b6ee7edef99f7de363a0b967d803,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L024,wd:Q15661699,0c18311b871fbc0fef76f75a87608844bd1b98b7,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L025,wd:Q623540,411b502451ccaba73f83ec621a856df0fecfb9b2,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L026,wd:Q98831169,d680f5267e5a84d41afa0d66fa9870891dfd190d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L027,wd:Q82458937,6abe914fccafed45f669f4b6d852aef8cd9bd6b1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L028,wd:Q7793202,c380d194625b43ad7e685e1db3fa10500311ec6d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L030,wd:Q29017513,7cf6a5fef1c82814eb2035fa384f24faf3ea1552,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L031,wd:Q123501280,447d715b448233bf360b619acc82c9f97525ffe9,P18,p18_direct_generic_title,Generic single-letter 500px title ('P (181630883)'); relies on Wikidata P18,ai_agent_metadata_audit,False
+L032,wd:Q7292864,60cf39f7181c09dbc0392707163d559edccceb1f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L033,wd:Q38189686,8a76a791fcb109935ed0de72fa08dfc08df1c79c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L034,wd:Q5602333,bdb40f863258d1556d551042e107a027b334df57,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L035,wd:Q118583053,2af0c3a59bc3c9dc688c117c0184ba32c35e9e4a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L036,wd:Q33397944,5fdd67eceedfd9318edfd5b3b4f172ba6da270d3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L037,wd:Q14707396,3a3bef9e107e3967f435e47621322099aea6e891,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L039,wd:Q30850506,170edfc595fde73b27d6709148ad5a69bf545515,P18,p18_direct_verified,Chinese '青岛马蹄礁灯塔' matches Matijiao Lighthouse,ai_agent_metadata_audit,False
+L040,wd:Q1952147,8b57d28db96a0419c1ffef3125e6f4e3141f2893,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L041,wd:Q28465887,a1e7a17017a5454efa74c10ebb374ad395a2e7b4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L042,wd:Q18129155,47cb5bc7ec4b3915756a540134a1e6c19ef36e99,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L043,wd:Q5856264,aad05d3d44d589be9f62e750c07c5a83d2c00575,P18,p18_direct_generic_title,City-only title ('Valparaiso - panoramio (15)'); relies on Wikidata P18,ai_agent_metadata_audit,False
+L044,wd:Q32260900,0f387b22b184fdf8f14b3bf56f7e882e66c5706b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L045,wd:Q5035039,54f9ad2a83705837c37de66e36f4fe9bf52d90d1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L046,wd:Q3363973,da1439864d57cfa0ee97698f5549db0a9891ae2d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L047,wd:Q32276945,ac7075acc4e40253e7ac237cebac3453f198b3b3,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L048,wd:Q28375440,eb85fa1182019191dd40481b9290a5a09bed799b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L049,wd:Q5876983,fd548c7b553249cf09bff76f5f5ee9b15dd98a6d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L050,wd:Q7682973,811ab9437e1f628a9184d8154175559092e5ad8f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L051,wd:Q28375763,aa6f5e3e542c64b1caaf312a437bdeaa773c6d62,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L052,wd:Q32301043,16d7ca02d446c9f73b08e77cca5a94764ba2d369,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L053,wd:Q28375680,78b14e19d89873d217ca1cab2fb31df587079263,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L054,wd:Q6772591,ff9b34d671903ec3d1da394527c860a194cc1852,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L055,wd:Q118583043,2ea04cec76aca9f65acb8f27b85f57b03474e6cd,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L057,wd:Q115046387,b487cd9212e837ac723df191fdc1ea84730c7353,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L058,wd:Q105304837,eb2141fc8d41e1d9d87b6ac3f037d2b23af318ed,P18,p18_direct_verified,St Nicholas Chapel directly serves as Ilfracombe Lighthouse,ai_agent_metadata_audit,False
+L060,wd:Q4575753,a7943e39ef34e40783d856e72cfb99c1badcdd3a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+L061,wd:Q33120963,4438cec63d4b29b68ebeff841972321afcade826,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M002,wd:Q33195025,2781ae0d54ccc698ca1c65d8e2071e65938466f4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M003,wd:Q62032382,69efc8816fd54ac7d7899d986d590dc2ba8db77b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M004,wd:Q1740187,d5b8b13e540bf8a66e343fb28035464f3ad7ac57,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M006,wd:Q33200844,32b1e8d18506fcfc66e8fcb52945a8952c492029,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M007,wd:Q57979034,4bdede11efbe0d8fd8a3b49e5502473642bfcf18,P18,p18_direct_generic_title,Bay/city title ('Playa El Faro Mochima Puerto La Cruz'); relies on Wikidata P18,ai_agent_metadata_audit,False
+M009,wd:Q108763887,22688445b56e7d9e503374e1ef0769b722601f8a,P18,p18_direct_generic_title,Generic title ('Beacon on ice'); relies on Wikidata P18,ai_agent_metadata_audit,False
+M010,wd:Q5002608,3221a3e0d34d0f8cf87eb3fcd013273a93555119,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M011,wd:Q28375776,24a048e6bdabd27a67896104d4b9ed7c6f4748cb,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M013,wd:Q56707379,fb483cf0288fac8c503b167e6d90226e8d33c6cb,P18,p18_direct_generic_title,Generic title ('Abandon Lighthouse'); relies on Wikidata P18,ai_agent_metadata_audit,False
+M014,wd:Q28873388,98e09be6d620867c0f8e2d60aa8c74d2aa70e66f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M015,wd:Q33130557,c525405fb9b83a5b995d7ae3d9e5a6e87daf60cf,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M021,wd:Q38266718,4d3f17d62ee9b126c49ea22877f4b28e2673e0e1,P18,p18_direct_verified,Safi location matches Cape Beddouza Lighthouse,ai_agent_metadata_audit,False
+M023,wd:Q33195246,e03e1daa8552d23ce1148283c7d15ccb7f0cc359,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M026,wd:Q33226777,10b4b93e682e971477bd0becd638f6c0c2648644,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M027,wd:Q4930912,d60d8f8802c09a123f1f855dadc0abd93b35770f,P18,p18_direct_mismatch_or_risk,"Title 'Lighthouse Oskarshamn.jpg' shows urban town setting, not in situ on remote Blå Jungfrun island",ai_agent_metadata_audit,False
+M033,wd:Q33194249,313286127317406768cca585bf9b37f28a992902,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M037,wd:Q108408485,457edafa505d8102ad8ed87c51aa548864387f9b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M038,wd:Q132522872,89f99534c543794e1f3c136f85c8abcc4fdee293,P18,p18_direct_generic_title,City-only title ('Марсель'); relies on Wikidata P18,ai_agent_metadata_audit,False
+M040,wd:Q5511502,14d388b82325b90a17314e57256fff1cf054a798,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M043,wd:Q33138270,faab6cb4dd07950e3582d4364d17916af0315a61,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M044,wd:Q109041323,3841c429e30573a45e2243443c63382d11261b8c,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M046,wd:Q62010738,e2f84a4403fa76c662ecf615542ca6219dc1bb47,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M048,wd:Q30311552,3551ac6701620832b18d72650c7f1729511bc068,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M049,wd:Q10280121,484e2c8505839259df8b994bd88a588c2c21cf60,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M051,wd:Q28375694,72a2c1ad4acb5ae4bc0ef35ed3e0f2c94e76fa2b,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M052,wd:Q5396780,7acda08b3f7ef60c7278942f60d87d24cfc47a16,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M053,wd:Q33141889,424c4fbc5d21c64f133046f584f8eb4e2927030a,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M054,wd:Q5270917,d8fa6375b11e0694fe6c2588ecaf55428193f01d,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M055,wd:Q28375921,1acc4a0831fed2be338cf8c711c8e5d33883a97e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M056,wd:Q66475512,b07d937cae52d10dde40416966f7908fe85102b8,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M059,wd:Q33131470,35b5dd4ffc58c51c861a41c417711684d90ec5a1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M060,wd:Q33191113,24d5c800485001399edd5c82d1c63473d3725440,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M061,wd:Q28375190,391062306adc799a73f35aba9f2a7db81f69b828,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M062,wd:Q5258500,1c033b2d63c11fd814874456ff7fbb7b3ae2926f,P18,p18_direct_generic_title,Names 'The Old Beacon' without 'Dennis Head'; relies on Wikidata P18,ai_agent_metadata_audit,False
+M063,wd:Q28375854,9a7ad450b9453c3d0d626e9e584c26abf71eb97f,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M065,wd:Q62031090,4980e856fa989750e5656f6bd46fcc9c78b36e2e,P18,p18_direct_generic_title,Names 'Saksa light' without 'lower' disambiguator; relies on Wikidata P18,ai_agent_metadata_audit,False
+M068,wd:Q6405042,b06bc090adbc8d7b50a953a1b2cdc589b765af0e,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M069,wd:Q7006358,3b6edd2b6307f00dba06ebc03c2f766d3c003692,P18,p18_direct_mismatch_or_risk,Title 'NewBasinLighthouseCollapse3.jpg' shows 2005 Hurricane Katrina collapsed structure (later rebuilt),ai_agent_metadata_audit,False
+M071,wd:Q111362020,5e493e1815b7a2f40ef49ac96fcea998ae0b17a1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M072,wd:Q55632707,3542aa9ba82f304ecda367c080cd61719c9ab133,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M074,wd:Q5856555,81ce41518ca0e3e4dba547d45949d43574e8fbaf,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M075,wd:Q55496420,e5dfa1e1f9aca07e168a9ab3261e868d56f98068,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M081,wd:Q6850076,e0362d3690420fd38e1b94b3e4d90d8601775bd5,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M083,wd:Q923101,1b034ef76b7dd800fc26197c0ff8e5237a1f1aa1,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M088,wd:Q55334094,3f87cd665d6782f3e28a20d811a2c7ad9c7eb3c2,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
+M092,wd:Q44914369,e1870857f11ece11e7cebb950b09dac202a00fa4,P18,p18_direct_verified,Direct Wikidata P18; title consistent with station name,ai_agent_metadata_audit,False
