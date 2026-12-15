@@ -25,6 +25,7 @@ from pipeline.archives.config import (
     ensure_dirs,
     polite_sleep,
     sha256_file,
+    to_repo_relative,
     write_json,
 )
 
@@ -41,24 +42,27 @@ class VolumeSpec:
     license_label: str
     direct_url: str | None = None
     notes: str = ""
+    duplicate_of: str | None = None
 
 
-# Curated 38-volume 19th-century primary archive corpus spanning 6 maritime systems
+# Curated 47-volume 19th-century primary archive corpus spanning 7 maritime systems
 # (US, UK/Ireland, Canada, British India, France, Spain, China/Global).
-# Total PDF + published OCR footprint ~1.4-1.8 GB (well below the 6 GB hard cap).
+# Total PDF + published OCR footprint ~1.5-1.9 GB (well below the local 6 GiB disk guard).
 CURATED_VOLUMES: list[VolumeSpec] = [
-    # --- Pillar A: U.S. Life-Saving Service (USLSS) Annual Reports (1876-1908) ---
-    VolumeSpec("annualreportope07servgoog", "internet_archive", "uslss_annual_report", "US", "casualties", "1876", 1, "Public Domain (US Gov)", notes="First formal USLSS annual report; casualty tables & totals"),
-    VolumeSpec("lifesavingservic00unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1879", 1, "Public Domain (US Gov)", notes="UC/OCA scan with 5 OCR files; standardized district casualty tables & recapitulations"),
-    VolumeSpec("lifesavingservic01unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1880", 1, "Public Domain (US Gov)", notes="UC/OCA scan; full vessel-level casualty tables + weather/cause/lives"),
-    VolumeSpec("lifesavingservic03unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1881", 1, "Public Domain (US Gov)", notes="UC/OCA scan; vessel-level casualties + district subtotals"),
-    VolumeSpec("annualreportope02servgoog", "internet_archive", "uslss_annual_report", "US", "casualties", "1883", 1, "Public Domain (US Gov)", notes="Explicit pilot volume cited in PLAN_VALIDACION_72H.md"),
-    VolumeSpec("lifesavingservic10unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1884", 2, "Public Domain (US Gov)", notes="UC/OCA scan; 1884 casualty tables & totals"),
-    VolumeSpec("annualreportope04servgoog", "internet_archive", "uslss_annual_report", "US", "casualties", "1885", 1, "Public Domain (US Gov)", notes="1885 USLSS annual report with full summary & casualty tables"),
-    VolumeSpec("annualreporto301888unit", "internet_archive", "uslss_annual_report", "US", "casualties", "1888", 1, "Public Domain (US Gov)", notes="1888 fiscal year report; clean hOCR/djvu"),
-    VolumeSpec("lifesavingservic08unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1893", 2, "Public Domain (US Gov)", notes="UC/OCA scan; 1893 casualty tables"),
-    VolumeSpec("annualreportope05servgoog", "internet_archive", "uslss_annual_report", "US", "casualties", "1897", 2, "Public Domain (US Gov)", notes="1897 fiscal year report"),
-    VolumeSpec("annualreportofun1902unit", "internet_archive", "uslss_annual_report", "US", "casualties", "1902", 2, "Public Domain (US Gov)", notes="1902 fiscal year report; late-period comparison"),
+    # --- Pillar A: U.S. Life-Saving Service (USLSS) Annual Reports (FY 1876-1902) ---
+    # Note: target_year strictly records the printed FISCAL YEAR ENDED JUNE 30 (verified on cover OCR),
+    # never the later Government Printing Office imprint year.
+    VolumeSpec("annualreportope07servgoog", "internet_archive", "uslss_annual_report", "US", "casualties", "1876", 1, "Public Domain (US Gov)", notes="FY ended June 30, 1876 (first formal USLSS annual report; casualty tables & totals)"),
+    VolumeSpec("lifesavingservic00unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1879", 1, "Public Domain (US Gov)", notes="FY ended June 30, 1879 UC/OCA scan with 5 OCR files; standardized district casualty tables & recapitulations"),
+    VolumeSpec("lifesavingservic01unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1880", 1, "Public Domain (US Gov)", notes="FY ended June 30, 1880 UC/OCA scan; full vessel-level casualty tables + weather/cause/lives"),
+    VolumeSpec("lifesavingservic03unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1881", 1, "Public Domain (US Gov)", notes="FY ended June 30, 1881 UC/OCA scan; vessel-level casualties + district subtotals"),
+    VolumeSpec("annualreportope02servgoog", "internet_archive", "uslss_annual_report", "US", "casualties", "1882", 1, "Public Domain (US Gov)", notes="FY ended June 30, 1882 (imprint 1883; cited in PLAN_VALIDACION_72H.md; cover verified p7)"),
+    VolumeSpec("lifesavingservic10unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1884", 2, "Public Domain (US Gov)", notes="FY ended June 30, 1884 UC/OCA scan (canonical FY 1884 copy); casualty tables & totals"),
+    VolumeSpec("annualreportope04servgoog", "internet_archive", "uslss_annual_report", "US", "casualties", "1884", 1, "Public Domain (US Gov)", notes="FY ended June 30, 1884 Google Books scan (imprint 1885; duplicate digitization of lifesavingservic10unitrich, excluded from casualty data tables to prevent FY 1884 double-counting)", duplicate_of="lifesavingservic10unitrich"),
+    VolumeSpec("annualreporto301888unit", "internet_archive", "uslss_annual_report", "US", "casualties", "1888", 1, "Public Domain (US Gov)", notes="FY ended June 30, 1888 (imprint 1889); clean hOCR/djvu"),
+    VolumeSpec("lifesavingservic08unitrich", "internet_archive", "uslss_annual_report", "US", "casualties", "1893", 2, "Public Domain (US Gov)", notes="FY ended June 30, 1893 UC/OCA scan; casualty tables"),
+    VolumeSpec("annualreportope05servgoog", "internet_archive", "uslss_annual_report", "US", "casualties", "1896", 2, "Public Domain (US Gov)", notes="FY ended June 30, 1896 (imprint 1897; cover verified p9)"),
+    VolumeSpec("annualreportofun1902unit", "internet_archive", "uslss_annual_report", "US", "casualties", "1902", 2, "Public Domain (US Gov)", notes="FY ended June 30, 1902 (imprint 1903; 13-district scheme); late-period comparison"),
 
     # --- Pillar A/B: UK Board of Trade, Ireland, RNLI, Statistical Society, Royal Commission ---
     VolumeSpec("op1249491-1001", "internet_archive", "uk_bot_parliamentary_wrecks", "UK_IE", "casualties", "1864-1866", 1, "Public Domain (UK Parliamentary Paper)", notes="Board of Trade Return of Wrecks or Shipping Casualties on Coast of Ireland, 1864-66"),
@@ -81,15 +85,15 @@ CURATED_VOLUMES: list[VolumeSpec] = [
     VolumeSpec("india.history.resource.108908", "internet_archive", "india_wrecks_casualties", "IN", "casualties", "1878-1880", 1, "Public Domain (Govt of India)", notes="Return of Wrecks and Casualties in Indian Waters 1878-1880 (tabular vessel-level records with weather/time/cause)"),
     VolumeSpec("india.history.resource.108909", "internet_archive", "india_wrecks_casualties", "IN", "casualties", "1881-1883", 1, "Public Domain (Govt of India)", notes="Return of Wrecks and Casualties in Indian Waters 1881-1883"),
 
-    # --- Pillar B: U.S. Light-House Board Reports & US Light Lists (Fresnel Shock 1852-1900) ---
-    VolumeSpec("annualreportlig01boargoog", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1852", 1, "Public Domain (US Gov)", notes="Founding 1852 US Light-House Board Annual Report launching national Fresnel conversion"),
-    VolumeSpec("papersonthecompa00unitiala", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1861", 1, "Public Domain (US Gov)", notes="1861 US Light-House Board Papers on Catoptric vs Dioptric/Fresnel illumination"),
-    VolumeSpec("cihm_57513", "internet_archive", "us_light_list", "US", "lighthouses_fresnel", "1871", 1, "Public Domain (US Gov / CIHM)", notes="1871 List of Lights Northern Lake & River Coasts of US: Fresnel order, lat/lon, established/refitted years"),
-    VolumeSpec("cihm_57562", "internet_archive", "us_light_list", "US", "lighthouses_fresnel", "1873", 1, "Public Domain (US Gov / CIHM)", notes="1873 List of Lights Northern Lake & River Coasts of US"),
-    VolumeSpec("listlightsandfo00unkngoog", "internet_archive", "us_light_list", "US", "lighthouses_fresnel", "1874", 1, "Public Domain (US Gov)", notes="1874 US List of Lights and Fog-Signals: coords, Fresnel order, focal height, year lit/refitted"),
-    VolumeSpec("annualreportlig03statgoog", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1891", 1, "Public Domain (US Gov)", notes="1891 US Light-House Board Annual Report: complete district tables, lens orders & fog signals"),
-    VolumeSpec("annualreportlig00boargoog", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1895", 2, "Public Domain (US Gov)", notes="1895 US Light-House Board Annual Report"),
-    VolumeSpec("annualreportlig00statgoog", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1900", 2, "Public Domain (US Gov)", notes="1900 US Light-House Board Annual Report"),
+    # --- Pillar B: U.S. Light-House Board Reports, US Light Lists & Canada Light List (1861-1901) ---
+    VolumeSpec("annualreportlig01boargoog", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1901", 1, "Public Domain (US Gov)", notes="FY ended June 30, 1901 US Light-House Board Annual Report (cover verified p10, Doc. 2228; Google Books metadata erroneously listed series start 1852)"),
+    VolumeSpec("papersonthecompa00unitiala", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1861", 1, "Public Domain (US Gov)", notes="1861 US Light-House Board technical monograph on Catoptric vs Dioptric/Fresnel illumination (non-catalog technical papers)"),
+    VolumeSpec("cihm_57513", "internet_archive", "us_light_list", "US", "lighthouses_fresnel", "1871", 1, "Public Domain (US Gov / CIHM)", notes="1871 List of Lights Northern Lake & River Coasts of US (and Canadian shores): Fresnel order, lat/lon, established/refitted years"),
+    VolumeSpec("cihm_57562", "internet_archive", "us_light_list", "US", "lighthouses_fresnel", "1873", 1, "Public Domain (US Gov / CIHM)", notes="1873 List of Lights Northern Lake & River Coasts of US (and Canadian shores)"),
+    VolumeSpec("listlightsandfo00unkngoog", "internet_archive", "canada_light_list", "CA", "lighthouses_fresnel", "1878", 1, "Public Domain (Canada Dept. of Marine & Fisheries)", notes="1878 Dominion of Canada List of Lights and Fog-Signals (Dept. of Marine & Fisheries, Supplement No. 1, FY ended June 30, 1878; Google Books metadata erroneously listed US 1874)"),
+    VolumeSpec("annualreportlig03statgoog", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1891", 1, "Public Domain (US Gov)", notes="FY ended June 30, 1891 US Light-House Board Annual Report: complete district tables, lens orders & fog signals"),
+    VolumeSpec("annualreportlig00boargoog", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1895", 2, "Public Domain (US Gov)", notes="FY ended June 30, 1895 US Light-House Board Annual Report"),
+    VolumeSpec("annualreportlig00statgoog", "internet_archive", "us_lighthouse_board", "US", "lighthouses_fresnel", "1900", 2, "Public Domain (US Gov)", notes="FY ended June 30, 1900 US Light-House Board Annual Report"),
 
     # --- Pillar B: France Commission des Phares / ENPC (Fresnel Rollout 1825-1861) ---
     VolumeSpec("ENPC_OUV_4_6647_1825", "internet_archive", "france_commission_des_phares", "FR", "lighthouses_fresnel", "1825", 1, "Public Domain (ENPC / BnF)", notes="1825 Commission des Phares master plan (Fresnel / Rossel)"),
@@ -103,7 +107,7 @@ CURATED_VOLUMES: list[VolumeSpec] = [
     VolumeSpec("bub_gb_Fb7__fBgY0YC", "internet_archive", "uk_admiralty_lights", "UK", "lighthouses_fresnel", "1832", 1, "Public Domain (UK Admiralty)", notes="1832 Lighthouses of the British Islands (pre-Fresnel baseline)"),
     VolumeSpec("cihm_47776", "internet_archive", "global_findlay_lighthouses", "GLOBAL", "lighthouses_fresnel", "1861", 1, "Public Domain (Findlay 1861 / CIHM)", notes="1861 Findlay Description and List of the Lighthouses of the World: global Fresnel orders, coords, year established"),
     VolumeSpec("cihm_36126", "internet_archive", "uk_admiralty_lights", "CA_UK", "lighthouses_fresnel", "1864", 2, "Public Domain (UK Admiralty / CIHM)", notes="1864 Admiralty List of Lights: British North America"),
-    VolumeSpec("cihm_53620", "internet_archive", "uk_admiralty_lights", "US_CA", "lighthouses_fresnel", "1885", 1, "Public Domain (UK Admiralty / CIHM)", notes="1885 Admiralty List of Lights: Eastern Coasts of North America & Central America"),
+    VolumeSpec("cihm_53620", "internet_archive", "uk_admiralty_lights", "US_CA", "lighthouses_fresnel", "1888", 1, "Public Domain (UK Admiralty / CIHM)", notes="1888 Admiralty List of Lights: Eastern Coasts of North America & Central America (corrected to 31 Dec 1887; IA metadata listed 1885)"),
     VolumeSpec("listoflighthouse00chin", "internet_archive", "china_customs_lights", "CN", "lighthouses_fresnel", "1881", 2, "Public Domain (Chinese Maritime Customs)", notes="1881 List of Lighthouses on the Coast and Rivers of China"),
 
     # --- Pillar B: Spain 1847/1858 Plan General de Alumbrado Marítimo (BVPB CC BY 4.0) + Coulier 1845 ---
@@ -384,40 +388,12 @@ def build_volume_catalog(session) -> list[dict[str, Any]]:
     return catalog
 
 
-def run_catalog(skip_external_audits: bool = False) -> dict[str, Any]:
-    ensure_dirs()
-    session = build_session()
-    cat_dir = RAW_ARCHIVES_DIR / "catalogs"
-    man_dir = PROCESSED_ARCHIVES_DIR / "manifests"
+def get_curated_volume_map() -> dict[str, VolumeSpec]:
+    """Return authoritative curated metadata keyed by volume_id."""
+    return {spec.volume_id: spec for spec in CURATED_VOLUMES}
 
-    outputs: dict[str, Any] = {}
-    if not skip_external_audits:
-        audit_rows = audit_repositories(session)
-        audit_path = cat_dir / "repository_access_audit.json"
-        outputs["repository_access_audit"] = {"path": str(audit_path), "count": len(audit_rows), "sha256": write_json(audit_path, audit_rows)}
 
-        ht_rows = fetch_hathitrust_holdings(session)
-        ht_path = cat_dir / "hathitrust_holdings.json"
-        outputs["hathitrust_holdings"] = {
-            "path": str(ht_path),
-            "serials": len(ht_rows),
-            "total_items": sum(r["total_items"] for r in ht_rows),
-            "public_domain_items": sum(r["public_domain_items"] for r in ht_rows),
-            "sha256": write_json(ht_path, ht_rows),
-        }
-
-        bnf_rows = fetch_bnf_records(session)
-        bnf_path = cat_dir / "bnf_catalog_records.json"
-        outputs["bnf_catalog_records"] = {"path": str(bnf_path), "count": len(bnf_rows), "sha256": write_json(bnf_path, bnf_rows)}
-
-        eu_rows = fetch_europeana_records(session)
-        eu_path = cat_dir / "europeana_spain_france_records.json"
-        outputs["europeana_records"] = {"path": str(eu_path), "count": len(eu_rows), "sha256": write_json(eu_path, eu_rows)}
-
-    vol_rows = build_volume_catalog(session)
-    vol_json = cat_dir / "volume_catalog.json"
-    vol_sha = write_json(vol_json, vol_rows)
-
+def _flatten_catalog_rows(vol_rows: list[dict[str, Any]]) -> pd.DataFrame:
     flat_rows = []
     for r in vol_rows:
         ocr_bytes = sum(v["size_bytes"] for v in r.get("ocr_files", {}).values())
@@ -431,6 +407,7 @@ def run_catalog(skip_external_audits: bool = False) -> dict[str, Any]:
                 "target_year": r["target_year"],
                 "priority": r["priority"],
                 "license_label": r["license_label"],
+                "duplicate_of": r.get("duplicate_of"),
                 "title": r.get("title", ""),
                 "metadata_year": r.get("metadata_year", ""),
                 "imagecount": r.get("imagecount"),
@@ -443,12 +420,89 @@ def run_catalog(skip_external_audits: bool = False) -> dict[str, Any]:
                 "notes": r.get("notes", ""),
             }
         )
-    df = pd.DataFrame(flat_rows)
+    return pd.DataFrame(flat_rows)
+
+
+def refresh_processed_catalog_from_cache() -> dict[str, Any]:
+    """Refresh processed volume_catalog.parquet strictly from cached raw volume_catalog.json + curated overrides.
+
+    Does NOT make network calls and does NOT modify any file under data/raw/archives/.
+    """
+    ensure_dirs()
+    raw_cat_path = RAW_ARCHIVES_DIR / "catalogs" / "volume_catalog.json"
+    if not raw_cat_path.exists():
+        raise FileNotFoundError(f"Missing cached raw catalog at {raw_cat_path}")
+
+    cached_rows = json.loads(raw_cat_path.read_text(encoding="utf-8"))
+    cached_by_id = {r["volume_id"]: dict(r) for r in cached_rows}
+    merged_rows: list[dict[str, Any]] = []
+    for spec in CURATED_VOLUMES:
+        base = dict(cached_by_id.get(spec.volume_id, {}))
+        base.update(asdict(spec))
+        merged_rows.append(base)
+
+    man_dir = PROCESSED_ARCHIVES_DIR / "manifests"
+    df = _flatten_catalog_rows(merged_rows)
     pq_path = man_dir / "volume_catalog.parquet"
     df.to_parquet(pq_path, index=False)
 
-    outputs["volume_catalog_json"] = {"path": str(vol_json), "volumes": len(vol_rows), "sha256": vol_sha}
-    outputs["volume_catalog_parquet"] = {"path": str(pq_path), "volumes": len(df), "sha256": sha256_file(pq_path)}
+    return {
+        "mode": "from_cache",
+        "raw_catalog_json": to_repo_relative(raw_cat_path),
+        "raw_catalog_sha256": sha256_file(raw_cat_path),
+        "volume_catalog_parquet": {
+            "path": to_repo_relative(pq_path),
+            "volumes": len(df),
+            "duplicate_volumes": int(df["duplicate_of"].notna().sum()),
+            "sha256": sha256_file(pq_path),
+        },
+        "projected_pdf_gb": round(df["pdf_size_bytes"].sum() / 1e9, 3),
+        "projected_ocr_gb": round(df["ocr_size_bytes"].sum() / 1e9, 3),
+    }
+
+
+def run_catalog(skip_external_audits: bool = False, from_cache: bool = False) -> dict[str, Any]:
+    if from_cache:
+        return refresh_processed_catalog_from_cache()
+    ensure_dirs()
+    session = build_session()
+    cat_dir = RAW_ARCHIVES_DIR / "catalogs"
+    man_dir = PROCESSED_ARCHIVES_DIR / "manifests"
+
+    outputs: dict[str, Any] = {}
+    if not skip_external_audits:
+        audit_rows = audit_repositories(session)
+        audit_path = cat_dir / "repository_access_audit.json"
+        outputs["repository_access_audit"] = {"path": to_repo_relative(audit_path), "count": len(audit_rows), "sha256": write_json(audit_path, audit_rows)}
+
+        ht_rows = fetch_hathitrust_holdings(session)
+        ht_path = cat_dir / "hathitrust_holdings.json"
+        outputs["hathitrust_holdings"] = {
+            "path": to_repo_relative(ht_path),
+            "serials": len(ht_rows),
+            "total_items": sum(r["total_items"] for r in ht_rows),
+            "public_domain_items": sum(r["public_domain_items"] for r in ht_rows),
+            "sha256": write_json(ht_path, ht_rows),
+        }
+
+        bnf_rows = fetch_bnf_records(session)
+        bnf_path = cat_dir / "bnf_catalog_records.json"
+        outputs["bnf_catalog_records"] = {"path": to_repo_relative(bnf_path), "count": len(bnf_rows), "sha256": write_json(bnf_path, bnf_rows)}
+
+        eu_rows = fetch_europeana_records(session)
+        eu_path = cat_dir / "europeana_spain_france_records.json"
+        outputs["europeana_records"] = {"path": to_repo_relative(eu_path), "count": len(eu_rows), "sha256": write_json(eu_path, eu_rows)}
+
+    vol_rows = build_volume_catalog(session)
+    vol_json = cat_dir / "volume_catalog.json"
+    vol_sha = write_json(vol_json, vol_rows)
+
+    df = _flatten_catalog_rows(vol_rows)
+    pq_path = man_dir / "volume_catalog.parquet"
+    df.to_parquet(pq_path, index=False)
+
+    outputs["volume_catalog_json"] = {"path": to_repo_relative(vol_json), "volumes": len(vol_rows), "sha256": vol_sha}
+    outputs["volume_catalog_parquet"] = {"path": to_repo_relative(pq_path), "volumes": len(df), "sha256": sha256_file(pq_path)}
     outputs["projected_pdf_gb"] = round(df["pdf_size_bytes"].sum() / 1e9, 3)
     outputs["projected_ocr_gb"] = round(df["ocr_size_bytes"].sum() / 1e9, 3)
     return outputs
@@ -457,8 +511,9 @@ def run_catalog(skip_external_audits: bool = False) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build 19th-century primary archive catalog and access audit.")
     parser.add_argument("--skip-external-audits", action="store_true", help="Skip repository access/HathiTrust/BnF/Europeana probes.")
+    parser.add_argument("--from-cache", action="store_true", help="Offline mode: refresh processed volume_catalog.parquet from cached raw JSON without network calls or raw writes.")
     args = parser.parse_args()
-    summary = run_catalog(skip_external_audits=args.skip_external_audits)
+    summary = run_catalog(skip_external_audits=args.skip_external_audits, from_cache=args.from_cache)
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 

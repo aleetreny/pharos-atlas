@@ -88,7 +88,9 @@ def duplicate_screen(a, flags):
     pairs = []
     compared = 0
     for _, part in x.groupby(["event_month", "event_day"]):
-        grams = {i: {s[k : k + 4] for k in range(len(s) - 3)} for i, s in part.text.items()}
+        grams = {
+            i: {s[k : k + 4] for k in range(len(s) - 3)} for i, s in part.text.items()
+        }
         for i, j in combinations(grams, 2):
             compared += 1
             common = len(grams[i] & grams[j])
@@ -128,7 +130,8 @@ def screens(a, fiscal):
     if a.duplicated(KEY).any() or a[KEY].isna().any().any():
         raise ValueError("Reconcile duplicate/missing archive keys")
     date = pd.to_datetime(
-        {"year": a.event_year, "month": a.event_month, "day": a.event_day}, errors="coerce"
+        {"year": a.event_year, "month": a.event_month, "day": a.event_day},
+        errors="coerce",
     ).notna()
     us = a.series.eq("uslss_annual_report")
     fy = a.source_volume_id.map({k: v["fiscal_end"] for k, v in fiscal.items()})
@@ -166,7 +169,8 @@ def screens(a, fiscal):
             "xy": xy,
             "gazetteer": xy & ~dms,
             "printed_dms": dms,
-            "populated_place": xy & a.matched_feature_code.str.startswith("PPL", na=False),
+            "populated_place": xy
+            & a.matched_feature_code.str.startswith("PPL", na=False),
             "lighthouse_match": xy & a.matched_feature_code.eq("LTHSE"),
             "valid_calendar_date": date,
             "us_outside_fiscal": us & a.event_month.between(1, 12) & ~in_window,
@@ -216,7 +220,12 @@ def eligibility(a, fiscal):
     by_type = {name: totals(ix) for name, ix in a.groupby("record_type").groups.items()}
     if sum(d["rows"] for d in by_type.values()) != len(a):
         raise ValueError("Unassigned record type")
-    fields = ["snippet_has_clear", "snippet_went_clear", "snippet_clear_weather", "night"]
+    fields = [
+        "snippet_has_clear",
+        "snippet_went_clear",
+        "snippet_clear_weather",
+        "night",
+    ]
     clear = labels.loc[labels.parser_clear]
     report = {
         "unit": "extracted rows, not unique casualties",
@@ -230,42 +239,34 @@ def eligibility(a, fiscal):
     }
     # Row-level provenance with no public coordinates or raw copyrighted text.
     ids = a[KEY + ["record_type", "event_year"]].copy()
-    ids["snippet_sha256"] = ids.pop("raw_ocr_line").map(lambda s: hashlib.sha256(s.encode()).hexdigest())
+    ids["snippet_sha256"] = ids.pop("raw_ocr_line").map(
+        lambda s: hashlib.sha256(s.encode()).hexdigest()
+    )
     return report, pd.concat([ids, labels], axis=1)
 
 
 def role_check(snapshot, a):
     """Model suggestions in a selected subset only. Never upgrade to ground truth."""
-    base = DATA / "research_only/geocheck/role-01.json"
-    if not base.exists():
+    from ..geocheck import PATH, MODEL, scored
+
+    if not list(PATH.glob("role-*.json")):
         return {"status": "absent"}
-    q = snapshot.read("research_only/geocheck/role-01")
-    r = json.loads(snapshot.record(base).read_text())
+    q = scored(snapshot)
     if (
-        not pd.MultiIndex.from_frame(q[KEY]).isin(pd.MultiIndex.from_frame(a[KEY])).all()
-        or set(q.passage_key) != set(r["items"])
-        or not q.passage.map(lambda s: hashlib.sha256(s.encode()).hexdigest()).eq(q.passage_key).all()
+        not pd.MultiIndex.from_frame(q[KEY])
+        .isin(pd.MultiIndex.from_frame(a[KEY]))
+        .all()
     ):
         raise ValueError("Geocheck passages do not match this snapshot")
-    if not all(
-        label in r["questions"][field]
-        for field, label in [
-            ("location", "B explicit incident site"),
-            ("casualty", "B wreck or stranding"),
-            ("light", "B night or dark C daylight"),
-            ("weather", "B clear weather"),
-        ]
-    ):
-        raise ValueError("Reaudit classification keys")
-    pred = pd.DataFrame.from_dict(
-        {k: {f: v[0] for f, v in d.items()} for k, d in r["items"].items()}, orient="index"
-    )
-    x = q.drop_duplicates("passage_key").set_index("passage_key").join(pred, validate="one_to_one")
+    x = q.drop_duplicates("passage_key")
     loc = x.location.eq("B")
-    complete = loc & x.casualty.eq("B") & x.light.isin(["B", "C"]) & x.weather.isin(["B", "C"])
+    complete = (
+        loc & x.casualty.eq("B") & x.light.isin(["B", "C"]) & x.weather.isin(["B", "C"])
+    )
     return {
         "unit": "distinct selected passage hashes, unvalidated predictions",
-        "model": r["model"],
+        "model": MODEL,
+        "scoring_jobs": x.source_job.value_counts().to_dict(),
         "rows": len(q),
         "passages": len(x),
         "location_labels": x.location.value_counts().to_dict(),
@@ -274,13 +275,17 @@ def role_check(snapshot, a):
         "predicts_night_parser_unknown": int(
             (x.light.eq("B") & x.night_or_day_flag.eq("unknown")).sum()
         ),
-        "clock_or_null_parser_night": int((x.light.eq("A") & x.night_or_day_flag.eq("night")).sum()),
+        "clock_or_null_parser_night": int(
+            (x.light.eq("A") & x.night_or_day_flag.eq("night")).sum()
+        ),
     }
 
 
 def chronology(table, a):
     """An optimistic country/year screen, not a local risk set or a spatial join."""
-    country_years = {c.replace("UK", "GB"): set(g.event_year) for c, g in a.groupby("country")}
+    country_years = {
+        c.replace("UK", "GB"): set(g.event_year) for c, g in a.groupby("country")
+    }
     out = {"rows": len(table), "tower_dates": int(table.year_tower_built.notna().sum())}
     for field in ["year_first_lit", "year_fresnel_upgrade"]:
         sub = table.loc[table[field].notna() & table[field].between(1825, 1913)]
@@ -322,9 +327,15 @@ def french_ranges(snapshot):
     fields = ["ID_FLAN", "LATITUDE", "LONGITUDE"] + [
         template.format(y)
         for y in waves
-        for template in ["TYPE_{}", "VISIBILITY_{}_KM", "HEIGHT_FROM_HIGH_SEA_LEVEL_M_{}"]
+        for template in [
+            "TYPE_{}",
+            "VISIBILITY_{}_KM",
+            "HEIGHT_FROM_HIGH_SEA_LEVEL_M_{}",
+        ]
     ]
-    pd.testing.assert_frame_equal(x[fields], raw[fields], check_exact=True, check_dtype=False)
+    pd.testing.assert_frame_equal(
+        x[fields], raw[fields], check_exact=True, check_dtype=False
+    )
     unique = x.ID_FLAN.notna() & ~x.ID_FLAN.duplicated(keep=False)
     coord = x.LATITUDE.between(-90, 90) & x.LONGITUDE.between(-180, 180)
     report = {
@@ -332,7 +343,9 @@ def french_ranges(snapshot):
         "rows": len(x),
         "nonunique_or_missing_id": int((~unique).sum()),
         "intervals": len(intervals),
-        "shortest_interval_years": int((intervals.to_inclusive - intervals.from_exclusive).min()),
+        "shortest_interval_years": int(
+            (intervals.to_inclusive - intervals.from_exclusive).min()
+        ),
         "waves": {},
     }
     for lo, hi in pairwise(waves):
@@ -344,7 +357,9 @@ def french_ranges(snapshot):
             valid = base & unique & coord & early.gt(0) & late.gt(0)
             fixed = valid & h0.gt(0) & h1.eq(h0)
             if label == "Lenticular":
-                expected = intervals.query("from_exclusive == @lo and to_inclusive == @hi")
+                expected = intervals.query(
+                    "from_exclusive == @lo and to_inclusive == @hi"
+                )
                 if set(expected.row_id) != {"FLAN-" + str(i) for i in x.index[base]}:
                     raise ValueError("Inconsistent source row interval IDs")
 
@@ -369,7 +384,9 @@ def inventory(snapshot, a):
     national = snapshot.read("national/stations")
     lenses = snapshot.read("national/uslhs_fresnel_lenses")
     nps = snapshot.read("history/nps_inventory")
-    hatteras = json.loads(snapshot.record(DATA / "history/nps.json").read_text())["hatteras"]
+    hatteras = json.loads(snapshot.record(DATA / "history/nps.json").read_text())[
+        "hatteras"
+    ]
     pilot = snapshot.read("optics/pilot/batch-00000/views", ["kind", "light_id"])
     world = snapshot.read("world/selection")
     candidates = snapshot.read("world/candidates", ["source", "record_id"])
@@ -379,7 +396,9 @@ def inventory(snapshot, a):
         "world_candidates": len(world),
         "selected_lights": int(world.reason.eq("eligible").sum()),
         "sources": candidates.source.value_counts().to_dict(),
-        "pilot_shadow_lights": int(pilot.loc[pilot.kind.eq("shadow"), "light_id"].nunique()),
+        "pilot_shadow_lights": int(
+            pilot.loc[pilot.kind.eq("shadow"), "light_id"].nunique()
+        ),
         "historical_boundaries_verified": False,
     }
     if (DATA / "world/footprints.parquet").exists():
@@ -387,7 +406,10 @@ def inventory(snapshot, a):
         footprints = snapshot.read("world/footprints")
         solved = grids[grids.status.isin(["visible", "no_visible_footprint"])]
         shadows = footprints.loc[footprints.kind.eq("shadow"), "light_id"]
-        if solved.light_id.duplicated().any() or not shadows.isin(solved.light_id).all():
+        if (
+            solved.light_id.duplicated().any()
+            or not shadows.isin(solved.light_id).all()
+        ):
             raise ValueError("Ambiguous modern optical IDs")
         sites = solved.loc[solved.light_id.isin(shadows), "station_id"]
         optical.update(
@@ -395,7 +417,10 @@ def inventory(snapshot, a):
             shadow_light_ids=int(shadows.nunique()),
             shadow_stations=int(sites.nunique()),
             shadow_stations_with_fresnel_date=int(
-                (station.station_id.isin(sites) & station.year_fresnel_upgrade.notna()).sum()
+                (
+                    station.station_id.isin(sites)
+                    & station.year_fresnel_upgrade.notna()
+                ).sum()
             ),
         )
     return {
@@ -409,7 +434,9 @@ def inventory(snapshot, a):
             k: {
                 "rows": len(g),
                 "years": int(g.year.nunique()),
-                "conflicting_vessel_totals": int((g.groupby("year").total_vessels.nunique() > 1).sum()),
+                "conflicting_vessel_totals": int(
+                    (g.groupby("year").total_vessels.nunique() > 1).sum()
+                ),
             }
             for k, g in b.groupby("table_kind")
         },
@@ -420,7 +447,9 @@ def inventory(snapshot, a):
             "dioptric": int(f.optical_system.eq("fresnel_dioptric").sum()),
             "refitted_or_rebuilt": int(f.year_refitted_or_rebuilt.notna().sum()),
             "establishment": int(f.year_established.notna().sum()),
-            "board_volumes": sorted(f.loc[f.series.eq("us_lighthouse_board"), "target_year"].unique()),
+            "board_volumes": sorted(
+                f.loc[f.series.eq("us_lighthouse_board"), "target_year"].unique()
+            ),
         },
         "stations_global": chronology(station, a),
         "stations_national": chronology(national, a),
@@ -450,7 +479,10 @@ def gate():
         "no_verified_comparison_blocks",
     ]
     specific = {
-        "ddd": ["no_validated_first_light_link", "fog_signal_and_daymark_changes_unresolved"],
+        "ddd": [
+            "no_validated_first_light_link",
+            "fog_signal_and_daymark_changes_unresolved",
+        ],
         "shadow": [
             "no_historical_optical_boundary",
             "no_position_error_bound",
@@ -497,14 +529,19 @@ def main():
     snapshot.verify()
     OUT.mkdir(parents=True, exist_ok=True)
     flags.to_parquet(OUT / "row_screens.parquet", index=False)
-    (OUT / "candidate_pairs.json").write_text(json.dumps(pairs, indent=2, allow_nan=False) + "\n")
+    (OUT / "candidate_pairs.json").write_text(
+        json.dumps(pairs, indent=2, allow_nan=False) + "\n"
+    )
     report["outputs_sha256"] = {
-        name: sha(OUT / name) for name in ["row_screens.parquet", "candidate_pairs.json"]
+        name: sha(OUT / name)
+        for name in ["row_screens.parquet", "candidate_pairs.json"]
     }
     (OUT / "eligibility.json").write_text(
         json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
     )
-    print("Historical estimates blocked.", rows["all_rows"]["rows"], "rows.", duplicates)
+    print(
+        "Historical estimates blocked.", rows["all_rows"]["rows"], "rows.", duplicates
+    )
 
 
 if __name__ == "__main__":

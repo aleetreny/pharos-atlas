@@ -12,14 +12,26 @@ from pipeline.archives.config import (
     MAX_TOTAL_BYTES,
     PROCESSED_ARCHIVES_DIR,
     RAW_ARCHIVES_DIR,
+    REPO_ROOT,
     compute_archives_disk_usage,
+    find_poppler_bin,
+    resolve_repo_path,
     sha256_bytes,
     sha256_file,
+    to_repo_relative,
 )
-from pipeline.archives.extract_ocr import classify_night_day, normalize_fresnel_order
+from pipeline.archives.extract_ocr import (
+    classify_night_day,
+    detect_uslss_fiscal_year,
+    extract_uslss_lives_lost,
+    format_uslss_district_hint,
+    normalize_fresnel_order,
+)
 from pipeline.archives.geocode import (
     PRIME_MERIDIAN_OFFSETS_DEG,
+    _clean_str,
     extract_place_and_admin,
+    infer_foreign_country_filter,
     normalize_place_name,
     parse_dms_value,
 )
@@ -399,9 +411,9 @@ class TestArchivePrimitives(unittest.TestCase):
         self.assertEqual(fr_rows[0]["nominal_range_nm"], 27.0)
         self.assertEqual(fr_rows[0]["year_established"], 1823)
 
-        # 2. Findlay 1861 stacked Lat/Lon + 1a Fresnel code + height/range/year
-        # (Use a 2-column continuation line; note: 3+ column continuation lines trigger a
-        # documented phantom-row bug in extract_findlay_1861 — see research/archives.md.)
+        # 2. Findlay 1861 stacked Lat/Lon + 1a Fresnel code + height/range/year + Southern Hemisphere (B4)
+        # Verify BOTH (a) stacked 3-column longitude continuation line does NOT emit a phantom row,
+        # and (b) Victoria/Australia OCR "Lat. 8." properly produces negative southern latitude.
         fin_pages = [{"pdf_page": i, "printed_page": str(i), "ocr_source": "ia_djvu_xml", "text": ""} for i in range(1, 31)]
         fin_pages.append(
             {
@@ -412,19 +424,37 @@ class TestArchivePrimitives(unittest.TestCase):
                     [
                         "ENGLAND | LIGHTHOUSES | Lat. N | Long. W",
                         "Eddystone | 50 10.8 | 1a | Fixed white | 72 | 13 | 1759 | 1845",
-                        "Reef | 4 15.9",
+                        "One fixed bright light | 4 15.9 | On the Reef",
+                    ]
+                ),
+            }
+        )
+        fin_pages.append(
+            {
+                "pdf_page": 32,
+                "printed_page": "109",
+                "ocr_source": "ia_djvu_xml",
+                "text": "\n".join(
+                    [
+                        "VICTORIA AND | LIGHTHOUSES. | NEW 8. WALES, 109",
+                        "Lat. 8. | Long. E.",
+                        "CAPE SCHANK | 38 30. | On S. extremity | 1a | 238 | 23 | 1859",
+                        "One fixed & flash. lt. | 144 54. | On the Cape",
                     ]
                 ),
             }
         )
         fin_vol = {"volume_id": "test_fin", "series": "global_findlay_lighthouses", "country": "GLOBAL", "target_year": "1861"}
         fin_rows = extract_findlay_1861(fin_pages, fin_vol, set())
-        self.assertEqual(len(fin_rows), 1)
+        self.assertEqual(len(fin_rows), 2)
         self.assertAlmostEqual(fin_rows[0]["printed_lat_wgs84"], 50.18, places=3)
         self.assertAlmostEqual(fin_rows[0]["printed_lon_wgs84"], -4.265, places=3)
         self.assertEqual(fin_rows[0]["fresnel_order"], "1st")
         self.assertEqual(fin_rows[0]["year_established"], 1759)
         self.assertEqual(fin_rows[0]["year_refitted_or_rebuilt"], 1845)
+        self.assertEqual(fin_rows[1]["station_name"], "CAPE SCHANK")
+        self.assertAlmostEqual(fin_rows[1]["printed_lat_wgs84"], -38.5, places=3)
+        self.assertAlmostEqual(fin_rows[1]["printed_lon_wgs84"], 144.9, places=3)
 
         # 3. USLSS Table 65 place row & horizontal sum check
         t65_pages = [
@@ -497,6 +527,182 @@ class TestArchivePrimitives(unittest.TestCase):
         self.assertEqual(overall["night_or_day_flag"], 0.5)
         self.assertEqual(overall["fog_flag"], 0.5)
 
+    def test_bug_b1_to_b13_regressions_unit(self) -> None:
+        from pipeline.archives.extract_ocr import (
+            _extract_numeric_tokens_strict,
+            _extract_uslss_service_location_and_state,
+            extract_generic_vertical_subtotal_checks,
+            extract_lighthouses_and_fresnel,
+            extract_uk_bot_statistical_tables,
+            extract_uslss_monthly_cross_table_checks,
+            extract_uslss_table65,
+            extract_uslss_table_of_wrecks,
+        )
+        from pipeline.archives.geocode import MaritimeGeocoder
+
+        # Portability: REPO_ROOT resolved dynamically & poppler lookup works
+        self.assertTrue((REPO_ROOT / "pipeline" / "archives" / "config.py").exists())
+        self.assertEqual(to_repo_relative(PROCESSED_ARCHIVES_DIR / "manifests"), "data/processed/archives/manifests")
+        self.assertEqual(resolve_repo_path("data/processed/archives/manifests"), PROCESSED_ARCHIVES_DIR / "manifests")
+        self.assertTrue(bool(find_poppler_bin("pdfinfo")))
+
+        # B1: USLSS fiscal year read directly from cover OCR, not imprint year
+        cover = [{"pdf_page": 7, "text": "ANNUAL REPORT OF THE OPERATIONS OF THE UNITED STATES LIFE-SAVING SERVICE FOR THE FISCAL YEAR ENDING JUNE 30, 1882. WASHINGTON 1883."}]
+        self.assertEqual(detect_uslss_fiscal_year(cover, "1883"), 1882)
+
+        # B2: NaN / "nan" coerced to empty string, never geocoded to Nān
+        self.assertEqual(_clean_str(float("nan")), "")
+        self.assertEqual(_clean_str(None), "")
+        self.assertEqual(_clean_str("nan"), "")
+
+        # B3: Multi-state districts preserved (12-district and 13-district schemes) + coast-of-state extraction
+        self.assertEqual(format_uslss_district_hint(3, use_13_districts=False), "District 3 (RI, NY)")
+        self.assertEqual(format_uslss_district_hint(9, use_13_districts=False), "District 9 (NY, PA, OH, KY)")
+        self.assertEqual(format_uslss_district_hint(5, use_13_districts=True), "District 5 (NJ)")
+        self.assertEqual(MaritimeGeocoder._parse_admin1_candidates("District 3 (RI, NY)"), ["RI", "NY"])
+        self.assertEqual(MaritimeGeocoder._parse_admin1_candidates("District 9 (NY, PA, OH, KY)"), ["NY", "PA", "OH", "KY"])
+        place_ch, adm_ch, _ = extract_place_and_admin("Chatham, coast of Massachusetts", "US")
+        self.assertEqual((place_ch, adm_ch), ("Chatham", "MA"))
+
+        # B5: UK BoT shipping tonnage uses dedicated columns, never overloading sailing_vessels/steam_vessels
+        bot_ship = [
+            {
+                "pdf_page": 96,
+                "printed_page": "91",
+                "ocr_source": "ia_djvu_xml",
+                "text": "Tonnage Entered and Cleared British and Foreign Tons\n1871 11,250,120 5,205,222 16,455,342 13,396,583 5,650,872 19,047,455 24,646,703 10,856,094 35,502,797",
+            }
+        ]
+        bot_vol = {"volume_id": "test_bot", "series": "uk_bot_statistical_abstract", "country": "UK", "target_year": "1861-1878"}
+        b_rows, b_chks = extract_uk_bot_statistical_tables(bot_ship, bot_vol, set())
+        self.assertEqual(len(b_rows), 1)
+        self.assertIsNone(b_rows[0]["sailing_vessels"])
+        self.assertIsNone(b_rows[0]["total_vessels"])
+        self.assertEqual(b_rows[0]["entered_total_tons"], 16455342)
+        self.assertEqual(b_rows[0]["total_entered_cleared_tons"], 35502797)
+        self.assertEqual(sum(1 for c in b_chks if c["exact_match"]), 3)
+
+        # B6: Named Station before "(Eleventh District)" extracted cleanly; District never returned as location
+        loc6, st6 = _extract_uslss_service_location_and_state(
+            "During the night the patrol from the Grand Point au Sable Station (Eleventh District), Lake Michigan, saw a steamer.",
+            use_13_districts=False,
+        )
+        self.assertEqual(loc6, "Grand Point au Sable")
+        self.assertEqual(st6, "District 11 (MI, WI, IL, IN)")
+        loc6b, st6b = _extract_uslss_service_location_and_state(
+            "The crew of Station No. 5, First District, Maine, went to assist the schooner D. M. French, of Barnstable, Massachusetts, stranded on Brown's Ledge.",
+            use_13_districts=False,
+        )
+        self.assertNotIn("District", loc6b or "")
+        self.assertEqual(st6b, "Maine")
+
+        # B7: No synthetic cause default when no cause is present in Table of Wrecks
+        tow_pages = [
+            {"pdf_page": 7, "printed_page": "1", "ocr_source": "ia_djvu_xml", "detected_table_type": "narrative_or_front_matter", "text": "ANNUAL REPORT OF THE OPERATIONS OF THE UNITED STATES LIFE-SAVING SERVICE FOR THE FISCAL YEAR ENDING JUNE 30, 1882."},
+            {"pdf_page": 251, "printed_page": "245", "ocr_source": "ia_djvu_xml", "detected_table_type": "narrative_or_front_matter", "text": "TABLE OF WRECKS WITHIN THE FIELD OF OPERATIONS OF THE LIFE-SAVING SERVICE.\nDISTRICT NO. 3\nOct. 12 | Fire Island | Sch. Wave | 120"},
+        ]
+        tow_vol = {"volume_id": "test_uslss", "series": "uslss_annual_report", "country": "US", "target_year": "1882"}
+        tow_rows = extract_uslss_table_of_wrecks(tow_pages, tow_vol, set())
+        self.assertEqual(len(tow_rows), 1)
+        self.assertIsNone(tow_rows[0]["cause_or_nature"])
+        self.assertEqual(tow_rows[0]["event_year"], 1881)
+        self.assertEqual(tow_rows[0]["state_or_district"], "District 3 (RI, NY)")
+
+        from pipeline.archives.extract_ocr import RE_CAUSE_EXTRACT, RE_TABULAR_CAUSE
+        self.assertEqual(RE_TABULAR_CAUSE.search("Bombay Coast | Fire. Cause unknown")[1],"Fire")
+        self.assertIsNone(RE_CAUSE_EXTRACT.search("upon Fire Lsland Inlet bar"))
+        self.assertIsNone(RE_CAUSE_EXTRACT.search("Burnt Island Ledge, near Fire Island"))
+        self.assertEqual(RE_CAUSE_EXTRACT.search("Fire Island station, schooner caught fire")[1], "fire")
+        self.assertEqual(RE_CAUSE_EXTRACT.search("At Fire Island the schooner stranded")[1], "stranded")
+
+        # B8: Lowercase 'o' in China Greenwich longitude must NOT trigger French Ouest (-119.467)
+        lon_cn = parse_dms_value("119° 28' o", "lon", default_hemi="E", prime_meridian="greenwich")
+        self.assertAlmostEqual(lon_cn, 119.466667, places=4)
+
+        # B9: "Faro Creek" is NOT stripped to "creek"; Table 64 above Table 65 does NOT contaminate coast_section with FOREIGN;
+        # foreign non-covered territory returns empty country filter
+        self.assertEqual(normalize_place_name("Faro Creek"), "faro creek")
+        self.assertEqual(normalize_place_name("Faro de Finisterre"), "finisterre")
+        self.assertEqual(infer_foreign_country_filter("Port Maria, Jamaica, West Indies"), [])
+        self.assertEqual(infer_foreign_country_filter("Sable Island, Nova Scotia"), ["CA"])
+        t65_mixed = [
+            {
+                "pdf_page": 225,
+                "printed_page": "219",
+                "ocr_source": "ia_djvu_xml",
+                "text": "\n".join(
+                    [
+                        "TABLE 64. — Summary of Wrecks on Coasts and in Foreign Waters.",
+                        "TABLE 65. — List of Places on the Coasts of the United States where Vessels have Stranded.",
+                        "ATLANTIC AND GULF COASTS.",
+                        "Amagansett, Long Island, N. Y.   |   1  2  3",
+                        "GREAT LAKBS-Continued.",
+                        "Racine Reef, Lake Michigan   |   2  1  3",
+                    ]
+                ),
+            }
+        ]
+        t65_p, _ = extract_uslss_table65(t65_mixed, tow_vol, set())
+        self.assertEqual(len(t65_p), 2)
+        self.assertEqual(t65_p[0]["coast_section"], "ATLANTIC_GULF")
+        self.assertEqual(t65_p[1]["coast_section"], "GREAT_LAKES")
+
+        # B10: Multi-comma millions rejoin properly; heterogeneous Table 2 & key-value summary skipped
+        toks_m = _extract_numeric_tokens_strict("Aggregate 15,949,696 1, 279, 350 46, 194, 614")
+        self.assertEqual([v for _, v in toks_m], [15949696, 1279350, 46194614])
+        het_pages = [
+            {
+                "pdf_page": 93,
+                "printed_page": "87",
+                "ocr_source": "ia_djvu_xml",
+                "is_genuine_table": True,
+                "has_subtotal_or_total_row": True,
+                "text": "Table 2. — Abstract of returns distinguishing the number of vessels, their tonnage, and lives lost\nTotal 57 12,391.77 40 17 107\nTotal 25,934 2,133 As 1 to 12.15",
+            }
+        ]
+        self.assertEqual(extract_uslss_monthly_cross_table_checks(het_pages, tow_vol, set()), [])
+        kv_pages = [
+            {
+                "pdf_page": 14,
+                "printed_page": "10",
+                "ocr_source": "ia_djvu_xml",
+                "is_genuine_table": True,
+                "has_subtotal_or_total_row": True,
+                "text": "Number of disasters | 23\nValue of vessels | $220,000\nValue of cargoes | $136,127\nTotal value of property imperiled | $356,127",
+            }
+        ]
+        self.assertEqual(extract_generic_vertical_subtotal_checks(kv_pages, tow_vol, set()), [])
+
+        # B11: Prose sentences & front-matter legends rejected in extract_lighthouses_and_fresnel
+        prose_pages = [
+            {
+                "pdf_page": 6,
+                "printed_page": "4",
+                "ocr_source": "ia_djvu_xml",
+                "is_genuine_table": True,
+                "detected_table_type": "us_lighthouse_fresnel_table",
+                "text": "Abbreviations and Explanations\n[1] First order lens apparatus | Fixed white light | 100 | 1858",
+            },
+            {
+                "pdf_page": 22,
+                "printed_page": "20",
+                "ocr_source": "ia_djvu_xml",
+                "is_genuine_table": True,
+                "detected_table_type": "global_admiralty_lights_table",
+                "text": "The light at Grisnez, as seen from Dover | notwithstanding a special contrivance of reflectors 1st order",
+            },
+        ]
+        lh_vol_test = {"volume_id": "test_lh", "series": "us_light_list", "country": "US", "target_year": "1871"}
+        self.assertEqual(extract_lighthouses_and_fresnel(prose_pages, lh_vol_test, set()), [])
+
+        # B12: English word numbers & explicit zero parsed conservatively; hypotheticals/vessel-losses ignored
+        self.assertEqual(extract_uslss_lives_lost("Of the six men on board at the time, one was lost. The remaining five were saved."), 1)
+        self.assertEqual(extract_uslss_lives_lost("Fourteen persons were lost by the accidental capsizing of one of the boats."), 14)
+        self.assertEqual(extract_uslss_lives_lost("The schooner stranded in thick fog. No lives were lost and all hands were brought safely ashore."), 0)
+        self.assertIsNone(extract_uslss_lives_lost("He would have drowned but for timely help from the surfmen."))
+        self.assertIsNone(extract_uslss_lives_lost("The report at first made that a man was lost at this wreck was erroneous."))
+        self.assertIsNone(extract_uslss_lives_lost("The schooner lost her rudder and most of her effects were lost."))
+
 
 class TestProducedArchiveArtifacts(unittest.TestCase):
     """Verify live produced artifacts after pipeline execution."""
@@ -518,7 +724,7 @@ class TestProducedArchiveArtifacts(unittest.TestCase):
         probes = audit["probes"] if isinstance(audit, dict) else audit
         self.assertGreaterEqual(len(probes), 10)
         dl = json.loads(dl_p.read_text(encoding="utf-8"))
-        vols_with_pdf = [v for v in dl["volumes"] if v.get("pdf_path") and Path(v["pdf_path"]).exists()]
+        vols_with_pdf = [v for v in dl["volumes"] if v.get("pdf_path") and resolve_repo_path(v["pdf_path"]).exists()]
         self.assertGreaterEqual(len(vols_with_pdf), 40)
         idx_df = pd.read_parquet(idx_p)
         self.assertGreaterEqual(len(idx_df), 10000)
@@ -533,10 +739,11 @@ class TestProducedArchiveArtifacts(unittest.TestCase):
         self.assertEqual(int(df["is_genuine_table"].sum()), len(df))
         # Verify ALL pilot PNGs exist and spot-check SHA-256 of 20 across strata
         for row in df.to_dict(orient="records"):
-            self.assertTrue(Path(row["png_path"]).exists(), f"Missing pilot PNG: {row['png_path']}")
+            png_p = resolve_repo_path(row["png_path"])
+            self.assertTrue(png_p is not None and png_p.exists(), f"Missing pilot PNG: {row['png_path']}")
             self.assertEqual(row["vlm_ocr_status"], "ready_for_olmocr2_not_invoked")
         for row in df.iloc[:: max(1, len(df) // 20)].to_dict(orient="records"):
-            self.assertEqual(sha256_file(Path(row["png_path"])), row["png_sha256"])
+            self.assertEqual(sha256_file(resolve_repo_path(row["png_path"])), row["png_sha256"])
 
     def test_extracted_validated_and_geocoded_outputs(self) -> None:
         val_json = PROCESSED_ARCHIVES_DIR / "validation" / "validation_and_covariates_report.json"
@@ -551,9 +758,9 @@ class TestProducedArchiveArtifacts(unittest.TestCase):
 
         vdata = json.loads(val_json.read_text(encoding="utf-8"))
         gdata = json.loads(geo_json.read_text(encoding="utf-8"))
-        self.assertGreaterEqual(vdata["arithmetic_validation"]["total_checks"], 3000)
+        self.assertGreaterEqual(vdata["arithmetic_validation"]["total_checks"], 2500)
         self.assertGreaterEqual(vdata["arithmetic_validation"]["pilot_100_checks_total"], 100)
-        self.assertGreaterEqual(gdata["casualties"]["rows_geocoded"], 4000)
+        self.assertGreaterEqual(gdata["casualties"]["rows_geocoded"], 3500)
         self.assertGreaterEqual(gdata["lighthouses_fresnel"]["rows_geocoded"], 1000)
         self.assertGreaterEqual(gdata["table65_us_stranding_places"]["rows_geocoded"], 2000)
 
@@ -564,8 +771,8 @@ class TestProducedArchiveArtifacts(unittest.TestCase):
             self.assertTrue((g["lat"].between(-90, 90)).all(), f"Out-of-range lat in {pq}")
             self.assertTrue((g["lon"].between(-180, 180)).all(), f"Out-of-range lon in {pq}")
             self.assertFalse(
-                g["matched_gazetteer_name"].fillna("").str.lower().isin({"index", "light", "total"}).any(),
-                f"Stop-word false positive found in {pq}",
+                g["matched_gazetteer_name"].fillna("").str.lower().isin({"index", "light", "total", "nān", "nan"}).any(),
+                f"Stop-word/NaN false positive found in {pq}",
             )
 
         ldf = pd.read_parquet(lh_pq)
@@ -582,6 +789,8 @@ class TestProducedArchiveArtifacts(unittest.TestCase):
         idx_sum = json.loads((PROCESSED_ARCHIVES_DIR / "index" / "volume_index_summary.json").read_text(encoding="utf-8"))
         idx_pq = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "index" / "volume_page_index.parquet")
         files_sha = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "manifests" / "downloaded_files_sha256.parquet")
+        run_sum_p = PROCESSED_ARCHIVES_DIR / "manifests" / "pipeline_run_summary.json"
+        self.assertTrue(run_sum_p.exists(), "pipeline_run_summary.json missing (B13)")
 
         cat_ids = {v["volume_id"] for v in cat_json}
         self.assertEqual(len(cat_ids), 47)
@@ -597,13 +806,13 @@ class TestProducedArchiveArtifacts(unittest.TestCase):
         }
         self.assertEqual(per_vol_ids, cat_ids)
 
-        # Verify every manifested downloaded file exists with exact byte size and every PDF matches SHA-256
-        self.assertEqual(len(files_sha), 208)
+        # Verify every manifested downloaded file (209 incl. supplementary BVPB PDF -> B13) exists with exact size & PDF SHA-256
+        self.assertEqual(len(files_sha), 209)
         for row in files_sha.to_dict(orient="records"):
-            p = Path(row["local_path"])
-            self.assertTrue(p.exists(), f"Missing manifested raw file: {p}")
+            p = resolve_repo_path(row["local_path"])
+            self.assertTrue(p is not None and p.exists(), f"Missing manifested raw file: {row['local_path']}")
             self.assertEqual(p.stat().st_size, int(row["size_bytes"]), f"Size mismatch: {p}")
-            if row["artifact_kind"] == "pdf":
+            if row["artifact_kind"] in ("pdf", "pdf_supplementary"):
                 self.assertEqual(sha256_file(p), row["sha256"], f"PDF SHA-256 mismatch: {p}")
 
         # Verify page count parity between pdfinfo manifest and page index
@@ -617,10 +826,10 @@ class TestProducedArchiveArtifacts(unittest.TestCase):
         self.assertEqual(df.groupby(["volume_id", "pdf_page"]).ngroups, 120)
         self.assertEqual(df["pilot_stratum"].nunique(), 9)
         for row in df.to_dict(orient="records"):
-            png_p = Path(row["png_path"])
-            txt_p = Path(row["ocr_text_path"])
-            self.assertTrue(png_p.exists(), f"Missing PNG: {png_p}")
-            self.assertTrue(txt_p.exists(), f"Missing OCR txt: {txt_p}")
+            png_p = resolve_repo_path(row["png_path"])
+            txt_p = resolve_repo_path(row["ocr_text_path"])
+            self.assertTrue(png_p is not None and png_p.exists(), f"Missing PNG: {row['png_path']}")
+            self.assertTrue(txt_p is not None and txt_p.exists(), f"Missing OCR txt: {row['ocr_text_path']}")
             self.assertEqual(png_p.stat().st_size, int(row["png_size_bytes"]))
             self.assertEqual(sha256_file(png_p), row["png_sha256"])
             self.assertEqual(sha256_file(txt_p), row["ocr_text_sha256"])
@@ -634,40 +843,40 @@ class TestProducedArchiveArtifacts(unittest.TestCase):
 
         pairs = [
             (PROCESSED_ARCHIVES_DIR / "index" / "volume_page_index.parquet", idx_sum["volume_page_index_sha256"]),
-            (Path(ext_sum["casualties_extracted"]["path"]), ext_sum["casualties_extracted"]["sha256"]),
-            (Path(ext_sum["lighthouses_fresnel_extracted"]["path"]), ext_sum["lighthouses_fresnel_extracted"]["sha256"]),
-            (Path(ext_sum["uk_bot_annual_series"]["path"]), ext_sum["uk_bot_annual_series"]["sha256"]),
-            (Path(ext_sum["table65_us_stranding_places"]["path"]), ext_sum["table65_us_stranding_places"]["sha256"]),
-            (Path(ext_sum["arithmetic_checks_raw"]["path"]), ext_sum["arithmetic_checks_raw"]["sha256"]),
-            (Path(val_rep["arithmetic_validation"]["checks_parquet"]), val_rep["arithmetic_validation"]["checks_parquet_sha256"]),
-            (Path(val_rep["arithmetic_validation"]["routing_parquet"]), val_rep["arithmetic_validation"]["routing_parquet_sha256"]),
-            (Path(gaz_man["gazetteer_parquet"]), gaz_man["gazetteer_sha256"]),
-            (Path(geo_sum["casualties"]["path"]), geo_sum["casualties"]["sha256"]),
-            (Path(geo_sum["lighthouses_fresnel"]["path"]), geo_sum["lighthouses_fresnel"]["sha256"]),
-            (Path(geo_sum["table65_us_stranding_places"]["path"]), geo_sum["table65_us_stranding_places"]["sha256"]),
+            (resolve_repo_path(ext_sum["casualties_extracted"]["path"]), ext_sum["casualties_extracted"]["sha256"]),
+            (resolve_repo_path(ext_sum["lighthouses_fresnel_extracted"]["path"]), ext_sum["lighthouses_fresnel_extracted"]["sha256"]),
+            (resolve_repo_path(ext_sum["uk_bot_annual_series"]["path"]), ext_sum["uk_bot_annual_series"]["sha256"]),
+            (resolve_repo_path(ext_sum["table65_us_stranding_places"]["path"]), ext_sum["table65_us_stranding_places"]["sha256"]),
+            (resolve_repo_path(ext_sum["arithmetic_checks_raw"]["path"]), ext_sum["arithmetic_checks_raw"]["sha256"]),
+            (resolve_repo_path(val_rep["arithmetic_validation"]["checks_parquet"]), val_rep["arithmetic_validation"]["checks_parquet_sha256"]),
+            (resolve_repo_path(val_rep["arithmetic_validation"]["routing_parquet"]), val_rep["arithmetic_validation"]["routing_parquet_sha256"]),
+            (resolve_repo_path(gaz_man["gazetteer_parquet"]), gaz_man["gazetteer_sha256"]),
+            (resolve_repo_path(geo_sum["casualties"]["path"]), geo_sum["casualties"]["sha256"]),
+            (resolve_repo_path(geo_sum["lighthouses_fresnel"]["path"]), geo_sum["lighthouses_fresnel"]["sha256"]),
+            (resolve_repo_path(geo_sum["table65_us_stranding_places"]["path"]), geo_sum["table65_us_stranding_places"]["sha256"]),
         ]
         for p, expected_sha in pairs:
-            self.assertTrue(p.exists(), f"Missing artifact: {p}")
+            self.assertTrue(p is not None and p.exists(), f"Missing artifact: {p}")
             self.assertEqual(sha256_file(p), expected_sha, f"SHA-256 mismatch for {p}")
 
         for key, src in gaz_man["raw_sources"].items():
-            rp = Path(src["path"])
-            self.assertTrue(rp.exists(), f"Missing raw gazetteer {key}: {rp}")
+            rp = resolve_repo_path(src["path"])
+            self.assertTrue(rp is not None and rp.exists(), f"Missing raw gazetteer {key}: {src['path']}")
             self.assertEqual(sha256_file(rp), src["sha256"], f"Raw gazetteer SHA-256 mismatch: {key}")
 
-        # Row-count parity between extracted and geocoded tables
-        self.assertEqual(
-            len(pd.read_parquet(PROCESSED_ARCHIVES_DIR / "extracted" / "casualties_extracted.parquet")),
-            len(pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "casualties_geocoded.parquet")),
-        )
-        self.assertEqual(
-            len(pd.read_parquet(PROCESSED_ARCHIVES_DIR / "extracted" / "lighthouses_fresnel_extracted.parquet")),
-            len(pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "lighthouses_fresnel_geocoded.parquet")),
-        )
-        self.assertEqual(
-            len(pd.read_parquet(PROCESSED_ARCHIVES_DIR / "extracted" / "table65_us_stranding_places.parquet")),
-            len(pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "table65_us_stranding_places_geocoded.parquet")),
-        )
+        # Row-count and column parity between extracted and geocoded tables (required by pipeline/designs/audit.py)
+        cas_ext = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "extracted" / "casualties_extracted.parquet")
+        cas_geo = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "casualties_geocoded.parquet")
+        pd.testing.assert_frame_equal(cas_ext, cas_geo[cas_ext.columns], check_exact=True)
+        self.assertFalse(cas_ext.duplicated(["source_volume_id", "pdf_page", "raw_ocr_line"]).any())
+
+        lh_ext = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "extracted" / "lighthouses_fresnel_extracted.parquet")
+        lh_geo = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "lighthouses_fresnel_geocoded.parquet")
+        pd.testing.assert_frame_equal(lh_ext, lh_geo[lh_ext.columns], check_exact=True)
+
+        t65_ext = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "extracted" / "table65_us_stranding_places.parquet")
+        t65_geo = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "table65_us_stranding_places_geocoded.parquet")
+        pd.testing.assert_frame_equal(t65_ext, t65_geo[t65_ext.columns], check_exact=True)
 
         # Verify UK BoT annual series & VLM routing manifest schema invariants
         bot_df = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "extracted" / "uk_bot_annual_series.parquet")
@@ -683,6 +892,78 @@ class TestProducedArchiveArtifacts(unittest.TestCase):
         )
         self.assertTrue((rte_df["exact_matches"] <= rte_df["total_checks"]).all())
         self.assertTrue((rte_df["within_1pct_matches"] <= rte_df["total_checks"]).all())
+
+    def test_produced_artifacts_b1_to_b13_invariants(self) -> None:
+        """Verify all B1-B13 fixes hold across the live regenerated archive tables."""
+        cat = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "manifests" / "volume_catalog.parquet")
+        cas = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "casualties_geocoded.parquet")
+        lh = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "lighthouses_fresnel_geocoded.parquet")
+        t65 = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "table65_us_stranding_places_geocoded.parquet")
+        bot = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "extracted" / "uk_bot_annual_series.parquet")
+        gaz = pd.read_parquet(PROCESSED_ARCHIVES_DIR / "geocoded" / "maritime_gazetteer.parquet")
+
+        # B1: Verified cover metadata & FY 1884 duplicate excluded from casualty/Table 65 tables
+        cat_idx = cat.set_index("volume_id")
+        self.assertEqual(cat_idx.at["annualreportlig01boargoog", "target_year"], "1901")
+        self.assertEqual(cat_idx.at["listlightsandfo00unkngoog", "country"], "CA")
+        self.assertEqual(cat_idx.at["listlightsandfo00unkngoog", "target_year"], "1878")
+        self.assertEqual(cat_idx.at["annualreportope02servgoog", "target_year"], "1882")
+        self.assertEqual(cat_idx.at["annualreportope04servgoog", "target_year"], "1884")
+        self.assertEqual(cat_idx.at["annualreportope04servgoog", "duplicate_of"], "lifesavingservic10unitrich")
+        self.assertEqual(cat_idx.at["annualreportope05servgoog", "target_year"], "1896")
+        self.assertEqual(int((cas["source_volume_id"] == "annualreportope04servgoog").sum()), 0)
+        self.assertEqual(int((t65["source_volume_id"] == "annualreportope04servgoog").sum()), 0)
+
+        # B2: Zero NaN -> Nān matches & all empty location_or_station marked unmatched_empty
+        self.assertEqual(int(cas["matched_gazetteer_id"].eq("geonames:1432619").sum()), 0)
+        empty_cas = cas[cas["location_or_station"].isna() | (cas["location_or_station"].fillna("").str.strip() == "")]
+        self.assertTrue((empty_cas["match_method"] == "unmatched_empty").all())
+
+        # B3: Zero Long Island -> NC, zero Buffalo/Erie -> inland OH, zero landlocked US false positives
+        li_geo = cas[cas["location_or_station"].fillna("").str.contains("Long Island", case=False) & cas["lat"].notna()]
+        self.assertTrue(li_geo["lat"].between(40.0, 42.0).all())
+        buf_geo = cas[cas["location_or_station"].fillna("").str.contains("Buffalo", case=False) & cas["lat"].notna()]
+        self.assertTrue(buf_geo["lat"].between(42.5, 43.2).all())
+
+        # B4: Findlay 1861 has negative Southern Hemisphere latitudes (South Africa/Australia/South America)
+        fin = lh[lh["series"] == "global_findlay_lighthouses"]
+        self.assertGreaterEqual(int((fin["printed_lat_wgs84"] < 0).sum()), 30)
+
+        # B5: UK BoT shipping tonnage entered/cleared never populates sailing_vessels/total_vessels
+        ship = bot[bot["table_kind"] == "uk_bot_shipping_tonnage_entered_cleared"]
+        self.assertGreater(len(ship), 50)
+        self.assertTrue(ship["sailing_vessels"].isna().all())
+        self.assertTrue(ship["total_vessels"].isna().all())
+        self.assertTrue(ship["total_entered_cleared_tons"].notna().all())
+
+        # B6: Zero District-only locations in uslss_services_case_log
+        svc = cas[cas["record_type"] == "uslss_services_case_log"]
+        self.assertEqual(int(svc["location_or_station"].fillna("").str.contains("District", case=False).sum()), 0)
+
+        # B7: Zero synthetic default causes
+        self.assertEqual(int((cas["cause_or_nature"] == "wreck_or_stranding_assisted").sum()), 0)
+        self.assertEqual(int((cas["cause_or_nature"] == "board_of_trade_inquiry_wreck").sum()), 0)
+
+        # B8: Foochow longitude in China Customs is positive East (~+119.47°), never -119.47° W
+        cn_foo = lh[(lh["series"] == "china_customs_lights") & (lh["station_name"] == "Foochow")]
+        self.assertEqual(len(cn_foo), 1)
+        self.assertGreater(float(cn_foo.iloc[0]["printed_lon_wgs84"]), 118.0)
+
+        # B9: Zero Faro Creek matches in Table 65; zero US states in Table 65 FOREIGN geocoded
+        self.assertEqual(int(t65["matched_gazetteer_name"].fillna("").str.contains("Faro", case=False).sum()), 0)
+        t65_for_geo = t65[(t65["coast_section"] == "FOREIGN") & t65["lat"].notna()]
+        self.assertFalse(t65_for_geo["place_name"].str.contains(r"Amagansett|Bar Harbor|Porto Rico|Jamaica", case=False, na=False).any())
+
+        # B11: Non-catalog monograph/parliamentary narrative volumes emit zero fake lighthouses
+        self.assertEqual(int((lh["source_volume_id"] == "papersonthecompa00unitiala").sum()), 0)
+        self.assertEqual(int((lh["series"] == "uk_parliament_lighthouses").sum()), 0)
+        self.assertEqual(int((lh["series"] == "france_commission_des_phares").sum()), 0)
+
+        # B12: USLSS services case log populates lives_lost from prose word-numbers
+        self.assertGreaterEqual(int(svc["lives_lost"].notna().sum()), 50)
+
+        # B13: Zero duplicate entries in maritime_gazetteer.parquet
+        self.assertEqual(int(gaz.duplicated(["norm_name", "country_code", "admin1_code", "gazetteer_id"]).sum()), 0)
 
 
 if __name__ == "__main__":

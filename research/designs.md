@@ -1,5 +1,13 @@
 # Auditoría de identificación óptica · 15 de diciembre de 2026
 
+## Estado después de volver a extraer los volúmenes
+
+El diagnóstico siguiente explica la auditoría que motivó la limpieza. Sus recuentos de duplicados y observaciones se refieren a la versión retirada de 14.452 filas. La ejecución vigente sobre 10.379 filas está trazada en `data/processed/designs/eligibility.json`. El adaptador histórico de [historical.py](../pipeline/designs/historical.py) exige evidencia de cobertura y exposición. Siguen sin existir bloques observacionales elegibles para los tres efectos. El informe de simulaciones se conserva separado.
+
+---
+
+## Registro anterior a la corrección · métricas archivadas
+
 **Decisión para producto. Los tres diseños están bloqueados.** Hay cero bloques de comparación verificados y ningún coeficiente histórico. No hay base para cuantificar una reducción o un aumento de la siniestralidad. Los archivos locales distinguen tres cosas que conviene mantener separadas.
 
 - [Diagnóstico observacional](../data/processed/designs/eligibility.json) con `publishable=false`, `status=blocked`, `estimate=null` y las razones por diseño. El recuento de bloques verificados expresa el estado de la revisión. Las ausencias del archivo nunca se interpretan como años sin accidentes.

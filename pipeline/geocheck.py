@@ -133,3 +133,38 @@ if __name__ == "__main__":
     )
     write(PATH / (a.job + ".json"), reply)
     print(len(reply["items"]), reply["elapsed"])
+
+
+def scored(snapshot=None):
+    """Only reuse results whose exact passage, named place, prompt and checkpoint still match."""
+    current = inputs()
+    catalog = {}
+    for file in sorted(PATH.glob("role-*.json")):
+        if snapshot:
+            snapshot.record(file.resolve())
+        r = json.loads(file.read_bytes())
+        origin = file.with_suffix(".parquet")
+        if snapshot:
+            snapshot.record(origin.resolve())
+        frozen = pd.read_parquet(origin)
+        if tuple(r["model"]) != MODEL or r["questions"] != QUESTIONS:
+            raise ValueError(f"Stale scoring protocol {file}")
+        keys = frozen.passage.map(lambda v: hashlib.sha256(v.encode()).hexdigest())
+        if not keys.eq(frozen.passage_key).all() or set(keys) != set(r["items"]):
+            raise ValueError("Result key mismatch")
+        for k, d in r["items"].items():
+            if k in catalog or set(d) != set(QUESTIONS):
+                raise ValueError("Duplicate or incomplete output")
+            catalog[k] = (
+                {f: v[0] for f, v in d.items()}
+                | {f + "_margin": v[1] for f, v in d.items()}
+                | {"source_job": file.stem}
+            )
+    if set(current.passage_key) - catalog.keys():
+        raise ValueError("Missing classifications on corrected passages")
+    return current.merge(
+        pd.DataFrame.from_dict(catalog, orient="index"),
+        left_on="passage_key",
+        right_index=True,
+        validate="m:1",
+    )

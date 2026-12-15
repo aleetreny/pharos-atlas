@@ -25,6 +25,7 @@ from pipeline.archives.config import (
     PROCESSED_ARCHIVES_DIR,
     ensure_dirs,
     sha256_file,
+    to_repo_relative,
     write_json,
 )
 
@@ -316,16 +317,20 @@ def run_validation() -> dict[str, Any]:
         page_agg.to_parquet(routing_pq, index=False)
 
         pilot_checks = checks_df[checks_df["in_pilot_100"] == True]
+        id_checks = checks_df[checks_df["check_kind"].str.startswith("identity:", na=False)]
         val_summary["arithmetic_validation"] = {
-            "checks_parquet": str(checks_out_pq),
+            "checks_parquet": to_repo_relative(checks_out_pq),
             "checks_parquet_sha256": sha256_file(checks_out_pq),
-            "routing_parquet": str(routing_pq),
+            "routing_parquet": to_repo_relative(routing_pq),
             "routing_parquet_sha256": sha256_file(routing_pq),
             "total_checks": int(len(checks_df)),
             "exact_matches": int(checks_df["exact_match"].sum()),
             "exact_match_rate": round(float(checks_df["exact_match"].mean()), 4),
             "within_1pct_matches": int(checks_df["within_1pct"].sum()),
             "within_1pct_rate": round(float(checks_df["within_1pct"].mean()), 4),
+            "structured_identity_checks_total": int(len(id_checks)),
+            "structured_identity_exact_matches": int(id_checks["exact_match"].sum()) if not id_checks.empty else 0,
+            "structured_identity_exact_rate": round(float(id_checks["exact_match"].mean()), 4) if not id_checks.empty else 0.0,
             "pages_audited": int(len(page_agg)),
             "pages_by_routing": page_agg["routing_decision"].value_counts().to_dict(),
             "pilot_100_checks_total": int(len(pilot_checks)),

@@ -1,5 +1,15 @@
 # Auditoría y Cierre Documental — Archivos Primarios del Siglo XIX (`pipeline/archives/`)
 
+## Reejecución desde la caché tras los hallazgos B1 a B13
+
+Los conteos y hashes de la primera auditoría quedan como registro del diagnóstico. La versión vigente se obtiene con `python -m pipeline.archives.run_all --from-cache` y `python -m unittest discover -s pipeline/archives`. El manifiesto incorpora el segundo PDF español. Se conservaron las páginas originales, se corrigieron los ejercicios y nacionalidades, se aisló la edición repetida, se limitaron los emparejamientos administrativos y se separaron vacíos, causas y topónimos. Fire Island por sí solo no identifica un incendio. Las menciones geográficas siguen requiriendo revisión individual.
+
+El fichero de referencias geocodificadas vigente contiene 10.379 filas, 3.929 con posición tentativa y 19 con coordenadas impresas. Su SHA-256 es `e72810ff0dc4b7f14464a2da8db521fd302d2188541b0afa7e3867775e0095de`. Se regeneró el diagnóstico de elegibilidad con los mismos datos. Las 1.651 coincidencias de 3.059 comprobaciones heterogéneas no miden la precisión de celdas transcritas. Véanse el [control posicional](cells.md) y la [auditoría de la oleada 4](audits/AUDIT_WAVE_4.md).
+
+---
+
+## Registro anterior a la corrección · métricas archivadas
+
 **Fecha de auditoría:** 15 de diciembre de 2026  
 **Alcance:** Inspección forense en solo lectura del código en [`pipeline/archives/`](../pipeline/archives/), los artefactos congelados en `data/raw/archives/` y `data/processed/archives/`, la verificación exhaustiva de integridad SHA-256, las pruebas unitarias e integrales en [`pipeline/archives/tests/test_archives.py`](../pipeline/archives/tests/test_archives.py), y el registro de bugs detectados sin alterar datos existentes.  
 **Restricción operativa respetada:** Cero descargas nuevas, cero ejecución en Modal (`$0,00`), cero llamadas VLM/OCR (`vlm_ocr_status = ready_for_olmocr2_not_invoked` en las 120 páginas piloto) y **cero modificaciones sobre `data/{raw,processed}/archives/`** para preservar los hashes `passage_key` en curso en [`pipeline/geocheck.py`](../pipeline/geocheck.py).

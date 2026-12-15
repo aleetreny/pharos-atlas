@@ -29,7 +29,10 @@ from pipeline.archives.config import (
     RAW_ARCHIVES_DIR,
     assert_within_budget,
     ensure_dirs,
+    find_poppler_bin,
+    resolve_repo_path,
     sha256_file,
+    to_repo_relative,
     write_json,
 )
 
@@ -197,7 +200,7 @@ def parse_hocr_pages(hocr_path: Path) -> list[dict[str, Any]]:
 def parse_pdf_text_pages(pdf_path: Path) -> list[dict[str, Any]]:
     """Extract embedded PDF text layer via poppler pdftotext -layout (no external OCR)."""
     out = subprocess.check_output(
-        ["/opt/homebrew/bin/pdftotext", "-layout", str(pdf_path), "-"],
+        [find_poppler_bin("pdftotext"), "-layout", str(pdf_path), "-"],
         stderr=subprocess.DEVNULL,
         text=True,
         errors="replace",
@@ -207,9 +210,11 @@ def parse_pdf_text_pages(pdf_path: Path) -> list[dict[str, Any]]:
     if raw_pages and not raw_pages[-1].strip():
         raw_pages = raw_pages[:-1]
     pages: list[dict[str, Any]] = []
+    total_words = 0
     for idx, txt in enumerate(raw_pages, 1):
         lines = [ln.rstrip() for ln in txt.splitlines() if ln.strip()]
         wc = sum(len(ln.split()) for ln in lines)
+        total_words += wc
         pages.append(
             {
                 "pdf_page": idx,
@@ -219,6 +224,9 @@ def parse_pdf_text_pages(pdf_path: Path) -> list[dict[str, Any]]:
                 "text": "\n".join(lines),
             }
         )
+    if pages and total_words == 0:
+        for pg in pages:
+            pg["ocr_source"] = "no_text_layer_image_only"
     return pages
 
 
@@ -367,12 +375,15 @@ def score_and_classify_page(
         else:
             table_type = "uk_statistical_other_table"
     elif series == "canada_marine_fisheries":
-        if re.search(r"(?:wreck|casualt|stranded|foundered|collision|vessel|tonnage|cause)", low_txt) and (has_cause or has_vessel_info):
+        is_boiler_insp = bool(re.search(r"(?:steam\s+vessels\s+inspected|boilers\s+and\s+machinery|steamboat\s+inspection)", low_txt))
+        if not is_boiler_insp and re.search(r"(?:wreck|casualt|stranded|foundered|collision)", low_txt) and (has_cause or has_vessel_info):
             table_type = "canada_wrecks_table"
-        elif has_fresnel_order or has_printed_coords or re.search(r"(?:lighthouse|light\s+station|fog\s+alarm|lantern|order)", low_txt):
+        elif not is_boiler_insp and (has_fresnel_order or has_printed_coords or re.search(r"(?:lighthouse|light\s+station|fog\s+alarm|lantern)", low_txt)):
             table_type = "canada_lights_table"
         else:
             table_type = "canada_marine_other_table"
+    elif series == "canada_light_list":
+        table_type = "canada_lights_table"
     elif series == "india_wrecks_casualties":
         table_type = "india_wrecks_table"
     elif series in ("us_lighthouse_board", "us_light_list"):
@@ -436,9 +447,9 @@ def score_and_classify_page(
 
 def load_volume_pages(vol: dict[str, Any]) -> list[dict[str, Any]]:
     """Load per-page published OCR text from best available local artifact."""
-    djvu_xml = Path(vol["ocr_djvu_xml_path"]) if vol.get("ocr_djvu_xml_path") else None
-    hocr = Path(vol["ocr_hocr_path"]) if vol.get("ocr_hocr_path") else None
-    pdf = Path(vol["pdf_path"]) if vol.get("pdf_path") else None
+    djvu_xml = resolve_repo_path(vol.get("ocr_djvu_xml_path"))
+    hocr = resolve_repo_path(vol.get("ocr_hocr_path"))
+    pdf = resolve_repo_path(vol.get("pdf_path"))
 
     if djvu_xml and djvu_xml.exists():
         pages = parse_djvu_xml_pages(djvu_xml)
@@ -490,25 +501,29 @@ def build_all_indices(from_cache: bool = False) -> tuple[pd.DataFrame, dict[str,
     for idx, vol in enumerate(volumes, 1):
         vid = vol["volume_id"]
         cache_path = per_vol_dir / f"{vid}_pages.jsonl.gz"
-        pnum_map = load_page_number_map(
-            Path(vol["ocr_page_numbers_path"]) if vol.get("ocr_page_numbers_path") else None
-        )
+        pnum_map = load_page_number_map(resolve_repo_path(vol.get("ocr_page_numbers_path")))
         if from_cache and cache_path.exists():
             pages = []
+            total_words = 0
             with gzip.open(cache_path, "rt", encoding="utf-8") as gz:
                 for line in gz:
                     obj = json.loads(line)
                     txt = obj["text"]
                     lns = [ln for ln in txt.splitlines() if ln.strip()]
+                    wc = sum(len(ln.split()) for ln in lns)
+                    total_words += wc
                     pages.append(
                         {
                             "pdf_page": int(obj["pdf_page"]),
                             "ocr_source": obj["ocr_source"],
-                            "word_count": sum(len(ln.split()) for ln in lns),
+                            "word_count": wc,
                             "lines": lns,
                             "text": txt,
                         }
                     )
+            if pages and total_words == 0:
+                for pg in pages:
+                    pg["ocr_source"] = "no_text_layer_image_only"
         else:
             print(f"[{idx}/{len(volumes)}] Indexing {vid} ({vol['series']} · {vol['target_year']})...", flush=True)
             pages = load_volume_pages(vol)
@@ -597,7 +612,7 @@ def select_and_render_pilot_100(
         ("us_lighthouse_fresnel", {"series": ["us_lighthouse_board", "us_light_list"], "detected_table_type": ["us_lighthouse_fresnel_table", "us_lighthouse_board_other_table"], "require_total": False}, 18),
         ("uk_bot_casualties_stats", {"series": ["uk_bot_statistical_abstract", "uk_bot_parliamentary_wrecks", "uk_lloyds_bot_statistical_soc", "uk_rnli_lifeboat_wreck_register"], "detected_table_type": ["uk_bot_casualty_or_shipping_table"], "require_total": False}, 16),
         ("uk_royal_comm_admiralty", {"series": ["uk_royal_commission_lights_1861", "uk_admiralty_lights", "global_findlay_lighthouses", "china_customs_lights"], "detected_table_type": ["global_admiralty_lights_table"], "require_total": False}, 14),
-        ("canada_wrecks_and_lights", {"series": ["canada_marine_fisheries"], "detected_table_type": ["canada_wrecks_table", "canada_lights_table"], "require_total": False}, 12),
+        ("canada_wrecks_and_lights", {"series": ["canada_marine_fisheries", "canada_light_list"], "detected_table_type": ["canada_wrecks_table", "canada_lights_table"], "require_total": False}, 12),
         ("india_wrecks", {"series": ["india_wrecks_casualties"], "detected_table_type": ["india_wrecks_table"], "require_total": False}, 8),
         ("france_phares_fresnel", {"series": ["france_etat_des_phares", "france_commission_des_phares"], "detected_table_type": ["france_phares_fresnel_table"], "require_total": False}, 8),
         ("spain_plan_alumbrado", {"series": ["spain_plan_alumbrado_1847_1858", "spain_coulier_phares"], "detected_table_type": ["spain_alumbrado_fresnel_table", "narrative_or_front_matter", "blank_or_plate"], "require_total": False}, 4),
@@ -728,11 +743,11 @@ def select_and_render_pilot_100(
         pilot_id = f"p{i:03d}_{vid}_pg{pno:04d}"
         png_prefix = img_dir / pilot_id
         png_path = img_dir / f"{pilot_id}.png"
-        pdf_path = Path(manifest_volumes[vid]["pdf_path"])
+        pdf_path = resolve_repo_path(manifest_volumes[vid]["pdf_path"])
 
         subprocess.check_call(
             [
-                "/opt/homebrew/bin/pdftoppm",
+                find_poppler_bin("pdftoppm"),
                 "-png",
                 "-r",
                 str(dpi),
@@ -763,13 +778,13 @@ def select_and_render_pilot_100(
         rec.update(
             {
                 "pilot_id": pilot_id,
-                "png_path": str(png_path),
+                "png_path": to_repo_relative(png_path),
                 "png_size_bytes": png_path.stat().st_size,
                 "png_width_px": w_px,
                 "png_height_px": h_px,
                 "png_dpi": dpi,
                 "png_sha256": sha256_file(png_path),
-                "ocr_text_path": str(ocr_txt_path),
+                "ocr_text_path": to_repo_relative(ocr_txt_path),
                 "ocr_text_sha256": sha256_file(ocr_txt_path),
                 "vlm_ocr_status": "ready_for_olmocr2_not_invoked",
             }
@@ -793,9 +808,86 @@ def select_and_render_pilot_100(
         "pilot_by_stratum": pilot_df["pilot_stratum"].value_counts().to_dict(),
         "pilot_by_country": pilot_df["country"].value_counts().to_dict(),
         "pilot_png_total_mb": round(pilot_df["png_size_bytes"].sum() / 1e6, 2),
-        "pilot_manifest_parquet": str(pq_path),
+        "pilot_manifest_parquet": to_repo_relative(pq_path),
         "pilot_manifest_parquet_sha256": sha256_file(pq_path),
-        "pilot_manifest_json": str(json_path),
+        "pilot_manifest_json": to_repo_relative(json_path),
+        "pilot_manifest_json_sha256": j_sha,
+    }
+
+
+def refresh_pilot_manifest_preserving_images(df: pd.DataFrame) -> dict[str, Any]:
+    """Refresh pilot_100_manifest.{parquet,json} metadata from updated index WITHOUT touching any PNG in data/raw/."""
+    p_dir = PROCESSED_ARCHIVES_DIR / "pilot_100"
+    pq_path = p_dir / "pilot_100_manifest.parquet"
+    json_path = p_dir / "pilot_100_manifest.json"
+    if not pq_path.exists():
+        raise FileNotFoundError(f"Missing existing pilot manifest at {pq_path}")
+
+    existing_df = pd.read_parquet(pq_path)
+    idx_lookup = {
+        (str(r["volume_id"]), int(r["pdf_page"])): r
+        for r in df.to_dict(orient="records")
+    }
+
+    refreshed: list[dict[str, Any]] = []
+    for row in existing_df.to_dict(orient="records"):
+        vid = str(row["volume_id"])
+        pno = int(row["pdf_page"])
+        png_p = resolve_repo_path(row["png_path"])
+        txt_p = resolve_repo_path(row["ocr_text_path"])
+        if png_p is None or not png_p.exists():
+            raise FileNotFoundError(f"Expected existing pilot PNG not found: {row['png_path']}")
+        if txt_p is None or not txt_p.exists():
+            raise FileNotFoundError(f"Expected existing pilot OCR txt not found: {row['ocr_text_path']}")
+        # Verify existing PNG is strictly unchanged
+        png_sha = sha256_file(png_p)
+        if row.get("png_sha256") and png_sha != row["png_sha256"]:
+            raise ValueError(f"Existing pilot PNG SHA-256 mismatch for {png_p}")
+
+        rec = dict(row)
+        idx_row = idx_lookup.get((vid, pno))
+        if idx_row:
+            for k in (
+                "repository",
+                "series",
+                "country",
+                "pillar",
+                "target_year",
+                "printed_page",
+                "ocr_source",
+                "detected_table_type",
+                "is_genuine_table",
+                "has_subtotal_or_total_row",
+            ):
+                if k in idx_row:
+                    rec[k] = idx_row[k]
+        if vid == "bvpb_407385_plan_alumbrado_1858" and pno in (80, 82, 84, 85):
+            rec["is_genuine_table"] = True
+            rec["detected_table_type"] = "spain_alumbrado_fresnel_table_image_only"
+        # Preserve pilot_id, pilot_stratum, and exact raw PNG untouched; normalize paths to repo-relative
+        rec["png_path"] = to_repo_relative(png_p)
+        rec["png_size_bytes"] = png_p.stat().st_size
+        rec["png_sha256"] = png_sha
+        rec["ocr_text_path"] = to_repo_relative(txt_p)
+        rec["ocr_text_sha256"] = sha256_file(txt_p)
+        rec["vlm_ocr_status"] = "ready_for_olmocr2_not_invoked"
+        refreshed.append(rec)
+
+    pilot_df = pd.DataFrame(refreshed)
+    pilot_df.to_parquet(pq_path, index=False)
+    j_sha = write_json(json_path, refreshed)
+
+    return {
+        "mode": "preserved_existing_pilot_images",
+        "pilot_pages_total": len(pilot_df),
+        "pilot_genuine_table_pages": int(pilot_df["is_genuine_table"].sum()),
+        "pilot_pages_with_totals": int(pilot_df["has_subtotal_or_total_row"].sum()),
+        "pilot_by_stratum": pilot_df["pilot_stratum"].value_counts().to_dict(),
+        "pilot_by_country": pilot_df["country"].value_counts().to_dict(),
+        "pilot_png_total_mb": round(pilot_df["png_size_bytes"].sum() / 1e6, 2),
+        "pilot_manifest_parquet": to_repo_relative(pq_path),
+        "pilot_manifest_parquet_sha256": sha256_file(pq_path),
+        "pilot_manifest_json": to_repo_relative(json_path),
         "pilot_manifest_json_sha256": j_sha,
     }
 
@@ -805,12 +897,16 @@ def main() -> None:
     parser.add_argument("--pilot-pages", type=int, default=120, help="Number of curated tabular pages to render (>=100).")
     parser.add_argument("--dpi", type=int, default=200, help="PNG render resolution for pilot pages.")
     parser.add_argument("--from-cache", action="store_true", help="Re-score pages from cached per_volume JSONL without re-parsing XMLs.")
+    parser.add_argument("--preserve-pilot-images", action="store_true", help="Refresh pilot manifest metadata without touching existing PNGs in data/raw/archives/pages_pilot_100/.")
     args = parser.parse_args()
 
     manifest = json.loads((PROCESSED_ARCHIVES_DIR / "manifests" / "download_manifest.json").read_text(encoding="utf-8"))
     vol_map = {v["volume_id"]: v for v in manifest["volumes"] if v.get("pdf_path")}
     df, _ = build_all_indices(from_cache=args.from_cache)
-    pilot_summary = select_and_render_pilot_100(df, vol_map, target_total=args.pilot_pages, dpi=args.dpi)
+    if args.preserve_pilot_images:
+        pilot_summary = refresh_pilot_manifest_preserving_images(df)
+    else:
+        pilot_summary = select_and_render_pilot_100(df, vol_map, target_total=args.pilot_pages, dpi=args.dpi)
     print(json.dumps(pilot_summary, indent=2, ensure_ascii=False))
 
 
