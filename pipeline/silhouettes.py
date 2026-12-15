@@ -167,6 +167,24 @@ def conditional_reviews(data, verdict, folder=Path("research/validation")):
             review_sha256=sha(path),
             verdicts=reviews.verdict.value_counts().to_dict(),
         )
+    # Additional decisions on screened cases only, including the development pilot.
+    followup = folder / "outline_followup.csv"
+    keys = ["sha1", "job", "mask_sha256", "thumb_sha256"]
+    read = pd.read_csv(followup)
+    check = read.merge(data[keys + ["status"]], on=keys, validate="1:1")
+    if (
+        len(check) != len(read)
+        or not check.status.eq("screened").all()
+        or not read.verdict.isin(["complete", "partial", "wrong", "uncertain"]).all()
+    ):
+        raise ValueError("Supplementary silhouette or mask changed")
+    groups.append(read.set_index("sha1").verdict)
+    reports["followup"] = dict(
+        review_sha256=sha(followup),
+        verdicts=read.verdict.value_counts().to_dict(),
+        by_job=pd.crosstab(read.job, read.verdict).to_dict(orient="index"),
+        benchmark=False,
+    )
     return pd.concat(groups, verify_integrity=True), reports
 
 
