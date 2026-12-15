@@ -92,7 +92,18 @@ def build():
     official = pd.concat(
         [pd.read_parquet(paths[p]) for p in SOURCES], ignore_index=True
     )
-    report = {"inputs": {p: sha(path) for p, path in paths.items()}, "radii": {}}
+    # Reproduce the historical test without rewriting its labels after seeing errors.
+    # BC250 actually contains both faróis and faroletes. New comparisons use roles.py.
+    historical = official.source.eq("br_ibge_bc250")
+    if not official.loc[historical, "structure_desc"].eq("Farol ou farolete").all():
+        raise ValueError("Check BC250 vintage")
+    official.loc[historical, "station_type"] = "lighthouse"
+    report = {
+        "inputs": {p: sha(path) for p, path in paths.items()},
+        "radii": {},
+        "status": "historical_control_only",
+        "mixed_ibge_group_as_positive": True,
+    }
     DEST.mkdir(parents=True, exist_ok=True)
     for radius in (75, 25, 150):
         t, counts = benchmark(official, aid, previous, radius)
@@ -101,7 +112,13 @@ def build():
         if radius == 75:
             t.to_parquet(DEST / "pairs.parquet", index=False, compression="zstd")
         print(radius, counts, report["radii"][radius]["with_fixed_negatives"])
-    report["pairs_sha256"] = sha(DEST / "pairs.parquet")
+    report["full_control_sha256"] = sha(DEST / "pairs.parquet")
+    # Keep source-level tests with unresolved terms local, including mixed labels.
+    stored = pd.read_parquet(DEST / "pairs.parquet")
+    public = stored[~stored.source.isin({"ar_shn_wfs", "co_dimar", "br_ibge_bc250"})]
+    public.to_parquet(DEST / "pairs_public.parquet", index=False, compression="zstd")
+    report["rows_local_only"] = len(stored) - len(public)
+    report["pairs_sha256"] = sha(DEST / "pairs_public.parquet")
     write(DEST / "report.json", report)
     # Source overlap is assessed inside the separate ODbL area. It cannot change admission.
     osm = set(pd.read_parquet(OUT / "odbl/osm_validation.parquet").id)

@@ -25,7 +25,7 @@
 | **Óptica Fresnel (`fresnel_order` / distancia focal `optic_focal_mm`)** | **36** órdenes Fresnel (`in_dgll`) · **143** focales en mm (`in_dgll`: 130 · `tr_kegm`: 13) |
 | **Ficheros raw cacheados verificados por SHA-256 (`raw_manifest.json`)** | **1.170** (incl. 211/211 Master Ledgers PDF de India DGLL y 611/611 fichas KEGM Turquía) |
 | **Uso real de disco (`data/{raw,processed}/regional/`)** | **206,53 MB** (204,41 MB raw + 2,12 MB procesados; **31,8 %** del tope de 650 MB) |
-| **Contraste conservador vs. `global/stations.parquet` (15.329 filas intactas)** | **1.086** confirmados (**888** estaciones globales únicas) · **696** cuarentenados por mera proximidad (≤ 500 m) · **3.547** cobertura espacial estrictamente nueva (> 1.000 m; **2.160** faros/torres mayores) |
+| **Contraste conservador vs. `global/stations.parquet` (15.329 filas intactas)** | **1.086** confirmados (**888** estaciones globales únicas) · **696** cuarentenados por mera proximidad (≤ 500 m) · **3.547** cobertura espacial estrictamente nueva (> 1.000 m; **2.062** faros/torres mayores) |
 | **Pruebas automatizadas (`pipeline/regional/test_regional.py`)** | **14 / 14 `OK`** (0,343 s) |
 
 ### Distribución por código de país (ISO-3166-1 alpha-2)
@@ -50,7 +50,7 @@ Cada fila conserva su procedencia atómica (`source`, `license`, `license_tier`,
 | **`kr_khoa_litflt`** | Asia (`KR` 15) | KHOA / MOF Corea (`data.go.kr` PK `15130182`, S-57 `VI_LITFLT_P.shp`) — https://www.data.go.kr/data/15130182/fileData.do | 2025-08-11 | **15** | 15 | 0 | 0 | 0 | 0 | 15 faros flotantes / boyas ODAS | **`public_domain_cc0`** · KOGL sin restricciones (`이용허락범위 제한 없음`) |
 | **`co_dimar`** | LatAm (`CO` 750) | DIMAR Colombia `DATOSABIERTOS` (`Ayudas_Navegacion_Publica` 420 + `Privada` 330) — https://ide.dimar.mil.co/serveridem/rest/services/DATOSABIERTOS | 2026-12 | **750** | 750 | 0 | 0 | 0 | 0 | 66 faros, 9 luces sector, 53 puerto, 28 balizas, 22 enfil., 568 boyas; 709 `focal_m`, 674 `range_nm`, 672 `install/repair` | **`permissive_attribution`** · DIMAR Datos Abiertos (atribución) |
 | **`jp_jcg_supplements`** | Asia (`JP` 408, `PH` 3, `ID` 2, `KR` 2, `CN` 1, `RU` 1, `VN` 1) | Japan Coast Guard — Suplementos *List of Lights* Vols. 1 y 2 (`41` PDFs publicados 2025–2026; 425 entradas deduplicadas a 418) — https://www1.kaiho.mlit.go.jp/shoshi/toudai/j_toudai.html | 2025–2026 | **418** | 375 | 16 | 0 | 0 | 0 | 125 faros, 168 balizas, 73 luces, 40 boyas; 351 `focal_m`, 371 `range_nm`, 358 `char` | **`permissive_attribution`** · Japan PDL-1.0 (verificado en https://www.kaiho.mlit.go.jp/questions/post-1.html) |
-| **`br_ibge_bc250`** | LatAm (`BR` 326) | IBGE Base Cartográfica Contínua 1:250.000 (`CCAR:BC250_2025_hdv_sinalizacao_p`) — https://geoservicos.ibge.gov.br/geoserver/wfs | 2025 | **326** | 326 | 0 | 0 | 0 | 0 | 326 `Farol ou farolete` (270 con topónimo oficial; 100 % WGS-84) | **`permissive_attribution`** · IBGE (`Fees=NONE; AccessConstraints=NONE`) |
+| **`br_ibge_bc250`** | LatAm (`BR` 326) | IBGE Base Cartográfica Contínua 1:250.000 (`CCAR:BC250_2025_hdv_sinalizacao_p`) — https://geoservicos.ibge.gov.br/geoserver/wfs | 2025 | **326** | 326 | 0 | 0 | 0 | 0 | 326 `Farol ou farolete` (185 Farol, 79 Farolete y 62 sin clase inequívoca en el nombre) | **`permissive_attribution`** · IBGE (`Fees=NONE; AccessConstraints=NONE`) |
 | **`ar_shn_wfs`** | LatAm (`AR` 68, `AQ` 5) | Servicio de Hidrografía Naval Argentina Geoportal WFS (`SHN:faros`, vs. solo 30 en `national/ar_shn`) — https://geoportal.shn.gob.ar/geoserver/wfs | 2026-12 | **73** | 73 | 60 | **33** | **23** | 0 | 63 narrativas `HISTORIA` completas, 60 `tower_m`, 63 `char` | **`permissive_attribution`** · IDERA / SHN WFS Abierto (`© SHN`) |
 | **`jp_jcg_meiji`** | Asia (`JP` 64) | Japan Coast Guard — 64 faros históricos de la era Meiji (1868–1912) — https://www.kaiho.mlit.go.jp/soshiki/koutsuu/toudai/meiji/top.html | 2026 | **64** | 0 | 0 | 0 | 0 | 0 | 64 `historic_lighthouse` con prefectura y distrito JCG (sin coords ni año exacto) | **`permissive_attribution`** · Japan PDL-1.0 |
 | **`tw_motcmpb`** | Asia (`TW` 36) | Maritime and Port Bureau, MOTC Taiwán (36/36 fichas oficiales completas) — https://www.motcmpb.gov.tw/Lighthouse?siteId=1&nodeId=50091 | 2026-12 | **36** | 36 | 0 | **6** | **27** | 1 | 35 faros + 1 baliza; 36 `tower_m`, 34 `focal_m`, 34 `range_nm`, 36 `char`, 4 `first_const` | **`permissive_attribution`** · Taiwan OGDL-1.0 (compatible CC-BY-4.0) |
@@ -105,7 +105,7 @@ El script `pipeline/regional/compare.py` lee `data/processed/global/stations.par
 | **`ec_inocar`** | `restricted_reference` | 386 | 35 (35) | 27 | 0 | **307** | **10** | 0 | 0 | 0 | 16,2 |
 | **`jp_jcg_supplements`** | `permissive_attribution` | 418 | 47 (34) | 7 | 3 | **305** | **80** | 0 | 0 | 0 | 567,9 |
 | **`kr_mof_busan`** | `public_domain_cc0` | 314 | 0 (0) | 8 | 0 | **296** | **40** | 0 | 0 | 0 | — |
-| **`br_ibge_bc250`** | `permissive_attribution` | 326 | 139 (136) | 41 | 7 | **133** | **133** | 0 | 0 | 0 | 41,1 |
+| **`br_ibge_bc250`** | `permissive_attribution` | 326 | 139 (136) | 41 | 7 | **133** | **35** | 0 | 0 | 0 | 41,1 |
 | **`in_dgll`** | `restricted_reference` | 211 | 168 (167) | 4 | 8 | **27** | **21** | **12** | **62** | **118** | 233,8 |
 | **`kr_khoa_litflt`** | `public_domain_cc0` | 15 | 1 (1) | 0 | 0 | **14** | **0** | 0 | 0 | 0 | 1.292,6 |
 | **`ar_shn_wfs`** | `permissive_attribution` | 73 | 61 (61) | 3 | 1 | **7** | **7** | **31** | **22** | 0 | 42,2 |
@@ -113,7 +113,7 @@ El script `pipeline/regional/compare.py` lee `data/processed/global/stations.par
 | **`uy_sohma`** | `restricted_reference` | 12 | 4 (4) | 8 | 0 | **0** | **0** | 0 | 4 | 0 | 31,6 |
 | **`ma_equipement`** | `sharealike_odbl` | 39 | 25 (25) | 0 | 6 | **0** | **0** | 0 | 0 | 0 | — *(sin coords)* |
 | **`jp_jcg_meiji`** | `permissive_attribution` | 64 | 2 (2) | 0 | 0 | **0** | **0** | 0 | 0 | 0 | — *(sin coords)* |
-| **TOTAL** | **4 niveles separados** | **5.813** | **1.086 (888)** | **696** | **51** | **3.547** | **2.160** | **43** | **100** | **126** | — |
+| **TOTAL** | **4 niveles separados** | **5.813** | **1.086 (888)** | **696** | **51** | **3.547** | **2.062** | **43** | **100** | **126** | — |
 
 - **Subconjunto estrictamente permisivo (`public_domain_cc0` + `permissive_attribution`, 4.554 filas):** **2.884** registros de cobertura espacial estrictamente nueva (> 1.000 m), **708** identidades confirmadas (**546** estaciones globales únicas), y **+31** `year_first_lit` / **+22** `year_tower_built` añadidos a estaciones globales con `year_first_lit = NULL`.
 - **Auditoría empírica `Wikidata P571` vs. primer encendido oficial (`n = 31` pares comparables confirmados):**
@@ -175,3 +175,9 @@ PYTHONPATH="$PWD/_local/deps:$PWD" /Users/alejandrotreny/Proyectos/exploracion/.
 # 4. Suite de 14 pruebas unitarias y de integridad (SHA-256, 650 MB, licencias, fechas, coordenadas, anti-proximidad)
 PYTHONPATH="$PWD/_local/deps:$PWD" /Users/alejandrotreny/Proyectos/exploracion/.venv/bin/python -m unittest discover -s pipeline/regional -p "test_*.py" -v
 ```
+
+## Revisión de BC250 posterior al ensayo de transferencia
+
+En los 326 objetos de la capa brasileña figura la misma clase mixta. Se retiró el valor automático de faro en 141 casos. Los apartados [2.15 y 2.16 de NORMAM-601 de la Marinha do Brasil](https://www.marinha.mil.br/sites/default/files/atos-normativos/dhn/normam/normam-601.html) diferencian las dos señales por alcance luminoso, con el límite de diez millas. En la normalización solo se utiliza el primer término explícito del nombre. No se etiquetan con el alcance NGA que se pretende contrastar. No se certifica con ello la función presente de la estación. El número de ubicaciones brasileñas a más de un kilómetro del catálogo permanece en 133 y solo 35 se incluyen en el subconjunto de candidatos mayores. Las tablas de enlace e inventario de faros canónicos no incorporaban las etiquetas brasileñas.
+
+La partición regional es una clasificación preliminar de términos de acceso. La apertura técnica de WFS no documenta por sí sola una licencia de redistribución. La entrega deja las filas brasileñas, argentinas y colombianas del ensayo de transferencia en la copia local de investigación, con resultados únicamente agregados.

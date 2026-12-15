@@ -167,6 +167,18 @@ class TestRegionalArtifactsAndInvariants(unittest.TestCase):
             self.assertTrue(p.exists(), f"Missing cached raw file: {item['path']}")
             self.assertEqual(file_sha256(p), item["sha256"], f"SHA-256 mismatch: {item['path']}")
 
+    def test_ibge_mixed_codes(self) -> None:
+        from pipeline.regional.normalize import ibge_mark
+
+        self.assertEqual(ibge_mark("Farolete Desertas"), "minor_light")
+        self.assertEqual(ibge_mark("Farol de Natal"), "lighthouse")
+        for name in [None, "Ruínas do antigo Farol das Rocas", "Rádio farol de São Thomé"]:
+            self.assertEqual(ibge_mark(name), "farol_or_farolete")
+        br = self.df[self.df.source.eq("br_ibge_bc250")]
+        self.assertTrue(br.structure_desc.eq("Farol ou farolete").all())
+        self.assertEqual(br.station_type.value_counts().to_dict(),
+                         {"lighthouse": 185, "minor_light": 79, "farol_or_farolete": 62})
+
     def test_license_disjoint_partition(self) -> None:
         self.assertEqual(len(self.df), len(self.df_perm) + len(self.df_odbl) + len(self.df_rest))
         self.assertTrue(set(self.df_perm["license_tier"].unique()).issubset(PERMISSIVE_TIERS))

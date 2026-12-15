@@ -245,6 +245,15 @@ def _locate_country_iso2(lat: float, lon: float, ne_pair) -> str | None:
 # ---------------------------------------------------------------------------
 # 1. BRAZIL — IBGE BC250 2025 WFS
 # ---------------------------------------------------------------------------
+def ibge_mark(name: str | None) -> str:
+    """BC250 groups both classes under 'Farol ou farolete'. Never label by range."""
+    if name and re.match(r"^farolete\b", name, re.I):
+        return "minor_light"
+    if name and re.match(r"^farol\b", name, re.I):
+        return "lighthouse"
+    return "farol_or_farolete"
+
+
 def parse_br_ibge_bc250() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     p = RAW_DIR / "br_ibge_bc250" / "bc250_2025_hdv_sinalizacao_p.geojson"
     data = json.loads(p.read_text(encoding="utf-8"))
@@ -260,7 +269,7 @@ def parse_br_ibge_bc250() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         rec["name"] = name or f"IBGE Sinalizacao {fid}"
         rec["name_local"] = name
         rec["lat"], rec["lon"] = lat, lon
-        rec["station_type"] = "lighthouse"
+        rec["station_type"] = ibge_mark(name)
         op = clean_text(props.get("operacional"))
         rec["status"] = "active" if op == "Sim" else ("inactive" if op == "Não" else "unknown")
         rec["structure_desc"] = clean_text(props.get("tiposinal"))
