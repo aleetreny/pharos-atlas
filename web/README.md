@@ -1,75 +1,79 @@
 # Pharos Atlas
 
-[Carta mundial en GitHub Pages](https://aleetreny.github.io/pharos-atlas/) · [Noss Head](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ17567439) · [Dataset en Zenodo](https://doi.org/10.5281/zenodo.25259968) · [Cómo citar](../README.md#cómo-citar) · [Fuentes y licencias](data/credits.txt)
+[World chart](https://aleetreny.github.io/pharos-atlas/) · [Noss Head](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ17567439) · [Zenodo dataset](https://doi.org/10.5281/zenodo.25259968) · [How to cite](../README.md#how-to-cite) · [Sources and licences](data/credits.txt)
 
-Esta edición de la carta de Alejandro Treny reúne luces costeras y lacustres, faros históricos y ayudas mayores. Las costas y la rotulación se inspiran en el grabado de J. & A. Walker. La posición y el estado de una luz pueden haber cambiado. **No sirve para navegar.**
+Alejandro Treny’s chart brings together coastal and lake lights, historical lighthouses and major navigational aids. The coastline and lettering draw on an engraving by J. & A. Walker. Positions and operating status may have changed. **Never use the chart for navigation.**
 
-## Abrir una copia local
+<a name="abrir-una-copia-local"></a>
 
-El visor solo necesita archivos estáticos. Desde la raíz del repositorio se puede servir con `python3 -m http.server 8766 --directory web --bind 127.0.0.1` y abrir [localhost](http://127.0.0.1:8766/). Los módulos y las peticiones de datos requieren HTTP. Las fotos se solicitan a Wikimedia Commons y Online List of Lights al desplegar el apartado de imágenes.
+## Run locally
 
-Se puede acercar y desplazar la carta, buscar un nombre, seleccionar un faro y compartir su enlace. El sonido está habilitado al inicio y necesita una interacción del visitante para empezar. Las notas interpretan los destellos y las señales de niebla se sintetizan aparte. En las fichas con alcance, el selector compara visibilidades atmosféricas de 20, 5 y 1 millas náuticas. La cifra corresponde al alcance luminoso. El agua coloreada también tiene en cuenta los sectores y el relieve.
+From the repository root, run `python3 -m http.server 8766 --directory web --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8766/). The viewer uses static files. Modules and data requests require HTTP. Opening the image section loads photographs from Wikimedia Commons and Online List of Lights.
 
-## Dos láminas sobre la carta
+Pan, zoom, search for a name, select a light and share its link. Sound is enabled by default and starts after your first interaction. Musical notes follow the flashes. Fog signals use a separate synthesiser. Where range data exist, compare atmospheric visibility of 20, 5 and 1 nautical miles. The number shows luminous range. The coloured water also accounts for light sectors and terrain.
 
-**Towers** abre el comparador de 9.559 estructuras. La tira inferior permite saltar a cualquier altura. La figura de 1,75 m y las torres comparten la escala. Se puede recorrer la fila con las flechas y pulsar Intro para viajar a un faro. En pantalla táctil, el primer toque selecciona la torre y el segundo abre su ficha.
+## Compare towers and lenses
 
-En la misma ventana, **The lens** compara una llama desnuda, los anillos centrales y la lente de Fresnel completa. El trazado de los rayos es esquemático. Debajo se ven los nueve órdenes a la misma escala junto a una persona de 1,75 m. Al pulsar una lente o recorrerlas con las flechas aparecen su distancia focal y su altura. «View lights» abre las estaciones asociadas en grupos de doce con búsqueda por nombre o país en las listas largas. Al pie se pueden desplegar 18 cambios de lente fechados y las fuentes.
+**Towers** shows 9,559 structures at the same scale as a 1.75 m person. Use the bottom strip to jump to a height, the arrow keys to move along the row and Enter to visit a light. On touchscreens, tap once to select a tower and again to open its entry.
 
-Para explorar las fichas, [Stiff](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ1093147) reúne las observaciones de niebla, mar y costa. En [Point Amour](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ3378335) se puede variar la cota de la luz y observar la sombra del terreno. Las láminas, fotografías y datos complementarios se solicitan al abrir cada vista.
+**The lens** compares a bare flame, the central rings and a complete Fresnel lens. The ray paths are schematic. All nine lens orders appear below at the same scale as a 1.75 m person. Click a lens or use the arrow keys to see its focal length and height. **View lights** lists associated stations in groups of twelve. Longer lists support searches by name or country. Expand the notes at the foot of the plate for 18 dated lens changes and their sources.
 
-## Edición mundial del 15 de diciembre de 2026
+Try [Stiff](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ1093147) for fog, waves and shoreline observations, or [Point Amour](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ3378335) to change the light’s elevation and see how terrain casts a shadow. Plates, photographs and supplementary observations load on demand.
 
-De las 14.744 estaciones cartografiables de PharosGlobal 0.5.6, esta edición incluye 14.612 en 173 países y territorios identificados. El recuento incluye 36 estaciones sin país asignado. Se retiraron 132 entradas ajenas a la selección marítima, como luces de aviación y edificios auxiliares. Las coincidencias de posición no garantizan identidad. La carta selecciona una señal por estación, conserva los estados de incertidumbre y no certifica la vigencia operativa.
+## World edition of 15 December 2026
 
-| En la carta | Estaciones |
+Of the 14,744 georeferenced stations in PharosGlobal 0.5.6, the chart includes 14,612. They span 173 identified countries and territories, with 36 stations unassigned. The selection excludes 132 entries such as aviation lights and ancillary buildings. Two records at the same position can refer to different structures. The chart selects one signal per station, preserves uncertainty flags and makes no guarantee of current operation.
+
+| Chart feature | Stations |
 | --- | ---: |
-| Ciclo reproducible, incluidas 743 luces fijas | 11.084 |
-| Altura de torre | 9.559 |
-| Agua visible modelada en las tres condiciones | 7.466 |
-| Oleaje regional | 12.678 |
-| Informes de niebla en una estación cercana | 6.129 |
-| Serie de distancias al agua por satélite | 6.043 |
-| Comparación del ritmo con los demás faros | 5.994 |
-| Visibilidad según la cota en tierra | 2.596 |
-| Orden de lente enlazado a la lámina de Fresnel | 1.720 |
-| Cronología o detalles de la construcción | 734 |
-| Fichas con al menos una imagen | 6.120 |
-| Fichas con fotografía, excluido el archivo por sí solo | 5.856 |
-| Fotografías de exterior y de contexto de Commons | 4.267 |
-| Fotografías de Online List of Lights (OLL) | 2.375 |
-| Imágenes de archivo, incluidas ilustraciones | 283 |
-| Fichas con enlace a otra colección externa | 969 |
-| Contorno trazado en fotografía | 503 |
-| Señal de niebla con tiempos documentados | 328 |
-| Primer encendido documentado | 210 |
+| Playable cycle, including 743 steady lights | 11,084 |
+| Tower height | 9,559 |
+| Modelled visible water in all three conditions | 7,466 |
+| Regional waves | 12,678 |
+| Fog reports from a nearby station | 6,129 |
+| Satellite waterline distance series | 6,043 |
+| Rhythm comparison | 5,994 |
+| Visibility by light elevation | 2,596 |
+| Lens order linked to the Fresnel plate | 1,720 |
+| Chronology or construction details | 734 |
+| At least one image | 6,120 |
+| Photograph, excluding archive-only entries | 5,856 |
+| Commons exterior and context photographs | 4,267 |
+| Online List of Lights (OLL) photographs | 2,375 |
+| Archival images, including illustrations | 283 |
+| Link to another external collection | 969 |
+| Outline traced from a photograph | 503 |
+| Documented fog signal timing | 328 |
+| Documented first lighting | 210 |
 
-Los [recuentos](data/counts.json) se generan al exportar. Los datos proceden del [corte 0.5.6](../docs/FRONTEND_DATA_CONTRACT.md) y del [complemento documental](../research/atlas_extra.md). El exportador trabaja con estaciones de recuento, la clave exacta de cada estación y la misma luz para señal y geometría. Deja en blanco los conflictos de identidad y los sectores dudosos. Algunas duraciones son aproximaciones identificadas. Las alturas de las torres se distinguen del plano focal. Las siluetas se escalan por su anclaje original junto a una figura de 1,75 m. Un dibujo esquemático representa la forma conocida y los detalles de la linterna son ilustrativos.
+The exporter generates [these counts](data/counts.json) from [snapshot 0.5.6](../docs/FRONTEND_DATA_CONTRACT.md) and the [atlas supplement](../research/atlas_extra.md). It uses one record per counting unit, exact station keys and the same light for the signal and geometry. Identity conflicts and uncertain sectors leave fields blank. Estimated durations carry a flag. Tower height and focal plane elevation are separate measurements.
 
-El buscador incluye 16.578 variantes en distintos idiomas para 7.541 estaciones, tomadas de las etiquetas del mismo identificador de Wikidata. También admite combinar nombre y país. Las etiquetas adicionales de [labels.json](tools/labels.json) proceden del servicio de entidades de Wikidata, propiedad `labels` de `wbgetentities`, consultada el 15 de diciembre de 2026 bajo CC0. La selección excluye las capas restringidas y de OpenStreetMap. La revisión automatizada y por IA no constituye una certificación humana. No se publican estimaciones causales ni la base de investigación.
+Search accepts a name and country together. It includes 16,578 multilingual variants for 7,541 stations from labels on the same Wikidata identifier. The [additional labels](tools/labels.json) came from the `labels` property of Wikidata’s `wbgetentities` service on 15 December 2026 under CC0. The selection excludes restricted layers and OpenStreetMap. Automated and AI reviews still require human validation. The site excludes the research database and causal estimates.
 
-## Cómo interpretar la ficha
+## Reading a station entry
 
-Las [ampliaciones](data/extra/extra.json) contienen datos de 14.340 estaciones. Cada apartado exige evidencia propia. Un apartado ausente indica que falta una observación utilizable.
+The [supplementary tables](data/extra/extra.json) cover 14,340 stations. Each section requires its own evidence. A missing section means there was no usable observation.
 
-- **Lámina ilustrada.** El atlas dispone de 503 perfiles trazados sobre una foto, 7.165 esquemas con altura conocida y 1.870 esquemas sin escala. En 1.891 casos solo se dibuja la medida. La persona de 1,75 m usa la misma escala vertical que la torre cuando se conoce la altura. El ancho y los remates esquemáticos son orientativos. Las otras 3.183 fichas incluyen una rosa de los vientos en «The site» con la dirección del vecino más cercano a más de 0,05 millas náuticas.
-- **Franjas horizontales.** La [revisión visual por IA](tools/band_review.csv) de 569 miniaturas permitió dibujar la distribución aproximada de las franjas en 102 fichas. Ocho señalan una discrepancia con la descripción original. Cada decisión guardada depende de la estación y de la huella de la foto. En otras 673 fichas el [lector de descripciones](tools/daymarks.py) usa el singular o un número explícito. Cuando solo se conocen los colores, «The tower» ofrece un detalle recortado de la pintura (774 fichas). El comparador solo dibuja franjas cuando conoce el número y dispone de espacio para distinguirlas.
-- **Imágenes.** Las 4.550 imágenes de Commons incluyen 2.514 de la selección principal. La [ampliación fotográfica](../research/photography.md) enlaza directamente 2.375 fotografías de OLL. Hay 805 fichas con ambas fuentes. Cuando hay dos vistas, el apartado conserva los créditos de cada una y coloca la histórica en segundo lugar. Ejemplos en [Sancti Petri](https://aleetreny.github.io/pharos-atlas/#light=nga%3A113-4060) y [La Farola de Málaga](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ5669119). La identificación puede fallar y el aspecto puede haber cambiado. Los 969 enlaces a colecciones y las 6.780 búsquedas restantes por código del Almirantazgo se excluyen del recuento. Las aportaciones voluntarias se tramitan en Wikimedia Commons.
-- **Ritmo.** De los 5.994 ciclos comparables, 632 aparecen una sola vez y los demás forman 421 grupos. El recuento local usa un radio de 25 km, unas 13,5 millas náuticas. Hay 1.880 estaciones sin vecinos comparables. «Told apart» alinea el primer destello de hasta tres vecinos y la propia luz en una escala temporal común. La reproducción es ilustrativa. La coincidencia compara las duraciones de luz y oscuridad desde cualquier fase del ciclo. Las coincidencias mundiales se despliegan por distancia, primero tres y luego de doce en doce.
-- **Niebla y oleaje.** Los partes terrestres de NOAA GSOD cubren 2015–2024 y proceden de una estación a 25 km como máximo. Si no hay ningún parte positivo, se omite el apartado. El oleaje corresponde a la altura significativa regional de NOAA GFS-Wave a las 00 UTC de 2022–2025. La celda puede estar hasta a 40 km. Ni el abrigo local ni los picos entre observaciones quedan resueltos.
-- **Línea de agua.** Cada distancia anual procede de la clasificación de agua sobre imágenes Sentinel-2 de 10 m, de 2017 a 2025. Se conservan los huecos. Los 27 indicios de acercamiento requieren contraste adicional. Las mareas, la resolución y la ubicación de la torre afectan a la lectura. Esta serie no mide el retroceso de un acantilado ni el riesgo estructural. Véase el [método costero](../research/coast.md).
-- **Relieve.** En las fichas sin polígono luminoso y con umbrales disponibles, se puede variar la cota absoluta en tierra. El observador en el mar permanece a 5 m. Los porcentajes proceden de 720 radios con muestras cada 30 m, hasta 15 millas náuticas. El dibujo se reduce a 240 rumbos y 92 anillos. Es visibilidad geométrica y no acredita que una luz estuviese encendida.
-- **Historia.** Las fechas de construcción, primer encendido, primera aparición en un censo y cambio de óptica se muestran por separado. Las referencias a una lente pueden corresponder a una instalación histórica.
+- **Illustrations.** There are 503 photographic outlines, 7,165 schematic towers with known height, 1,870 unscaled sketches and 1,891 entries showing the measurement alone. Traced outlines retain their original scale anchors. The 1.75 m person shares the tower’s vertical scale where height is known. Schematic widths and lantern details are illustrative. For the remaining 3,183 stations, **The site** shows a compass rose pointing towards the nearest neighbour more than 0.05 nautical miles away.
+- **Horizontal bands.** An [AI review](tools/band_review.csv) of 569 thumbnails established approximate band positions for 102 entries. Eight flag discrepancies with the original description. Each decision is tied to the station and photo hash. For 673 other entries the [description parser](tools/daymarks.py) relies on an explicit count or singular wording. Where only colours are known, **The tower** shows a paint detail in 774 entries. The comparison plate draws bands only when the count is known and the marks can be distinguished.
+- **Images.** The 4,550 Commons images include 2,514 primary selections. The [photography supplement](../research/photography.md) links to 2,375 OLL photographs. Both sources appear in 805 entries. Each view keeps its credits and historical images appear second. See [Sancti Petri](https://aleetreny.github.io/pharos-atlas/#light=nga%3A113-4060) and [La Farola de Málaga](https://aleetreny.github.io/pharos-atlas/#light=wd%3AQ5669119). Identifications can be wrong and appearances can change. Counts exclude 969 collection links and 6,780 Admiralty code searches. Contribute photographs through Wikimedia Commons.
+- **Rhythm.** Of 5,994 comparable cycles, 632 occur once and the rest form 421 groups. The local radius is 25 km, about 13.5 nautical miles. There are 1,880 stations without comparable neighbours. **Told apart** aligns the first flash of the selected light and up to three neighbours on a shared timeline. Playback is illustrative. Matching compares light and dark intervals regardless of starting phase. Worldwide matches appear by distance, first three and then twelve at a time.
+- **Fog and waves.** NOAA GSOD land reports cover 2015–2024 from a station within 25 km. The fog section requires at least one positive report. Regional significant wave heights come from NOAA GFS-Wave at 00 UTC in 2022–2025. The grid cell can be up to 40 km away. Local shelter and peaks between observations remain unresolved.
+- **Waterline.** Annual distances come from water classification on 10 m Sentinel-2 imagery from 2017 to 2025. Gaps remain visible. The 27 indications of water moving closer need further checks. Tides, resolution and tower position affect interpretation. These distances cannot establish cliff retreat or structural risk. See the [coastal method](../research/coast.md).
+- **Terrain.** Where visibility thresholds exist but a light polygon is missing, vary the absolute elevation on land. The observer at sea stays at 5 m. Percentages use 720 radial profiles sampled every 30 m out to 15 nautical miles. The drawing uses 240 bearings and 92 rings. Geometric visibility alone cannot establish whether the light was operating.
+- **History.** Construction, first lighting, first census appearance and optical changes have separate dates. A lens reference may describe a historical installation.
 
-## Formato y reconstrucción
+## Data formats and rebuilding
 
-- `data/lights.json` contiene el índice de arranque. Cada registro proporciona `i` (station_id), `n` (nombre), `x/y` (longitud y latitud), `c` (país cuando se conoce) y `j` (grupo de fichas). El objeto opcional `a` describe la luz. Los milisegundos positivos y negativos representan luz y oscuridad, o máxima intensidad y fondo en las luces combinadas.
-- `data/details/{j}.json` se indexa por `i`. Cuando hay `v`, el archivo `data/reach/{v-1}.json` contiene anillos por código de color y visibilidad. Cada anillo usa pares de diferencias enteras en unidades de 1/5000 de grado. Las áreas se calculan antes de simplificar los polígonos.
-- `data/extra/cards/{j}.json` y `data/extra/relief/{j}.json` usan las mismas claves. Las láminas consultan `data/extra/towers.json` y `data/extra/lenses.json` por separado.
-- `coast-0.bin`, `coast-1.bin` y `coast/*.bin` son derivados de GSHHG 2.3.7. La versión más detallada se divide en celdas de 10° que enumera `tiles.json`. Las orillas se recortan por separado de los rellenos para evitar costuras.
-- [Créditos de Commons](data/image-credits.json) conserva las licencias y modificaciones por archivo. La clave opcional `oll` de la ficha contiene el número del Almirantazgo (`code`), identificador del registro (`id`) y nombre del JPEG (`file`). `named` indica un enlace revisado por nombre y posición. La imagen sigue alojada en OLL bajo sus [propias condiciones](https://listoflights.org/site/imprint). Mantener la atribución visible también en la ampliación y conservar los [avisos](data/credits.txt).
+Paths below are relative to `web/`.
 
-El repositorio contiene el resultado optimizado. Para regenerarlo hacen falta los catálogos locales en `data/processed/{release,atlas_extra,album,album_local,photography,oll}`, los archivos meteorológicos en `data/raw/gsod`, el archivo de costas local y Python con DuckDB, GeoPandas, NumPy, pandas, Pyogrio, PyProj, requests, SciPy y Shapely. Ejecutar desde la raíz en el entorno científico del proyecto.
+- `data/lights.json` is the initial index. Fields include `i` (station ID), `n` (name), `x/y` (longitude and latitude), `c` (country if known) and `j` (entry file number). The optional `a` object describes the light. Positive and negative milliseconds represent light and darkness, or peak and background intensity for combined lights.
+- `data/details/{j}.json` is keyed by `i`. Where `v` exists, `data/reach/{v-1}.json` stores rings by colour code and visibility. Rings use pairs of integer deltas in units of 1/5000 degree. Areas are calculated before polygon simplification.
+- `data/extra/cards/{j}.json` and `data/extra/relief/{j}.json` use the same keys. The plates load `data/extra/towers.json` and `data/extra/lenses.json` separately.
+- `data/coast-0.bin`, `data/coast-1.bin` and `data/coast/*.bin` derive from GSHHG 2.3.7. The finest layer uses 10° cells listed in `data/tiles.json`. Shorelines and fills are clipped separately to prevent seams.
+- [Commons credits](data/image-credits.json) record licences and modifications per file. The optional `oll` object holds the Admiralty number (`code`), record identifier (`id`) and JPEG name (`file`). `named` indicates a match reviewed by name and position. OLL hosts the image under its [own terms](https://listoflights.org/site/imprint). Keep attribution visible when enlarging images and preserve the [notices](data/credits.txt).
+
+Git contains the optimised outputs. Rebuilding requires local catalogues under `data/processed/{release,atlas_extra,album,album_local,photography,oll}`, weather records in `data/raw/gsod`, the coastline archive and Python with DuckDB, GeoPandas, NumPy, pandas, Pyogrio, PyProj, requests, SciPy and Shapely. Run from the repository root in the project’s scientific environment.
 
 ```sh
 mkdir -p _local/world
@@ -78,7 +82,7 @@ python web/tools/coast.py --gshhg _local/world --out web/data
 cp web/tools/coast.py web/data/licenses/coast.py.txt
 python web/tools/water.py --out _local/world/water.json
 python -m pipeline.photography.publish
-# El cruce usa los índices y recibos locales de OLL. Para la primera adquisición, véase research/photography.md.
+# Matching uses local OLL indexes and receipts. See research/photography.md for initial acquisition.
 python -m pipeline.photography.oll
 python web/tools/build_atlas.py --water _local/world/water.json --out web/data
 python web/tools/enrich.py
@@ -86,21 +90,21 @@ python web/tools/check_atlas.py
 python web/tools/check_enrichment.py
 ```
 
-Las dos verificaciones solo requieren Python estándar. Comprueban las claves, todos los ciclos y contornos, enlaces a los créditos, los tres escenarios, todas las celdas de costa, las series de cada ficha, las alturas ordenadas y las correspondencias de las lentes. No descargan imágenes ni lanzan trabajos en la nube.
+## Verification
 
-El icono de pestaña parte de `icons/beacon.svg`. Con Chromium y `playwright-core`, `node web/tools/icons.mjs` regenera los PNG y el ICO.
+The last two checks use only the Python standard library. They verify keys, cycles, outlines, credit links, all three visibility scenarios, coastline cells, station series, height ordering and lens associations. They run offline.
 
-Con Chromium y `playwright-core`, `node web/tools/check_sheets.mjs` construye las 14.612 fichas y comprueba sus campos, referencias y enlaces de comparación. Decodifica todas las rejillas de relieve y comprueba que montar la ficha no inicia ninguna descarga de imágenes.
+With Chromium and `playwright-core` installed, `node web/tools/icons.mjs` regenerates the PNG and ICO files from `icons/beacon.svg`. The command `node web/tools/check_sheets.mjs` builds all 14,612 entries, checks fields, references and comparison links, decodes every terrain grid and verifies that opening an entry does not download images.
 
-Para comprobar los recorridos de usuario, ejecutar `node web/tools/check_browser.mjs` con `playwright-core`, Chromium y WebKit disponibles. La prueba local intercepta las peticiones sin levantar un servidor. Para probar la publicación, usar `node web/tools/check_browser.mjs https://aleetreny.github.io/pharos-atlas/`. Incluye selección con ratón y toque, búsqueda por país y nombres locales, comparación de altura, visibilidad, sonido, recuperación de un enlace mal formado y recarga de una ficha. El teléfono se simula en WebKit.
+Run `node web/tools/check_browser.mjs` with `playwright-core`, Chromium and WebKit. Local tests intercept requests without starting a server. To test the deployed chart, run `node web/tools/check_browser.mjs https://aleetreny.github.io/pharos-atlas/`. Tests cover mouse and touch selection, multilingual and country searches, height comparisons, visibility, sound, malformed links and reloading a station. WebKit simulates the phone.
 
-## Fluidez de la carta
+## Rendering and performance
 
-El índice de luces, la costa mundial, los módulos y las fuentes se descargan en paralelo. El papel y la tinta se dibujan por separado. El mismo grabado se mantiene durante el movimiento y al detenerse, sin esperar una segunda pasada. La costa y el recorte del agua comparten una proyección con margen para reutilizarla en desplazamientos cortos. La resolución de cada capa se ajusta al tamaño de pantalla y a la densidad de píxeles. En pantallas grandes de alta densidad el trazo puede verse algo más suave.
+The viewer loads the light index, global coastline, modules and fonts in parallel. Paper and ink render separately. The same engraving stays visible during and after movement. Coastline and water clipping share a padded projection for short pans. Each layer adapts to screen size and pixel density. Lines may look slightly softer on large high-density displays.
 
-El primer gesto de acercamiento inicia la descarga regional. Los viajes anticipan las celdas de destino. Hay hasta cuatro transferencias de detalle en paralelo y una caché de 24 celdas con expulsión por antigüedad. Un trabajador decodifica los datos regionales y locales. Si falla, el hilo principal recupera la geometría. Con ahorro de datos indicado por el navegador se evitan las precargas por cursor y por proximidad al siguiente nivel de zoom. Las luces conservan su reloj y el audio sigue hasta seis faros a la vez.
+The first zoom starts the regional download. Camera flights prefetch destination cells. Up to four detail transfers run concurrently and the cache holds 24 cells, evicting older ones. A worker decodes regional and local geometry with a main-thread fallback. When the browser requests data savings, the viewer skips pointer and zoom-threshold prefetches. Each light keeps its clock and audio follows up to six lights.
 
-Con las mismas dependencias que la prueba de navegación, ejecutar desde la raíz en un entorno de 60 Hz.
+Run these benchmarks separately from the repository root at 60 Hz using the browser test dependencies.
 
 ```sh
 STRICT=1 node web/tools/benchmark.mjs
@@ -108,9 +112,9 @@ STRICT=1 ENGINE=webkit PHONE=1 node web/tools/benchmark.mjs
 STRICT=1 TARGET=https://aleetreny.github.io/pharos-atlas/ node web/tools/benchmark.mjs
 ```
 
-La prueba reproduce seis recorridos con el audio activo y comprueba que la cámara responde. Exige que al menos el 95 % de los intervalos de `requestAnimationFrame` duren 20 ms o menos **en cada recorrido**. El JSON incluye los fps medios, percentiles, retrasos y el máximo de los 24 intervalos posteriores. Para comparar versiones locales, apuntar `WEB_DIR` a otra copia de `web/` y mantener iguales `FRAMES`, `WIDTH`, `HEIGHT` y `DPR`. Ejecutar las pruebas de una en una. Miden la cadencia del navegador con gestos simulados. La latencia física de la pantalla y de los altavoces requiere una prueba en el dispositivo.
+Each of six journeys runs with audio enabled and checks camera response. **Every journey** must have at least 95% of `requestAnimationFrame` intervals at or below 20 ms. The JSON reports mean fps, percentiles, delays and the maximum of the next 24 intervals. To compare builds, point `WEB_DIR` at another copy of `web/` and keep `FRAMES`, `WIDTH`, `HEIGHT` and `DPR` fixed. Simulated gestures measure browser cadence. Physical display and speaker latency require device testing.
 
-Para medir la carga de gráficos, ejecutar por separado estas pruebas de cinco aperturas con contextos de navegador nuevos.
+Measure graphics loading separately with fresh browser contexts.
 
 ```sh
 STRICT=1 N=5 node web/tools/latency.mjs
@@ -118,8 +122,8 @@ STRICT=1 N=5 ENGINE=webkit PHONE=1 node web/tools/latency.mjs
 N=3 TARGET=https://aleetreny.github.io/pharos-atlas/ node web/tools/latency.mjs
 ```
 
-Cada línea JSON recoge la apertura y ocho cambios de cámara. `firstMs` mide hasta el primer dibujo, `fullMs` hasta disponer del detalle visible y `tailMs` la diferencia. Los seis movimientos `cached` usan datos disponibles. `region` espera la costa regional y `tile` exige la celda escocesa 17-14. Las descargas especulativas que aún no intervienen en la imagen se excluyen de la espera visible. El modo estricto exige un único fotograma para cada movimiento en memoria y ninguna segunda pasada al abrir. Para comparar con la versión anterior, usar `WEB_DIR` sin `STRICT`. Los tiempos locales incluyen la entrega de los archivos por Playwright. En Pages influyen también la conexión y la caché de la red de distribución.
+Each JSON line records startup and eight camera changes. `firstMs` measures time to first paint, `fullMs` time to visible detail and `tailMs` the difference. Six `cached` movements use available data. `region` waits for regional coastline and `tile` requires Scottish cell 17-14. Speculative downloads outside the visible frame are excluded. Strict mode requires one frame per cached movement and no second pass at startup. For older builds use `WEB_DIR` without `STRICT`. Local timings include Playwright file delivery. Pages timings also reflect connectivity and CDN caching.
 
-## Despliegue
+## Deployment
 
-Con los cambios confirmados en `main`, `python web/tools/pages.py` construye y comprueba un árbol estático con un índice Git temporal. Tras subir `main`, `python web/tools/pages.py --push` lo publica en la raíz de la rama `gh-pages`, conservando su historial. Solo se copian el HTML, JS, estilos, tipografías, datos públicos y `.nojekyll`. Pages debe estar configurado para servir esa raíz. Comprobar el sitio público y una ficha tras cada publicación.
+Commit changes on `main`, then run `python web/tools/pages.py` to build and check a static tree with a temporary Git index. After pushing `main`, run `python web/tools/pages.py --push` to publish at the root of `gh-pages` while preserving history. The deployment includes HTML, JavaScript, styles, fonts, icons, public data and `.nojekyll`. Configure Pages to serve that branch root. Check the live chart and a station link after deployment.
