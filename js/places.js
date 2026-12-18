@@ -429,11 +429,11 @@ export const TOWNS = [
 // Compass roses out at sea. Their lines stop at every coast.
 // from: the scale at which a rose begins to be drawn.
 export const ROSES = [
-  { x: -36, la: 44, reach: 62 },
-  { x: -30, la: -40, reach: 62 },
-  { x: 82, la: -34, reach: 62 },
-  { x: -148, la: 36, reach: 62 },
-  { x: 158, la: 22, reach: 62 },
-  { x: -11.6, la: 50.15, reach: 60, from: 22 },
-  { x: 3.9, la: 56.6, reach: 60, from: 22 },
+  { x: -36, la: 44, reach: 36 },
+  { x: -30, la: -40, reach: 28, regional: true },
+  { x: 82, la: -34, reach: 28, regional: true },
+  { x: -148, la: 36, reach: 36 },
+  { x: 158, la: 22, reach: 28, regional: true },
+  { x: -11.6, la: 50.15, reach: 30, from: 22 },
+  { x: 3.9, la: 56.6, reach: 30, from: 22 },
 ];

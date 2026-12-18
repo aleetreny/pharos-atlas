@@ -405,14 +405,9 @@ export class Chart {
     c.save();
     c.strokeStyle = c.fillStyle = INK;
     this.fleurs = [];
-    if (this.titled >= .5) {
-      const [x0, y0, x1, y1] = this.titleBox(), p = new Path2D();
-      p.rect(0, 0, this.W, this.H);
-      p.rect(x0 - 12, y0 - 12, x1 - x0 + 24, y1 - y0 + 24);
-      c.clip(p, "evenodd");
-    }
+    const regional = smooth(1.8, 2.8, k / this.home.k);
     for (const rose of ROSES) {
-      const shown = rose.from ? smooth(rose.from * 0.6, rose.from, k) : 1;
+      const shown = rose.regional ? regional : rose.from ? smooth(rose.from * 0.6, rose.from, k) : 1;
       if (shown < 0.02) continue;
       const [x, y] = this.px(rose.x, my(rose.la)), far = rose.reach * k, gap = clamp(k * 0.3, 8, 60);
       if (x + far < 0 || x - far > this.W || y + far < 0 || y - far > this.H) continue;
@@ -422,8 +417,8 @@ export class Chart {
         const t = (i * Math.PI) / 16, main = i % 8 === 0, half = i % 2 === 0;
         if ((!half && k < 120) || (i % 4 && k < 9)) continue;
         const [dx, dy] = [Math.sin(t), -Math.cos(t)];
-        const alpha = (main ? 0.72 : half ? 0.55 : 0.4) * shown;
-        c.lineWidth = main ? 0.75 : half ? 0.6 : 0.35;
+        const alpha = (main ? 0.29 : half ? 0.22 : 0.16) * shown;
+        c.lineWidth = main ? 0.6 : half ? 0.45 : 0.3;
         if (lifts) {
           const g = c.createLinearGradient(x, y, x + dx * far, y + dy * far);
           g.addColorStop(0, `rgba(55,50,42,${alpha})`);
@@ -438,11 +433,10 @@ export class Chart {
         const from = main ? 0 : half ? gap : gap * 3;
         c.beginPath();
         this.sketch.ray(c, x, y, dx, dy, from, far);
-        if (main) this.sketch.ray(c, x + dy * 2.1, y - dx * 2.1, dx, dy, 3, far);
         c.stroke();
       }
       c.strokeStyle = c.fillStyle = INK;
-      c.globalAlpha = 0.92 * shown;
+      c.globalAlpha = 0.65 * shown;
       const size = clamp(k * 0.95, 22, 170), up = Math.max(k * 3.35, size * 1.9);
       if (!this.sketch.water(x, y - up)) continue;
       fleur(c, x - 1, y - up, size);
@@ -451,20 +445,19 @@ export class Chart {
     c.restore();
   }
 
-  // The Equator, the tropics and the polar circles, fine and unbroken across land and sea.
+  // The Equator, the tropics and the polar circles, fine rules across land and sea.
   drawCircles(c) {
     const { x0, x1 } = this.in;
     c.strokeStyle = INK;
     for (const la of CIRCLES) {
       const [, y] = this.px(0, my(la));
       if (y < this.in.y0 || y > this.in.y1) continue;
-      c.globalAlpha = la ? 0.5 : 0.7;
+      c.globalAlpha = la ? 0.28 : 0.42;
       c.lineWidth = la ? 0.55 : 0.6;
       c.setLineDash(la ? [5, 4] : []);
       c.beginPath();
       c.moveTo(x0, y);
       c.lineTo(x1, y);
-      if (!la) { c.moveTo(x0, y + 2.4); c.lineTo(x1, y + 2.4); }
       c.stroke();
     }
     c.setLineDash([]);
@@ -539,10 +532,17 @@ export class Chart {
     c.clip();
     this.drawRhumbs();
     this.drawCircles(c);
+    const labels = this.placeNames(c);
+    this.layout();
+    // Only guide lines are on this transparent layer so far. Knock out the
+    // type margins before tracing the coast, leaving paper and land intact.
+    const clear = ([a, b, d, e], pad) => c.clearRect(a - pad, b - pad, d - a + 2 * pad, e - b + 2 * pad);
+    if (this.titled >= 0.02) clear(this.titleBox(), 12);
+    for (const label of labels) clear(label.box, 3);
+    for (const port of this.ports) clear(port.box, 3);
     this.sketch.trace(this, c);
     this.drawTitle(c);
-    this.lettering(c);
-    this.layout();
+    this.drawNames(c, labels);
     this.drawPorts(c);
     c.restore();
     this.drawFrame(c);
@@ -677,7 +677,8 @@ export class Chart {
 
   // Names on the sheet, in order of precedence. A name that would touch one already cut,
   // the title, the sheet laid over the chart or a north point is left out at this scale.
-  lettering(c) {
+  placeNames(c) {
+    const labels = [];
     const k = this.view.k, avoid = this.titled >= 0.02 ? this.titleBox() : null;
     const placed = this.fleurs.map((b) => ({ box: b, glyphs: [b] }));
     if (this.cover) { const o = this.cover, b = [o.x, o.y, o.x + o.w, o.y + o.h]; placed.push({ box: b, glyphs: [b] }); }
@@ -706,16 +707,7 @@ export class Chart {
         const hh = px * 0.6 + 1, glyphs = spots.map(([gx, gy, , , w]) => [gx - w / 2 - space / 2 - 1, gy - hh, gx + w / 2 + space / 2 + 1, gy + hh]);
         const box = glyphs.reduce((a, g) => [Math.min(a[0], g[0]), Math.min(a[1], g[1]), Math.max(a[2], g[2]), Math.max(a[3], g[3])], [1e9, 1e9, -1e9, -1e9]);
         if (placed.some((p) => hits(box, p.box) && glyphs.some((g) => p.glyphs.some((q) => hits(g, q))))) continue;
-        c.globalAlpha = alpha * tone;
-        c.fillStyle = INK;
-        for (const [gx, gy, angle, ch] of spots) {
-          if (!angle) { c.fillText(ch, gx, gy); continue; }
-          c.save();
-          c.translate(gx, gy);
-          c.rotate(angle);
-          c.fillText(ch, 0, 0);
-          c.restore();
-        }
+        labels.push({ box, spots, font: c.font, alpha: alpha * tone });
         placed.push({ box, glyphs });
         this.cut.push(...glyphs);
       }
@@ -727,6 +719,25 @@ export class Chart {
     write(ISLANDS, ROMAN, 7.2, 32, 0.9, false);
     write(LAKES, ROMAN, 7.2, 32, 0.8, false);
     write(CIRCLE_NAMES, ROMAN, 6.5, 24, 0.7, true);
+    return labels;
+  }
+
+  drawNames(c, labels) {
+    c.textBaseline = "middle";
+    c.textAlign = "center";
+    c.fillStyle = INK;
+    for (const { spots, font, alpha } of labels) {
+      c.globalAlpha = alpha;
+      c.font = font;
+      for (const [gx, gy, angle, ch] of spots) {
+        if (!angle) { c.fillText(ch, gx, gy); continue; }
+        c.save();
+        c.translate(gx, gy);
+        c.rotate(angle);
+        c.fillText(ch, 0, 0);
+        c.restore();
+      }
+    }
     c.globalAlpha = 1;
   }
 
@@ -749,7 +760,7 @@ export class Chart {
     if (!this.hasTowns()) return;
     const k = this.view.k;
     const c = this.b, taken = [...this.fleurs], soft = this.cut;
-    if (this.titled > 0.5) { const [a, b, d, e] = this.titleBox(); taken.push([a - 12, b, d + 12, e + 9]); }
+    if (this.titled >= 0.02) { const [a, b, d, e] = this.titleBox(); taken.push([a - 12, b, d + 12, e + 9]); }
     if (this.cover) taken.push([this.cover.x, this.cover.y, this.cover.x + this.cover.w, this.cover.y + this.cover.h]);
     // the lamps, sorted into squares of 16 pixels so that each name asks only its neighbours
     const dots = new Map(), q = 16;
@@ -775,7 +786,7 @@ export class Chart {
         if (b[0] < this.in.x0 + 3 || b[2] > this.in.x1 - 3 || b[1] < this.in.y0 + 2 || b[3] > this.in.y1 - 2) continue;
         if (taken.some((o) => hits(b, o)) || soft.some((o) => hits(b, o)) || near_(b) || this.sketch.crossing(b) > 14) continue;
         taken.push(b);
-        this.ports.push({ name, x, y: my(la), s });
+        this.ports.push({ name, x, y: my(la), s, box: b });
         break;
       }
     }
